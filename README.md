@@ -203,3 +203,10 @@ Signaux au cor (départ 1 coup long, arrêt temporaire 2 coups longs facultatif,
 ## Livret A4 plié
 
 Troisième document d'impression (bouton « Livret A4 plié ») : une feuille A4 en paysage, imprimée recto-verso avec retournement sur le bord COURT, puis pliée en deux. Quatre pages A5 portrait : couverture (en-tête, infos, encart des postes, plan de chasse, signaux), pages 2 et 3 à l'intérieur (une carte par traque, réparties sur les deux pages), dos (consignes de sécurité à 10,5 pt). Extérieur de la feuille : dos à gauche, couverture à droite. Intérieur : page 2 à gauche, page 3 à droite. Tous les blocs, l'apparence et l'enregistrement de mises en page fonctionnent comme pour les cartons.
+
+## Livret A4 plié : couverture, plan détaillé, sécurité
+
+- Bloc « Photo » : image réduite automatiquement (JPEG) et stockée dans la mise en page, bouton Retirer.
+- Plan de chasse : sonneries longues sur une colonne large, zone « Précisions » (règles du jour) sous le tableau.
+- Disposition par défaut : page 1 couverture avec photo, page 2 consignes de sécurité, page 3 plan de chasse et signaux, page 4 cartes (une par traque).
+- Les mises en page déjà enregistrées gardent l'ancienne disposition.

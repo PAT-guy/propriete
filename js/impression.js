@@ -81,7 +81,7 @@ const clesFacesDoc = () => clesFaces(typeDoc);
     document.getElementById("aide-impression").textContent = {
         carton: "2 cartons A5 par feuille A4 : imprime en recto-verso (retournement sur le bord long), à 100 %, sans marges ni mise à l'échelle, puis coupe la feuille en deux.",
         fiche: "Feuille A4 en recto-verso (retournement sur le bord long), à 100 %, sans marges ni mise à l'échelle.",
-        livret: "Feuille A4 en paysage, recto-verso avec retournement sur le bord COURT, à 100 %, sans marges ni mise à l'échelle. Plie ensuite la feuille en deux : couverture devant, consignes au dos, cartes à l'intérieur.",
+        livret: "Feuille A4 en paysage, recto-verso avec retournement sur le bord COURT, à 100 %, sans marges ni mise à l'échelle. Plie ensuite la feuille en deux : couverture devant, consignes et plan de chasse à l'intérieur, cartes au dos.",
     }[typeDoc];
     document.title = { carton: "Cartons de battue", fiche: "Fiche de gestion", livret: "Livret de battue" }[typeDoc];
     if (typeDoc === "livret") {
@@ -132,15 +132,32 @@ function uneCartePourChaqueTraque(cfg, face) {
     cfg.faces[face] = [...autres, ...cartes];
 }
 
-/** Livret : une carte par traque, réparties sur les pages 2 et 3 (la moitié des traques sur chaque page). */
+/** Réduit une photo (côté max en pixels) et la renvoie en JPEG, pour rester légère dans la mise en page enregistrée. */
+function reduireImage(fichier, coteMax) {
+    return new Promise((resolve, reject) => {
+        const url = URL.createObjectURL(fichier);
+        const img = new Image();
+        img.onload = () => {
+            const k = Math.min(1, coteMax / Math.max(img.width, img.height));
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.round(img.width * k);
+            canvas.height = Math.round(img.height * k);
+            canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+            URL.revokeObjectURL(url);
+            resolve(canvas.toDataURL("image/jpeg", 0.82));
+        };
+        img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("image illisible")); };
+        img.src = url;
+    });
+}
+
+/** Livret : une carte par traque, toutes sur la page 4 (dos), l'une sous l'autre. */
 function repartirCartesLivret(cfg) {
     const traques = (ctx && ctx.traques) || [];
     if (traques.length < 2) return;
-    const modele = cfg.faces.page2.find((b) => b.bloc === "carte") || cfg.faces.page3.find((b) => b.bloc === "carte");
-    const moitie = Math.ceil(traques.length / 2);
+    const modele = cfg.faces.page4.find((b) => b.bloc === "carte");
     const carte = (t) => nouveauBloc("carte", { options: { ...(modele ? modele.options : {}), traques: [t.numero], cadrage: null }, generaux: { taille: "remplir" } });
-    cfg.faces.page2 = [...cfg.faces.page2.filter((b) => b.bloc !== "carte"), ...traques.slice(0, moitie).map(carte)];
-    cfg.faces.page3 = [...cfg.faces.page3.filter((b) => b.bloc !== "carte"), ...traques.slice(moitie).map(carte)];
+    cfg.faces.page4 = [...cfg.faces.page4.filter((b) => b.bloc !== "carte"), ...traques.map(carte)];
 }
 
 function configDuModele(id) {
@@ -228,6 +245,12 @@ function genererChampOption(def, valeur, uid) {
     const id = `opt-${uid}-${def.cle}`;
     if (def.type === "bool") {
         return `<label class="etiquette" style="font-weight:400;"><input type="checkbox" data-uid="${uid}" data-opt="${def.cle}" ${valeur ? "checked" : ""}> ${echapper(def.libelle)}</label>`;
+    }
+    if (def.type === "image") {
+        return `<label class="etiquette">${echapper(def.libelle)}</label>
+            ${valeur ? `<div><img src="${echapper(valeur)}" alt="" style="max-width:100%; max-height:90px; border-radius:4px; display:block; margin-bottom:4px;"></div>` : ""}
+            <input type="file" accept="image/*" data-image-uid="${uid}" data-image-opt="${def.cle}">
+            ${valeur ? `<button type="button" class="bouton bouton-secondaire" style="padding:2px 8px; font-size:12px; margin-top:4px;" data-image-retirer="${uid}" data-image-opt="${def.cle}">Retirer la photo</button>` : ""}`;
     }
     if (def.type === "traques") {
         const cochees = Array.isArray(valeur) ? valeur : [];
@@ -323,7 +346,7 @@ function construirePanneau() {
             <h3>${FACES[face]} ${{ carton: "du carton", fiche: "de la fiche", livret: "du livret" }[typeDoc]}</h3>
             ${config.faces[face].length === 0 ? '<em style="color:#888; font-size:13px;">Aucun bloc sur cette face.</em>' : ""}
             ${config.faces[face].map((b, i) => htmlBloc(b, face, i, config.faces[face].length)).join("")}
-            ${ctx.traques.length >= 2 && (typeDoc !== "livret" || face === "page2") ? `<button type="button" class="bouton bouton-secondaire" style="margin-top:8px;" data-une-carte-par-traque="${face}">${typeDoc === "livret" ? "Une carte par traque, sur les pages 2 et 3" : "Une carte par traque"} (${ctx.traques.length})</button>` : ""}
+            ${ctx.traques.length >= 2 && (typeDoc !== "livret" || face === "page4") ? `<button type="button" class="bouton bouton-secondaire" style="margin-top:8px;" data-une-carte-par-traque="${face}">${typeDoc === "livret" ? "Une carte par traque, sur la page 4" : "Une carte par traque"} (${ctx.traques.length})</button>` : ""}
             <div style="display:flex; gap:6px; margin-top:8px;">
                 <select data-ajout-liste="${face}" style="flex:1;">${Object.entries(BLOCS).map(([k, d]) => `<option value="${k}">${echapper(d.libelle)}</option>`).join("")}</select>
                 <button type="button" class="bouton bouton-secondaire" data-ajouter="${face}">Ajouter</button>
@@ -391,6 +414,22 @@ function brancherPanneau() {
             changementConfig(false, groupeDeSaisie(champ));
         });
     });
+    panneau.querySelectorAll("[data-image-uid]").forEach((champ) => champ.addEventListener("change", async () => {
+        const t = trouverBloc(champ.dataset.imageUid);
+        const fichier = champ.files && champ.files[0];
+        if (!t || !fichier) return;
+        try {
+            t.bloc.options[champ.dataset.imageOpt] = await reduireImage(fichier, 1200);
+        } catch (e) { alert("Cette image ne peut pas être lue."); return; }
+        blocsOuverts.add(t.bloc.uid);
+        changementConfig(true);
+    }));
+    panneau.querySelectorAll("[data-image-retirer]").forEach((b) => b.addEventListener("click", () => {
+        const t = trouverBloc(b.dataset.imageRetirer);
+        if (!t) return;
+        t.bloc.options[b.dataset.imageOpt] = "";
+        changementConfig(true);
+    }));
     panneau.querySelectorAll("[data-opt-traque]").forEach((champ) => champ.addEventListener("change", () => {
         const t = trouverBloc(champ.dataset.uid);
         if (!t) return;

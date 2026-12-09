@@ -309,6 +309,7 @@ const BLOCS = {
             { cle: "sonnerie", type: "choix", libelle: "Colonne sonnerie", defaut: "auto", choix: [["auto", "Seulement si une ligne a une sonnerie"], ["oui", "Toujours"], ["non", "Jamais"]] },
             { cle: "colonneSonnerie", type: "texte", libelle: "En-tête de la colonne sonnerie", defaut: "Sonnerie" },
             { cle: "prelevement", type: "bool", libelle: "Colonne « prélevé » à remplir", defaut: false },
+            { cle: "precisions", type: "zone", libelle: "Règles sous le tableau (une par ligne, ex : 1 cerf par chasseur)", defaut: "" },
             { cle: "tailleSonnerie", type: "nombre", libelle: "Taille de la sonnerie et du nombre (pt)", defaut: 14, min: 8, max: 30 },
             { cle: "hauteurLigne", type: "nombre", libelle: "Hauteur d'une ligne (mm)", defaut: 6, min: 4, max: 15 },
         ],
@@ -329,16 +330,20 @@ const BLOCS = {
             // La sonnerie est facultative : pas de colonne si aucune ligne n'en a (mode automatique).
             const avecSonnerie = o.sonnerie === "oui" || (o.sonnerie !== "non" && lignes.some((x) => x.c.sonnerie));
             const taille = Number(o.tailleSonnerie) || 14;
+            // sonneries écrites en toutes lettres (« 1 coup long + 8 coups courts + tayaut ») : colonne large, texte réduit
+            const sonnerieLongue = lignes.some((x) => (x.c.sonnerie || "").length > 8);
             const cellSonnerie = (x) => (x.c.sonnerie
-                ? `<td class="num libre ib-sonnerie" style="font-size:${taille}pt">${esc(x.c.sonnerie)}</td>`
+                ? (sonnerieLongue
+                    ? `<td class="libre ib-sonnerie-texte" style="font-size:${Math.min(taille, 10)}pt">${esc(x.c.sonnerie)}</td>`
+                    : `<td class="num libre ib-sonnerie" style="font-size:${taille}pt">${esc(x.c.sonnerie)}</td>`)
                 : '<td class="num libre ib-pas-sonnerie">–</td>');
             const cellNombre = (x) => (x.l.nombre === null || x.l.nombre === undefined || x.l.nombre === ""
                 ? '<td class="num libre ib-pas-sonnerie">–</td>'
                 : `<td class="num libre ib-a-tirer" style="font-size:${taille}pt">${esc(x.l.nombre)}</td>`);
             return `${titreDuBloc(o, "Plan de chasse du jour")}
-            <table class="ib-table" ${styleLigne(o)}><thead><tr><th>Gibier</th>${avecNombre ? `<th class="num" style="width:18mm">${esc(o.colonneNombre || "À tirer")}</th>` : ""}${avecSonnerie ? `<th class="num" style="width:${o.colonneSonnerie ? "20mm" : "12mm"}">${esc(o.colonneSonnerie)}</th>` : ""}${o.prelevement ? '<th style="width:22mm">Prélevé</th>' : ""}</tr></thead><tbody>
+            <table class="ib-table" ${styleLigne(o)}><thead><tr><th>Gibier</th>${avecNombre ? `<th class="num" style="width:18mm">${esc(o.colonneNombre || "À tirer")}</th>` : ""}${avecSonnerie ? `<th class="num" style="width:${sonnerieLongue ? "48%" : (o.colonneSonnerie ? "20mm" : "12mm")}">${esc(o.colonneSonnerie)}</th>` : ""}${o.prelevement ? '<th style="width:22mm">Prélevé</th>' : ""}</tr></thead><tbody>
             ${lignes.map((x) => `<tr><td class="libre">${libelle(x)}</td>${avecNombre ? cellNombre(x) : ""}${avecSonnerie ? cellSonnerie(x) : ""}${o.prelevement ? '<td class="libre"></td>' : ""}</tr>`).join("")}
-            </tbody></table>`;
+            </tbody></table>${o.precisions && o.precisions.trim() ? `<div class="ib-precisions-plan">${esc(o.precisions.trim())}</div>` : ""}`;
         },
     },
 
@@ -571,6 +576,22 @@ const BLOCS = {
         },
     },
 
+    photo: {
+        libelle: "Photo",
+        description: "Une photo de ton choix (couverture, tableau de chasse, logo de la société). Elle est réduite automatiquement pour rester légère.",
+        options: [
+            { cle: "image", type: "image", libelle: "Photo", defaut: "" },
+            { cle: "hauteurMm", type: "nombre", libelle: "Hauteur (mm)", defaut: 60, min: 15, max: 200 },
+            { cle: "ajustement", type: "choix", libelle: "Cadrage de la photo", defaut: "cover", choix: [["cover", "Remplir le cadre (rogne les bords)"], ["contain", "Photo entière (marges possibles)"]] },
+            { cle: "legende", type: "texte", libelle: "Légende (facultatif)", defaut: "" },
+        ],
+        rendre(ctx, o) {
+            if (!o.image) return "";
+            const h = Number(o.hauteurMm) || 60;
+            return `<div class="ib-photo" style="height:${h}mm"><img src="${esc(o.image)}" alt="" style="object-fit:${o.ajustement === "contain" ? "contain" : "cover"}"></div>${o.legende ? `<div class="ib-photo-legende">${esc(o.legende)}</div>` : ""}`;
+        },
+    },
+
     texte_libre: {
         libelle: "Texte libre",
         description: "Un texte de ton choix ({date}, {secteur}, {rdv_lieu}, {rdv_heure}, {responsable} sont remplacés).",
@@ -673,16 +694,23 @@ function configParDefaut(type) {
             version: 1, type: "livret", nom: "Livret Sologne",
             style: { ...STYLE_PAR_DEFAUT, tailleBase: 9.5, marge: 8 },
             faces: {
+                // couverture : titre, photo, mot d'accueil, rendez-vous
                 page1: [
                     b("entete", { titre: "Battue" }),
+                    b("photo", {}),
+                    b("texte_libre", { titre: "", texte: "{responsable} vous accueille à {rdv_lieu}.\nBonne journée.", alignement: "centre", taillePolice: 12 }),
                     b("infos", {}),
+                ],
+                // intérieur gauche : la sécurité
+                page2: [b("consignes", { titre: "Consignes de sécurité", taillePolice: 10.5, colonnes: "1" })],
+                // intérieur droit : la journée
+                page3: [
                     b("encart_postes", { lignes: 1, colonnes: "1", hauteurLigne: 7 }),
-                    b("plan_chasse_jour", { tailleSonnerie: 13, hauteurLigne: 6, nombre: true }),
+                    b("plan_chasse_jour", { tailleSonnerie: 11, hauteurLigne: 6, nombre: true }),
                     b("signaux", {}),
                 ],
-                page2: [b("carte", { etiquettes: "numeros" }, { taille: "remplir" })],
-                page3: [],
-                page4: [b("consignes", { taillePolice: 10.5, colonnes: "1" })],
+                // dos : les cartes
+                page4: [b("carte", { etiquettes: "numeros" }, { taille: "remplir" })],
             },
         };
     }

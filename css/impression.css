@@ -226,3 +226,9 @@
 .ib-feuille.ib-paysage { width: 297mm; height: 210mm; display: flex; }
 .ib-demi { position: relative; overflow: hidden; box-sizing: border-box; width: 148.5mm; height: 210mm; flex: none; }
 .ib-racine .ib-feuille.ib-paysage + .ib-feuille { margin-top: 0; }
+
+.ib-photo { width: 100%; overflow: hidden; border-radius: 1.5mm; }
+.ib-photo img { width: 100%; height: 100%; display: block; }
+.ib-photo-legende { font-size: 0.8em; color: #6b6b60; text-align: center; margin-top: 0.8mm; }
+.ib-table td.ib-sonnerie-texte { text-align: left; font-weight: 700; white-space: normal; line-height: 1.2; height: auto; }
+.ib-precisions-plan { margin-top: 1.5mm; font-size: 0.9em; font-weight: 700; color: var(--ib-secondaire); white-space: pre-line; line-height: 1.3; }

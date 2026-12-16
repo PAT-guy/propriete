@@ -214,3 +214,7 @@ Troisième document d'impression (bouton « Livret A4 plié ») : une feuille A4
 ## Bouton « Ma position » (plan de battue)
 
 Place un point ou un sommet de tracé à l'endroit où l'on se trouve, via le GPS du téléphone. Sans outil actif, il centre la carte et affiche la précision. Une confirmation est demandée si la précision dépasse 25 m. Nécessite HTTPS et l'autorisation de localisation du navigateur.
+
+## Envoyer une battue à un autre appareil (plan de battue)
+
+Bouton « Envoyer à un autre appareil » : lien, fichier partagé (feuille de partage du téléphone) ou fichier téléchargé, avec traques, tracés et postes. L'autre appareil l'ouvre dans « Recevoir une battue ». Sert à emporter le plan sur le téléphone, placer des points avec « Ma position », puis le renvoyer au PC (case « Remplacer le plan »). Le lien devient long avec beaucoup de postes : préférer le fichier. La vraie solution reste de brancher Supabase.

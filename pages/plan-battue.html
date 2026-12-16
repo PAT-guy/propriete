@@ -25,6 +25,7 @@
         <div class="barre-outils" style="margin:0;">
             <a href="battues.html" class="bouton bouton-secondaire">← Retour aux battues</a>
             <button class="bouton bouton-secondaire" id="bouton-versions">Versions</button>
+            <button class="bouton bouton-secondaire" id="bouton-partager-plan" title="Envoie cette battue et son plan à un autre appareil (téléphone, PC)">📤 Envoyer à un autre appareil</button>
             <button class="bouton bouton-principal" id="bouton-enregistrer-plan">Enregistrer le plan</button>
         </div>
     </div>
@@ -146,6 +147,25 @@
 </div>
 
 <!-- Modale Versions du plan -->
+<div class="fond-modale" id="modale-partage-plan">
+    <div class="boite-modale">
+        <h2>Envoyer cette battue à un autre appareil</h2>
+        <p style="font-size:14px;">Le plan, les traques et les postes sont envoyés. Sur l'autre appareil, ouvre le lien (ou le fichier) : la page « Recevoir une battue » crée la battue. Après avoir pris tes points GPS, renvoie-la de la même façon dans l'autre sens.</p>
+        <div id="resume-partage-plan" style="font-size:14px; margin-bottom:8px;"></div>
+        <textarea id="champ-lien-partage-plan" rows="3" readonly style="font-size:12px;" onclick="this.select()"></textarea>
+        <div id="taille-partage-plan" style="font-size:12px; color:#6b6b60; margin:4px 0 8px 0;"></div>
+        <div class="saisie-grille" style="grid-template-columns:1fr 1fr;">
+            <button type="button" class="bouton bouton-principal" id="bouton-partager-fichier-plan" style="min-height:48px;">Partager le fichier…</button>
+            <button type="button" class="bouton bouton-principal" id="bouton-copier-lien-plan" style="min-height:48px;">Copier le lien</button>
+            <button type="button" class="bouton bouton-secondaire" id="bouton-telecharger-plan" style="min-height:48px;">Enregistrer un fichier</button>
+        </div>
+        <div id="message-partage-plan" style="margin-top:8px; font-size:13px;"></div>
+        <div class="actions-modale">
+            <button type="button" class="bouton bouton-secondaire" onclick="fermerModale('modale-partage-plan')">Fermer</button>
+        </div>
+    </div>
+</div>
+
 <div class="fond-modale" id="modale-versions">
     <div class="boite-modale" style="max-width:560px;">
         <h2>Versions du plan</h2>
@@ -190,6 +210,7 @@
 <script src="../js/fonds-carte.js"></script>
 <script src="../js/dessin-carte.js"></script>
 <script src="../js/categories.js"></script>
+<script src="../js/echange.js"></script>
 <script src="../js/plan-battue.js"></script>
 </body>
 </html>

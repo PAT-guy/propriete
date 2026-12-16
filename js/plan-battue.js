@@ -241,6 +241,7 @@ function brancherEvenements() {
     document.querySelectorAll("#outils-dessin .outil").forEach((bouton) => {
         bouton.addEventListener("click", () => choisirOutil(bouton.dataset.outil));
     });
+    document.getElementById("bouton-partager-plan").addEventListener("click", ouvrirPartagePlan);
     document.getElementById("bouton-ma-position").addEventListener("click", utiliserMaPosition);
     document.getElementById("bouton-terminer-dessin").addEventListener("click", terminerDessin);
     document.getElementById("bouton-annuler-point").addEventListener("click", annulerDernierPoint);
@@ -361,6 +362,63 @@ function clicCarte(latlng, depuisGps = false) {
     }
     pointsEnCours.push(point);
     redessinerApercu();
+}
+
+// Envoi de la battue (plan compris) à un autre appareil, par lien ou par fichier (voir echange.js).
+let paquetPartage = null;
+
+async function ouvrirPartagePlan() {
+    const message = document.getElementById("message-partage-plan");
+    message.textContent = "";
+    ouvrirModale("modale-partage-plan");
+    document.getElementById("resume-partage-plan").textContent = "Préparation…";
+    try {
+        if (modifie) await enregistrerPlan();
+        const idBattue = new URLSearchParams(window.location.search).get("id");
+        const [battue, chasseurs, traques, prelevements] = await Promise.all([
+            clientSupabase.from("battues").select().eq("id", idBattue).single(),
+            clientSupabase.from("chasseurs").select(),
+            clientSupabase.from("traques").select().eq("battue_id", idBattue).order("numero"),
+            clientSupabase.from("prelevements").select().eq("battue_id", idBattue),
+        ]);
+        const listeTraques = traques.data || [];
+        const postes = listeTraques.length ? (await clientSupabase.from("postes_traque").select().in("traque_id", listeTraques.map((t) => t.id))).data || [] : [];
+        const categories = (await clientSupabase.from("categories_chasse").select()).data || [];
+        paquetPartage = construirePaquet({ battue: battue.data, chasseurs: chasseurs.data || [], traques: listeTraques, postes, prelevements: prelevements.data || [] }, categories, true);
+        const code = await encoderPaquet(paquetPartage);
+        const lien = adresseEchange(code);
+        document.getElementById("champ-lien-partage-plan").value = lien;
+        document.getElementById("resume-partage-plan").innerHTML = `<strong>${listeTraques.length}</strong> traque(s), <strong>${postes.length}</strong> poste(s), <strong>${paquetPartage.prelevements.length}</strong> prélèvement(s).`;
+        const taille = document.getElementById("taille-partage-plan");
+        const long = lien.length > LIMITE_LIEN_CONFORTABLE;
+        taille.textContent = `Lien de ${lien.length} caractères.` + (long ? " C'est long : une messagerie peut le couper. Préfère « Partager le fichier »." : "");
+        taille.style.color = long ? "#a3442f" : "#6b6b60";
+    } catch (e) {
+        document.getElementById("resume-partage-plan").textContent = "Impossible de préparer l'envoi : " + (e.message || e);
+        return;
+    }
+    document.getElementById("bouton-copier-lien-plan").onclick = async () => {
+        const champ = document.getElementById("champ-lien-partage-plan");
+        try { await navigator.clipboard.writeText(champ.value); message.textContent = "Lien copié : colle-le dans un message."; }
+        catch (e) { champ.focus(); champ.select(); message.textContent = "Sélectionne le lien et copie-le (appui long, puis Copier)."; }
+    };
+    const fichier = () => new File([JSON.stringify(paquetPartage)], `foret-echange-${paquetPartage.battue.date_battue}.json`, { type: "application/json" });
+    document.getElementById("bouton-partager-fichier-plan").onclick = async () => {
+        const f = fichier();
+        if (navigator.canShare && navigator.canShare({ files: [f] })) {
+            try { await navigator.share({ files: [f], title: "Battue " + paquetPartage.battue.date_battue }); } catch (e) { /* partage annulé */ }
+        } else {
+            message.textContent = "Le partage de fichier n'est pas disponible ici : utilise « Enregistrer un fichier ».";
+        }
+    };
+    document.getElementById("bouton-telecharger-plan").onclick = () => {
+        const f = fichier();
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(f); a.download = f.name;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+        message.textContent = "Fichier enregistré : envoie-le, puis ouvre-le dans « Recevoir une battue » sur l'autre appareil.";
+    };
 }
 
 // Position GPS : place le point (ou le sommet du tracé en cours) là où l'on se trouve.

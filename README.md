@@ -210,3 +210,7 @@ Troisième document d'impression (bouton « Livret A4 plié ») : une feuille A4
 - Plan de chasse : sonneries longues sur une colonne large, zone « Précisions » (règles du jour) sous le tableau.
 - Disposition par défaut : page 1 couverture avec photo, page 2 consignes de sécurité, page 3 plan de chasse et signaux, page 4 cartes (une par traque).
 - Les mises en page déjà enregistrées gardent l'ancienne disposition.
+
+## Bouton « Ma position » (plan de battue)
+
+Place un point ou un sommet de tracé à l'endroit où l'on se trouve, via le GPS du téléphone. Sans outil actif, il centre la carte et affiche la précision. Une confirmation est demandée si la précision dépasse 25 m. Nécessite HTTPS et l'autorisation de localisation du navigateur.

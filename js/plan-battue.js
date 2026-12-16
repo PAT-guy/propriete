@@ -32,6 +32,7 @@ let coucheParcelles = null;
 let coucheElements = null;
 let coucheEdition = null;
 let coucheApercu = null;
+let coucheGps = null;
 
 let outil = null;             // "point" | "ligne" | "courbe" | "polygone" | null
 let pointsEnCours = [];
@@ -223,6 +224,7 @@ function initialiserCarte() {
     coucheParcelles = L.featureGroup().addTo(carte);
     coucheElements = L.featureGroup().addTo(carte);
     coucheApercu = L.featureGroup().addTo(carte);
+    coucheGps = L.featureGroup().addTo(carte);
     coucheEdition = L.featureGroup().addTo(carte);
 
     carte.on("click", (e) => clicCarte(e.latlng));
@@ -239,6 +241,7 @@ function brancherEvenements() {
     document.querySelectorAll("#outils-dessin .outil").forEach((bouton) => {
         bouton.addEventListener("click", () => choisirOutil(bouton.dataset.outil));
     });
+    document.getElementById("bouton-ma-position").addEventListener("click", utiliserMaPosition);
     document.getElementById("bouton-terminer-dessin").addEventListener("click", terminerDessin);
     document.getElementById("bouton-annuler-point").addEventListener("click", annulerDernierPoint);
     document.getElementById("bouton-abandonner-dessin").addEventListener("click", abandonnerDessin);
@@ -343,7 +346,7 @@ function distancePixels(a, b) {
     return pa.distanceTo(pb);
 }
 
-function clicCarte(latlng) {
+function clicCarte(latlng, depuisGps = false) {
     if (!outil || editionForme) return;
     const point = [latlng.lat, latlng.lng];
     if (outil === "point") {
@@ -351,13 +354,49 @@ function clicCarte(latlng) {
         return;
     }
     const dernier = pointsEnCours[pointsEnCours.length - 1];
-    if (dernier && distancePixels(dernier, latlng) < 5) return;   // 2e clic d'un double-clic
-    if (outil === "polygone" && pointsEnCours.length >= 3 && distancePixels(pointsEnCours[0], latlng) < 12) {
+    if (!depuisGps && dernier && distancePixels(dernier, latlng) < 5) return;   // 2e clic d'un double-clic
+    if (!depuisGps && outil === "polygone" && pointsEnCours.length >= 3 && distancePixels(pointsEnCours[0], latlng) < 12) {
         terminerDessin();
         return;
     }
     pointsEnCours.push(point);
     redessinerApercu();
+}
+
+// Position GPS : place le point (ou le sommet du tracé en cours) là où l'on se trouve.
+// Sans outil actif, centre simplement la carte et montre la précision.
+function utiliserMaPosition() {
+    if (!carte) return;
+    if (!navigator.geolocation) {
+        definirAide("Ce navigateur ne sait pas donner la position GPS.");
+        return;
+    }
+    const bouton = document.getElementById("bouton-ma-position");
+    bouton.disabled = true;
+    definirAide("Recherche de ta position GPS, patiente quelques secondes en terrain dégagé.");
+    navigator.geolocation.getCurrentPosition((pos) => {
+        bouton.disabled = false;
+        const latlng = L.latLng(pos.coords.latitude, pos.coords.longitude);
+        const precision = Math.round(pos.coords.accuracy);
+        coucheGps.clearLayers();
+        coucheGps.addLayer(L.circle(latlng, { radius: pos.coords.accuracy, color: "#1a73e8", weight: 1, fillOpacity: 0.12, interactive: false }));
+        coucheGps.addLayer(L.circleMarker(latlng, { radius: 6, color: "#fff", weight: 2, fillColor: "#1a73e8", fillOpacity: 1, interactive: false }));
+        carte.setView(latlng, Math.max(carte.getZoom(), 18));
+        if (!outil || editionForme) {
+            definirAide(`Position trouvée, précision d'environ ${precision} m. Choisis un outil puis clique sur « Ma position » pour y placer un point.`);
+            return;
+        }
+        if (precision > 25 && !confirm(`La précision GPS n'est que de ${precision} m. Placer quand même le point ici ?`)) {
+            definirAide(AIDES_OUTIL[outil]);
+            return;
+        }
+        clicCarte(latlng, true);
+        if (outil && outil !== "point") definirAide(`Sommet ajouté à ta position (précision ${precision} m). ${AIDES_OUTIL[outil]}`);
+    }, (erreur) => {
+        bouton.disabled = false;
+        const motifs = { 1: "Autorisation refusée : active la localisation pour ce site dans le navigateur.", 2: "Position indisponible (pas de signal).", 3: "Délai dépassé, réessaie en terrain dégagé." };
+        definirAide(motifs[erreur.code] || "Position impossible à obtenir.");
+    }, { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
 }
 
 function annulerDernierPoint() {

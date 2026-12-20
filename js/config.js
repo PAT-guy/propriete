@@ -11,5 +11,5 @@
  * règles d'accès (RLS) côté base de données, qui exigent d'être connecté
  * avec le compte partagé pour lire ou écrire quoi que ce soit.
  */
-const CONFIG_SUPABASE_URL = "https://VOTRE-PROJET.supabase.co";
-const CONFIG_SUPABASE_ANON_KEY = "VOTRE_CLE_ANON_PUBLIQUE";
+const CONFIG_SUPABASE_URL = "https://hckivtxhybuwgowvkosz.supabase.co";
+const CONFIG_SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imhja2l2dHhoeWJ1d2dvd3Zrb3N6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3NTM2MzQsImV4cCI6MjExMzMyOTYzNH0.CS39hrhoJ0NFz0V5S8T5PIp9scgBdnHz1LU_qHvTus0";

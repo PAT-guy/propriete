@@ -145,9 +145,22 @@ async function supprimerToutesLesLignes(table) {
 }
 
 async function insererParLots(table, lignes) {
+    // Une colonne absente de la base (par exemple created_at, ajoutée par le mode démonstration) est
+    // retirée de toutes les lignes, puis l'insertion est retentée.
+    const ignorees = new Set();
     for (let i = 0; i < lignes.length; i += TAILLE_LOT) {
-        const { error } = await clientSupabase.from(table).insert(lignes.slice(i, i + TAILLE_LOT));
-        if (error) throw new Error(`${table} : ${error.message}`);
+        for (let essai = 0; essai < 10; essai++) {
+            const lot = lignes.slice(i, i + TAILLE_LOT).map((l) => {
+                const copie = { ...l };
+                ignorees.forEach((c) => delete copie[c]);
+                return copie;
+            });
+            const { error } = await clientSupabase.from(table).insert(lot);
+            if (!error) break;
+            const colonne = /Could not find the '([^']+)' column/.exec(error.message || "");
+            if (colonne && !ignorees.has(colonne[1])) { ignorees.add(colonne[1]); continue; }
+            throw new Error(`${table} : ${error.message}`);
+        }
     }
 }
 

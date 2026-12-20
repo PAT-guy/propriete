@@ -143,6 +143,14 @@ function parcelleDeLaBattue(ctx) {
 }
 
 /** Remplace {date}, {secteur}... dans un texte saisi par l'utilisateur. */
+/** Comme remplacerVariables, mais une ligne dont une variable est vide disparaît (pas de « vous accueille à . »). */
+function remplacerVariablesParLigne(texte, ctx) {
+    return String(texte || "").split("\n").map((ligne) => {
+        const vide = [...ligne.matchAll(/\{(\w+)\}/g)].some((m) => remplacerVariables(m[0], ctx) === "");
+        return vide ? null : remplacerVariables(ligne, ctx);
+    }).filter((l) => l !== null).join("\n");
+}
+
 function remplacerVariables(texte, ctx) {
     const responsable = chasseurDeCtx(ctx, ctx.battue.responsable_id);
     const valeurs = {
@@ -604,7 +612,7 @@ const BLOCS = {
             { cle: "cadre", type: "bool", libelle: "Encadré", defaut: false },
         ],
         rendre(ctx, o) {
-            return `${titreDuBloc(o, "")}<div class="ib-texte ${o.cadre ? "cadre" : ""} ${o.alignement === "centre" ? "centre" : ""}" style="${styleTexte(o)}">${esc(remplacerVariables(o.texte, ctx))}</div>`;
+            return `${titreDuBloc(o, "")}<div class="ib-texte ${o.cadre ? "cadre" : ""} ${o.alignement === "centre" ? "centre" : ""}" style="${styleTexte(o)}">${esc(remplacerVariablesParLigne(o.texte, ctx))}</div>`;
         },
     },
 

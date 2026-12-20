@@ -46,6 +46,15 @@ function sauvegarderDonneesDemo(donnees) {
     localStorage.setItem(CLE_STOCKAGE_DEMO, JSON.stringify(donnees));
 }
 
+// Les mêmes colonnes uniques que dans schema.sql (especes_gibier.nom, categories_chasse.nom) : le mode
+// démonstration doit refuser les mêmes doublons que la vraie base, sinon un bug de ce genre ne se verrait
+// qu'une fois en ligne, jamais dans les tests.
+const COLONNES_UNIQUES_DEMO = { especes_gibier: ["nom"], categories_chasse: ["nom"] };
+
+function erreurDoublonDemo(table, colonne) {
+    return { message: `duplicate key value violates unique constraint "${table}_${colonne}_unique"`, code: "23505" };
+}
+
 class RequeteTableDemo {
     constructor(nomTable) {
         this.nomTable = nomTable;
@@ -91,6 +100,15 @@ class RequeteTableDemo {
                 created_at: new Date().toISOString(),
                 ...o,
             }));
+            // Un seul insert échoue entièrement s'il crée un doublon (même avec plusieurs lignes à la fois),
+            // comme le ferait la vraie base.
+            for (const colonne of COLONNES_UNIQUES_DEMO[this.nomTable] || []) {
+                const valeursPrises = new Set(lignes.map((l) => l[colonne]));
+                for (const ligne of nouveaux) {
+                    if (valeursPrises.has(ligne[colonne])) return { data: null, error: erreurDoublonDemo(this.nomTable, colonne) };
+                    valeursPrises.add(ligne[colonne]);
+                }
+            }
             donnees[this.nomTable] = lignes.concat(nouveaux);
             sauvegarderDonneesDemo(donnees);
             const resultat = this.veutUnSeul ? nouveaux[0] : nouveaux;
@@ -102,6 +120,11 @@ class RequeteTableDemo {
 
         if (this.operation === "update") {
             const idsAMettreAJour = new Set(correspondent.map((l) => l.id));
+            for (const colonne of COLONNES_UNIQUES_DEMO[this.nomTable] || []) {
+                if (!(colonne in this.payload)) continue;
+                const conflit = lignes.some((l) => !idsAMettreAJour.has(l.id) && l[colonne] === this.payload[colonne]);
+                if (conflit) return { data: null, error: erreurDoublonDemo(this.nomTable, colonne) };
+            }
             donnees[this.nomTable] = lignes.map((l) =>
                 idsAMettreAJour.has(l.id) ? { ...l, ...this.payload } : l
             );

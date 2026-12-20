@@ -187,6 +187,8 @@ Si tu me redemandes des modifications plus tard, je republierai les fichiers mod
 
 Si une mise à jour ajoute de nouvelles tables (c'est le cas pour les plans de battue détaillés), il faut aussi recopier le contenu de `schema.sql` dans l'éditeur SQL de Supabase et cliquer "Run" une nouvelle fois : le script est rejouable sans danger, il ne touche pas aux données déjà présentes et ajoute seulement ce qui manque.
 
+C'est aussi vrai pour une nouvelle règle sur des tables existantes (par exemple l'interdiction des catégories de gibier en double, ajoutée en décembre) : recopie et relance `schema.sql` à chaque mise à jour du site pour que la base suive.
+
 ## Limites connues de cette version
 
 - Impression : la mise en page d'impression dépend du navigateur utilisé. Le rendu est optimisé pour Chrome et Firefox ; teste une impression avant un usage en situation réelle.
@@ -218,3 +220,12 @@ Place un point ou un sommet de tracé à l'endroit où l'on se trouve, via le GP
 ## Envoyer une battue à un autre appareil (plan de battue)
 
 Bouton « Envoyer à un autre appareil » : lien, fichier partagé (feuille de partage du téléphone) ou fichier téléchargé, avec traques, tracés et postes. L'autre appareil l'ouvre dans « Recevoir une battue ». Sert à emporter le plan sur le téléphone, placer des points avec « Ma position », puis le renvoyer au PC (case « Remplacer le plan »). Le lien devient long avec beaucoup de postes : préférer le fichier. La vraie solution reste de brancher Supabase.
+
+
+## Brouillon local du plan de battue
+
+À chaque modification du plan (dessin, description, suppression), une copie est gardée dans ce navigateur, en plus de l'enregistrement en base au clic sur « Enregistrer le plan ». Si le réseau manque ou que l'onglet se ferme avant d'avoir cliqué sur ce bouton, rien n'est perdu : à la réouverture de la même battue, le site propose de reprendre ce brouillon. Le brouillon disparaît dès que le plan est enregistré avec succès, ou si on refuse de le reprendre puis confirme sa suppression.
+
+## Catégories de gibier : plus de doublons
+
+Un nom de catégorie (Chevreuil, Cerf -8...) ne peut plus exister deux fois dans la base. Cette règle protège contre une course entre deux appareils ouverts en même temps sur une base vide, qui pouvait auparavant dupliquer toute la liste de départ. En cas de conflit, ajouter une catégorie ne plante plus : un suffixe « (2) » est proposé ; renommer vers un nom déjà pris affiche un message clair plutôt que d'échouer en silence.

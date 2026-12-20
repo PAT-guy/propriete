@@ -21,13 +21,21 @@ const ESPECES_COURANTES = [
 let categoriesCache = [];
 let rappelFermetureCategories = null;
 
+/** Une catégorie en double (nom déjà pris) : la base le refuse (contrainte unique), à gérer sans planter. */
+function estErreurDoublon(erreur) {
+    return !!erreur && (erreur.code === "23505" || /duplicate key|already exists/i.test(erreur.message || ""));
+}
+
 async function chargerCategories() {
     let { data } = await clientSupabase.from("categories_chasse").select();
     if (data && data.length === 0) {
         // Première utilisation : on installe la liste de départ (modifiable ensuite).
-        const { data: creees } = await clientSupabase.from("categories_chasse").insert(
+        // Deux appareils ouverts au même moment peuvent tenter cette installation en même temps :
+        // si l'un d'eux est arrivé en premier, on relit simplement ce qu'il vient de créer.
+        const { data: creees, error } = await clientSupabase.from("categories_chasse").insert(
             CATEGORIES_PAR_DEFAUT.map((c, i) => ({ ...c, ordre: i + 1 }))).select();
-        data = creees || [];
+        if (error && !estErreurDoublon(error)) throw error;
+        data = creees || (await clientSupabase.from("categories_chasse").select()).data || [];
     }
     categoriesCache = (data || []).sort((a, b) => (a.ordre || 0) - (b.ordre || 0));
     return categoriesCache;
@@ -119,14 +127,26 @@ async function majCategorie(id) {
         sonnerie: ligne.querySelector(".cat-sonnerie").value.trim() || null,
         precisions: ligne.querySelector(".cat-precisions").value.split(",").map((p) => p.trim()).filter(Boolean),
     };
-    await clientSupabase.from("categories_chasse").update(valeurs).eq("id", id);
+    const { error } = await clientSupabase.from("categories_chasse").update(valeurs).eq("id", id);
+    if (error) {
+        alert(estErreurDoublon(error) ? `Une catégorie nommée « ${nom} » existe déjà : choisis un autre nom.` : "Impossible d'enregistrer : " + error.message);
+        afficherCategories();
+        return;
+    }
     Object.assign(categoriesCache.find((c) => c.id === id), valeurs);
 }
 
+/** Si le nom est déjà pris (doublon, ou course entre deux appareils), on essaie « Nom (2) », « Nom (3) »... */
 async function ajouterCategorieAvec(valeurs) {
     const ordre = categoriesCache.reduce((m, c) => Math.max(m, c.ordre || 0), 0) + 1;
-    const { data } = await clientSupabase.from("categories_chasse").insert({ sonnerie: null, precisions: [], ...valeurs, ordre }).select().single();
-    if (data) categoriesCache.push(data);
+    let nom = valeurs.nom;
+    for (let essai = 1; essai <= 20; essai++) {
+        const { data, error } = await clientSupabase.from("categories_chasse")
+            .insert({ sonnerie: null, precisions: [], ...valeurs, nom, ordre }).select().single();
+        if (!error) { categoriesCache.push(data); break; }
+        if (!estErreurDoublon(error)) { alert("Impossible d'ajouter cette catégorie : " + error.message); break; }
+        nom = `${valeurs.nom} (${essai + 1})`;
+    }
     afficherCategories();
 }
 

@@ -117,6 +117,15 @@ create table if not exists categories_chasse (
     created_at timestamptz default now()
 );
 
+-- Un nom ne doit exister qu'une fois : sans cette règle, deux appareils ouverts en même temps peuvent
+-- chacun installer la liste de départ et la dupliquer entièrement (observé en usage réel).
+do $$ begin
+    alter table categories_chasse add constraint categories_chasse_nom_unique unique (nom);
+exception
+    when duplicate_object then null;  -- déjà en place
+    when unique_violation then null;  -- des doublons existent encore dans cette base : à supprimer à la main avant que la règle s'applique
+end $$;
+
 create table if not exists participants_battue (
     id uuid primary key default gen_random_uuid(),
     battue_id uuid not null references battues(id) on delete cascade,

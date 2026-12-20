@@ -97,8 +97,33 @@ const TYPES_POINT = {
     for (const t of traquesExistantes.data || []) {
         await ajouterTraqueDepuisDB(t);
     }
+
+    // Un brouillon non enregistré pour cette battue (coupure réseau, fermeture accidentelle de l'onglet) :
+    // on propose de le reprendre avant de continuer.
+    const cleBrouillonCourant = cleBrouillonPlan(idBattue);
+    const brouillon = lireStockage(cleBrouillonCourant);
+    if (brouillon) {
+        try {
+            const etatBrouillon = JSON.parse(brouillon);
+            const dateBrouillon = new Date(etatBrouillon.date).toLocaleString("fr-FR");
+            if (confirm(`Un brouillon non enregistré du ${dateBrouillon} a été trouvé pour cette battue (coupure réseau ou fermeture imprévue probable). Le reprendre ?\n\n« Annuler » propose de le supprimer.`)) {
+                traquesEtat = etatBrouillon.traques || [];
+                traqueActiveCle = etatBrouillon.active || null;
+                idsTraquesASupprimer = etatBrouillon.aSupprimer || [];
+                idParCle = new Map(etatBrouillon.idParCle || []);
+                const idsPresents = new Set(traquesEtat.map((t) => t.id).filter(Boolean));
+                idsEnBase.forEach((id) => { if (!idsPresents.has(id) && !idsTraquesASupprimer.includes(id)) idsTraquesASupprimer.push(id); });
+                marquerModifie();
+            } else if (confirm("Supprimer définitivement ce brouillon ?")) {
+                effacerStockage(cleBrouillonCourant);
+            }
+        } catch (erreur) {
+            effacerStockage(cleBrouillonCourant);
+        }
+    }
+
     if (traquesEtat.length === 0) nouvelleTraque();
-    traqueActiveCle = traquesEtat[0].cle;
+    traqueActiveCle = traquesEtat.some((t) => t.cle === traqueActiveCle) ? traqueActiveCle : traquesEtat[0].cle;
 
     try {
         initialiserCarte();
@@ -153,11 +178,39 @@ function saisonPourDate(dateStr) {
 
 function marquerModifie() {
     modifie = true;
+    sauvegarderBrouillon();
 }
 
 window.addEventListener("beforeunload", (e) => {
     if (modifie) { e.preventDefault(); e.returnValue = ""; }
 });
+
+// ----------------------------------------------------------------------------
+// Brouillon local : une copie du plan en cours de modification, gardée dans ce navigateur.
+// Sert de filet quand le réseau manque (terrain) ou que la page se ferme avant l'enregistrement :
+// sans lui, du travail fait sur la carte (par exemple des points pris au GPS) peut disparaître sans recours.
+// ----------------------------------------------------------------------------
+
+function lireStockage(cle) { try { return localStorage.getItem(cle); } catch (e) { return null; } }
+function ecrireStockage(cle, valeur) { try { localStorage.setItem(cle, valeur); } catch (e) { /* stockage indisponible */ } }
+function effacerStockage(cle) { try { localStorage.removeItem(cle); } catch (e) { /* stockage indisponible */ } }
+
+function cleBrouillonPlan(idBattue) {
+    return `foret_brouillon_plan_${idBattue}`;
+}
+
+function sauvegarderBrouillon() {
+    if (!battueCourante) return;
+    ecrireStockage(cleBrouillonPlan(battueCourante.id), JSON.stringify({
+        date: new Date().toISOString(),
+        traques: traquesEtat, active: traqueActiveCle, aSupprimer: idsTraquesASupprimer,
+        idParCle: Array.from(idParCle.entries()),
+    }));
+}
+
+function effacerBrouillon() {
+    if (battueCourante) effacerStockage(cleBrouillonPlan(battueCourante.id));
+}
 
 // ----------------------------------------------------------------------------
 // Traques (état en mémoire)
@@ -994,6 +1047,7 @@ async function enregistrerPlan() {
         idsTraquesASupprimer = [];
         for (const etat of traquesEtat) { await enregistrerTraque(etat); idsEnBase.add(etat.id); idParCle.set(etat.cle, etat.id); }
         modifie = false;
+        effacerBrouillon();
         bouton.textContent = "Plan enregistré ✓";
         redessinerPanneau();
         setTimeout(() => { bouton.textContent = texteInitial; }, 2200);

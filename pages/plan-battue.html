@@ -26,6 +26,7 @@
             <a href="battues.html" class="bouton bouton-secondaire">← Retour aux battues</a>
             <button class="bouton bouton-secondaire" id="bouton-versions">Versions</button>
             <button class="bouton bouton-secondaire" id="bouton-partager-plan" title="Envoie cette battue et son plan à un autre appareil (téléphone, PC)">📤 Envoyer à un autre appareil</button>
+            <button class="bouton bouton-secondaire" id="bouton-lien-consultation" title="Un lien à partager qui ne permet que de consulter cette battue (plan, postes, consignes), sans connexion ni modification possible">🔗 Lien de consultation</button>
             <button class="bouton bouton-principal" id="bouton-enregistrer-plan">Enregistrer le plan</button>
         </div>
     </div>
@@ -147,6 +148,22 @@
 </div>
 
 <!-- Modale Versions du plan -->
+<div class="fond-modale" id="modale-lien-consultation">
+    <div class="boite-modale">
+        <h2>Lien de consultation (lecture seule)</h2>
+        <p style="font-size:14px;">Ce lien montre le plan, les postes et les consignes de sécurité de cette battue, sans connexion et sans rien pouvoir modifier. Il ne donne accès à aucune autre battue. Partage-le aux chasseurs concernés.</p>
+        <textarea id="champ-lien-consultation" rows="3" readonly style="font-size:12px;" onclick="this.select()"></textarea>
+        <div class="saisie-grille" style="grid-template-columns:1fr 1fr;">
+            <button type="button" class="bouton bouton-principal" id="bouton-copier-lien-consultation" style="min-height:48px;">Copier le lien</button>
+            <button type="button" class="bouton bouton-danger" id="bouton-regenerer-lien-consultation" style="min-height:48px;">Générer un nouveau lien</button>
+        </div>
+        <div id="message-lien-consultation" style="margin-top:8px; font-size:13px;"></div>
+        <div class="actions-modale">
+            <button type="button" class="bouton bouton-secondaire" onclick="fermerModale('modale-lien-consultation')">Fermer</button>
+        </div>
+    </div>
+</div>
+
 <div class="fond-modale" id="modale-partage-plan">
     <div class="boite-modale">
         <h2>Envoyer cette battue à un autre appareil</h2>

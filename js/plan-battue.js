@@ -295,6 +295,8 @@ function brancherEvenements() {
         bouton.addEventListener("click", () => choisirOutil(bouton.dataset.outil));
     });
     document.getElementById("bouton-partager-plan").addEventListener("click", ouvrirPartagePlan);
+    document.getElementById("bouton-lien-consultation").addEventListener("click", ouvrirLienConsultation);
+    document.getElementById("bouton-regenerer-lien-consultation").addEventListener("click", regenererLienConsultation);
     document.getElementById("bouton-ma-position").addEventListener("click", utiliserMaPosition);
     document.getElementById("bouton-terminer-dessin").addEventListener("click", terminerDessin);
     document.getElementById("bouton-annuler-point").addEventListener("click", annulerDernierPoint);
@@ -415,6 +417,49 @@ function clicCarte(latlng, depuisGps = false) {
     }
     pointsEnCours.push(point);
     redessinerApercu();
+}
+
+// Lien de consultation (lecture seule, sans connexion) : voir pages/consultation.html.
+function nouvelIdentifiant() {
+    if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+    return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
+        const r = (Math.random() * 16) | 0;
+        return (c === "x" ? r : (r & 0x3) | 0x8).toString(16);
+    });
+}
+
+function adresseConsultation() {
+    const base = new URL("consultation.html", window.location.href);
+    return `${base.origin}${base.pathname}?battue=${battueCourante.id}&jeton=${battueCourante.jeton_lecture}`;
+}
+
+async function ouvrirLienConsultation() {
+    document.getElementById("message-lien-consultation").textContent = "";
+    if (!battueCourante.jeton_lecture) {
+        // Battue créée avant l'existence de ce lien : on lui en attribue un maintenant.
+        const jeton = nouvelIdentifiant();
+        await clientSupabase.from("battues").update({ jeton_lecture: jeton }).eq("id", battueCourante.id);
+        battueCourante.jeton_lecture = jeton;
+    }
+    document.getElementById("champ-lien-consultation").value = adresseConsultation();
+    document.getElementById("bouton-copier-lien-consultation").onclick = async () => {
+        const champ = document.getElementById("champ-lien-consultation");
+        const message = document.getElementById("message-lien-consultation");
+        try { await navigator.clipboard.writeText(champ.value); message.textContent = "Lien copié : partage-le aux chasseurs concernés."; }
+        catch (e) { champ.focus(); champ.select(); message.textContent = "Sélectionne le lien et copie-le (appui long, puis Copier)."; }
+    };
+    ouvrirModale("modale-lien-consultation");
+}
+
+async function regenererLienConsultation() {
+    if (!confirm("L'ancien lien de consultation cessera de fonctionner immédiatement. Continuer ?")) return;
+    const nouveauJeton = nouvelIdentifiant();
+    const { error } = await clientSupabase.from("battues").update({ jeton_lecture: nouveauJeton }).eq("id", battueCourante.id);
+    const message = document.getElementById("message-lien-consultation");
+    if (error) { message.textContent = "Impossible de générer un nouveau lien : " + error.message; return; }
+    battueCourante.jeton_lecture = nouveauJeton;
+    document.getElementById("champ-lien-consultation").value = adresseConsultation();
+    message.textContent = "Nouveau lien généré : l'ancien ne fonctionne plus.";
 }
 
 // Envoi de la battue (plan compris) à un autre appareil, par lien ou par fichier (voir echange.js).

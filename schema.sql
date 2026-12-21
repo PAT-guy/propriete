@@ -335,6 +335,86 @@ begin
 end $$;
 
 -- ----------------------------------------------------------------------------
+-- Lien de consultation (lecture seule), sans connexion : un chasseur reçoit un lien
+-- vers SA battue (plan, postes, consignes) sans avoir le compte partagé, donc sans
+-- pouvoir rien modifier ni voir les autres battues. Un jeton secret par battue en
+-- fait office de mot de passe ; le régénérer invalide l'ancien lien.
+--
+-- Ces fonctions tournent avec les droits de leur propriétaire (security definer),
+-- qui n'est pas soumis aux politiques ci-dessus : c'est volontaire, c'est ce qui
+-- permet à « anon » (aucune connexion) de lire exactement ces colonnes-là, rien
+-- d'autre. Sans jeton valable, chaque fonction renvoie un résultat vide.
+-- ----------------------------------------------------------------------------
+
+alter table battues add column if not exists jeton_lecture uuid not null default gen_random_uuid();
+
+do $$ begin
+    alter table battues add constraint battues_jeton_lecture_unique unique (jeton_lecture);
+exception
+    when duplicate_object then null;
+end $$;
+
+create or replace function battue_par_jeton(p_jeton uuid)
+returns table (
+    id uuid, date_battue date, secteur text, lieu_rdv text, heure_rdv text,
+    regles_securite text, instructions text, plan_jour jsonb, responsable_nom text
+)
+language sql security definer set search_path = public stable as $$
+    select b.id, b.date_battue, b.secteur, b.lieu_rdv, b.heure_rdv,
+           b.regles_securite, b.instructions, b.plan_jour,
+           case when r.id is null then null when r.prenom is not null then r.prenom || ' ' || r.nom else r.nom end
+    from battues b
+    left join chasseurs r on r.id = b.responsable_id
+    where b.jeton_lecture = p_jeton;
+$$;
+
+create or replace function traques_par_jeton(p_jeton uuid)
+returns table (
+    id uuid, numero int, nom text, mouvement jsonb, ligne_rabatteurs jsonb,
+    parkings jsonb, acces jsonb, notes text, elements jsonb,
+    conducteur text, chef_de_ligne text, vehicules text
+)
+language sql security definer set search_path = public stable as $$
+    select t.id, t.numero, t.nom, t.mouvement, t.ligne_rabatteurs, t.parkings, t.acces,
+           t.notes, t.elements, t.conducteur, t.chef_de_ligne, t.vehicules
+    from traques t
+    join battues b on b.id = t.battue_id
+    where b.jeton_lecture = p_jeton
+    order by t.numero;
+$$;
+
+create or replace function postes_par_jeton(p_jeton uuid)
+returns table (id uuid, traque_id uuid, nom text, lat double precision, lng double precision, chasseur_nom text)
+language sql security definer set search_path = public stable as $$
+    select pt.id, pt.traque_id, pt.nom, pt.lat, pt.lng,
+           case when c.id is null then null when c.prenom is not null then c.prenom || ' ' || c.nom else c.nom end
+    from postes_traque pt
+    join traques t on t.id = pt.traque_id
+    join battues b on b.id = t.battue_id
+    left join chasseurs c on c.id = pt.chasseur_id
+    where b.jeton_lecture = p_jeton;
+$$;
+
+-- Catégories de gibier (plan de chasse, signaux) : pas propres à une battue, mais réservées
+-- quand même à qui tient un jeton valable (aucune lecture anonyme sans lien).
+create or replace function categories_par_jeton(p_jeton uuid)
+returns setof categories_chasse
+language sql security definer set search_path = public stable as $$
+    select c.* from categories_chasse c
+    where exists (select 1 from battues b where b.jeton_lecture = p_jeton)
+    order by c.ordre;
+$$;
+
+revoke all on function battue_par_jeton(uuid) from public;
+revoke all on function traques_par_jeton(uuid) from public;
+revoke all on function postes_par_jeton(uuid) from public;
+revoke all on function categories_par_jeton(uuid) from public;
+grant execute on function battue_par_jeton(uuid) to anon;
+grant execute on function traques_par_jeton(uuid) to anon;
+grant execute on function postes_par_jeton(uuid) to anon;
+grant execute on function categories_par_jeton(uuid) to anon;
+
+-- ----------------------------------------------------------------------------
 -- Données de référence (espèces de gibier courantes)
 -- ----------------------------------------------------------------------------
 

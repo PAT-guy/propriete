@@ -27,8 +27,7 @@
     <div id="zone-message"></div>
 
     <form id="formulaire-connexion">
-        <label class="etiquette" for="champ-email">Identifiant (email du compte partagé)</label>
-        <input type="email" id="champ-email" required autocomplete="username">
+        <input type="email" id="champ-email" value="" autocomplete="username" style="display:none;">
 
         <label class="etiquette" for="champ-mot-de-passe">Mot de passe</label>
         <input type="password" id="champ-mot-de-passe" required autocomplete="current-password">
@@ -51,8 +50,8 @@
         return enAttente ? "pages/echange.html" : "pages/battues.html";
     }
     afficherBandeauDemoSiBesoin();
+    document.getElementById("champ-email").value = modeDemonstrationActif() ? COMPTE_DEMO.email : CONFIG_COMPTE_EMAIL;
     if (modeDemonstrationActif()) {
-        document.getElementById("champ-email").value = COMPTE_DEMO.email;
         document.getElementById("champ-mot-de-passe").value = COMPTE_DEMO.motDePasse;
     }
 

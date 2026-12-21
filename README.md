@@ -161,7 +161,7 @@ L'application utilise un seul identifiant/mot de passe pour toute l'association 
 1. Dans le menu de gauche, ouvre **Project Settings → API**.
 2. Copie la valeur **Project URL**.
 3. Copie la valeur **anon public** (la clé publique, pas la clé `service_role` qui elle doit rester secrète).
-4. Ouvre le fichier `js/config.js` de ce projet et remplace les deux valeurs par défaut par celles-ci.
+4. Ouvre le fichier `js/config.js` de ce projet et remplace les deux valeurs par défaut par celles-ci. Mets aussi `CONFIG_COMPTE_EMAIL` à l'adresse choisie à l'étape 3 : l'écran de connexion ne demande alors plus qu'un mot de passe.
 
 Ces deux valeurs ne sont pas secrètes au sens strict : elles seront visibles par quiconque regarde le code source du site. C'est normal, c'est comme ça que Supabase fonctionne. La vraie protection vient des règles d'accès créées à l'étape 2, qui exigent d'être connecté avec le compte partagé pour lire ou modifier quoi que ce soit.
 

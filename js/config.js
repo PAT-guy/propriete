@@ -13,3 +13,10 @@
  */
 const CONFIG_SUPABASE_URL = "https://hckivtxhybuwgowvkosz.supabase.co";
 const CONFIG_SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imhja2l2dHhoeWJ1d2dvd3Zrb3N6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3NTM2MzQsImV4cCI6MjExMzMyOTYzNH0.CS39hrhoJ0NFz0V5S8T5PIp9scgBdnHz1LU_qHvTus0";
+
+/**
+ * Email du compte partagé (créé dans Supabase, Authentication → Users), pour que
+ * l'écran de connexion ne demande qu'un mot de passe. Ce n'est pas secret non plus :
+ * sans le bon mot de passe, cet email seul ne permet de se connecter à rien.
+ */
+const CONFIG_COMPTE_EMAIL = "chasse@propriete-chasse.fr";

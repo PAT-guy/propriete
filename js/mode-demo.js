@@ -98,6 +98,7 @@ class RequeteTableDemo {
             const nouveaux = (Array.isArray(this.payload) ? this.payload : [this.payload]).map((o) => ({
                 id: genererIdentifiant(),
                 created_at: new Date().toISOString(),
+                ...(this.nomTable === "battues" ? { jeton_lecture: genererIdentifiant() } : {}),
                 ...o,
             }));
             // Un seul insert échoue entièrement s'il crée un doublon (même avec plusieurs lignes à la fois),
@@ -214,6 +215,48 @@ class ClientSupabaseDemo {
 
     from(nomTable) {
         return new RequeteTableDemo(nomTable);
+    }
+
+    rpc(nom, args = {}) {
+        const executer = () => {
+            const donnees = chargerDonneesDemo();
+            const nomCourt = (c) => (c ? (c.prenom ? `${c.prenom} ${c.nom}` : c.nom) : null);
+            const battue = (donnees.battues || []).find((b) => b.jeton_lecture === args.p_jeton);
+            if (nom === "battue_par_jeton") {
+                if (!battue) return { data: [], error: null };
+                const responsable = battue.responsable_id ? (donnees.chasseurs || []).find((c) => c.id === battue.responsable_id) : null;
+                return { data: [{
+                    id: battue.id, date_battue: battue.date_battue, secteur: battue.secteur,
+                    lieu_rdv: battue.lieu_rdv, heure_rdv: battue.heure_rdv,
+                    regles_securite: battue.regles_securite, instructions: battue.instructions, plan_jour: battue.plan_jour,
+                    responsable_nom: nomCourt(responsable),
+                }], error: null };
+            }
+            if (nom === "traques_par_jeton") {
+                if (!battue) return { data: [], error: null };
+                const traques = (donnees.traques || []).filter((t) => t.battue_id === battue.id).sort((a, b) => (a.numero || 0) - (b.numero || 0));
+                return { data: traques.map((t) => ({
+                    id: t.id, numero: t.numero, nom: t.nom, mouvement: t.mouvement, ligne_rabatteurs: t.ligne_rabatteurs,
+                    parkings: t.parkings, acces: t.acces, notes: t.notes, elements: t.elements,
+                    conducteur: t.conducteur, chef_de_ligne: t.chef_de_ligne, vehicules: t.vehicules,
+                })), error: null };
+            }
+            if (nom === "postes_par_jeton") {
+                if (!battue) return { data: [], error: null };
+                const idsTraques = new Set((donnees.traques || []).filter((t) => t.battue_id === battue.id).map((t) => t.id));
+                const postes = (donnees.postes_traque || []).filter((p) => idsTraques.has(p.traque_id));
+                return { data: postes.map((p) => ({
+                    id: p.id, traque_id: p.traque_id, nom: p.nom, lat: p.lat, lng: p.lng,
+                    chasseur_nom: nomCourt(p.chasseur_id ? (donnees.chasseurs || []).find((c) => c.id === p.chasseur_id) : null),
+                })), error: null };
+            }
+            if (nom === "categories_par_jeton") {
+                if (!battue) return { data: [], error: null };
+                return { data: [...(donnees.categories_chasse || [])].sort((a, b) => (a.ordre || 0) - (b.ordre || 0)), error: null };
+            }
+            return { data: null, error: { message: `rpc inconnue en mode démonstration : ${nom}` } };
+        };
+        return { then: (resolve, reject) => Promise.resolve().then(executer).then(resolve, reject) };
     }
 }
 

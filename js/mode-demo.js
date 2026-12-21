@@ -94,6 +94,15 @@ class RequeteTableDemo {
         if (!donnees[this.nomTable]) donnees[this.nomTable] = [];
         let lignes = donnees[this.nomTable];
 
+        // Comme la vraie base (RLS : tout réservé au compte connecté) : sans session, une écriture
+        // est refusée explicitement ; une lecture ne renvoie simplement rien (RLS filtre en silence,
+        // sans distinguer « aucune ligne » de « pas le droit de les voir »).
+        const connecte = !!localStorage.getItem(CLE_SESSION_DEMO);
+        if (!connecte && this.operation !== "select") {
+            return { data: null, error: { message: `new row violates row-level security policy for table "${this.nomTable}"`, code: "42501" } };
+        }
+        if (!connecte) return { data: this.veutUnSeul ? null : [], error: null };
+
         if (this.operation === "insert") {
             const nouveaux = (Array.isArray(this.payload) ? this.payload : [this.payload]).map((o) => ({
                 id: genererIdentifiant(),

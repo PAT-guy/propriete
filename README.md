@@ -229,3 +229,12 @@ Bouton « Envoyer à un autre appareil » : lien, fichier partagé (feuille de p
 ## Catégories de gibier : plus de doublons
 
 Un nom de catégorie (Chevreuil, Cerf -8...) ne peut plus exister deux fois dans la base. Cette règle protège contre une course entre deux appareils ouverts en même temps sur une base vide, qui pouvait auparavant dupliquer toute la liste de départ. En cas de conflit, ajouter une catégorie ne plante plus : un suffixe « (2) » est proposé ; renommer vers un nom déjà pris affiche un message clair plutôt que d'échouer en silence.
+
+
+## Lien de consultation (lecture seule, sans connexion)
+
+Sur la page du plan de battue, le bouton « Lien de consultation » donne une adresse à partager aux chasseurs concernés : elle montre le plan, les postes (avec le nom du chasseur affecté), les consignes de sécurité et le plan de chasse du jour, sans connexion et sans rien pouvoir modifier. Ce lien ne donne accès qu'à cette battue, jamais aux autres ni au reste du site.
+
+Techniquement, il repose sur un jeton secret propre à chaque battue (`battues.jeton_lecture`) et sur quatre fonctions SQL (`battue_par_jeton`, `traques_par_jeton`, `postes_par_jeton`, `categories_par_jeton`, dans `schema.sql`) qui tournent avec des droits élevés pour lire exactement ces colonnes-là, rien d'autre (jamais les coordonnées d'assurance des chasseurs, par exemple). « Générer un nouveau lien » invalide l'ancien immédiatement.
+
+Comme pour les autres nouveautés côté base, il faut relancer `schema.sql` dans l'éditeur SQL de Supabase pour que ces fonctions existent réellement.

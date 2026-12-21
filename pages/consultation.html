@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Consultation d'une battue — Forêt &amp; Chasse</title>
+<link rel="stylesheet" href="../css/style.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="icon" type="image/svg+xml" href="../img/logo-bois.svg">
+<link rel="icon" type="image/png" sizes="48x48" href="../img/favicon-48.png">
+<link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
+<meta name="theme-color" content="#2d3b2d">
+<meta name="robots" content="noindex, nofollow">
+<style>
+    body { max-width: 900px; margin: 0 auto; padding: 16px; }
+    .consult-carte { height: 320px; border-radius: 8px; margin: 10px 0; z-index: 0; }
+    .consult-etiquette { font-size: 11px; text-transform: uppercase; letter-spacing: .03em; color: #6b6b60; }
+    .consult-postes > div { padding: 3px 0; font-size: 14px; }
+    .consult-numero-poste { display: inline-block; width: 20px; height: 20px; line-height: 20px; text-align: center; border-radius: 50%; color: #fff; font-size: 11px; font-weight: 700; margin-right: 6px; }
+    .consult-texte { font-size: 14px; white-space: normal; line-height: 1.5; margin-bottom: 14px; }
+    .consult-signal { display: inline-block; margin-right: 22px; font-size: 14px; }
+    #entete-infos { display: flex; gap: 24px; flex-wrap: wrap; margin-top: 10px; }
+    .entete-consultation { background: #2d3b2d; color: #fff; border-radius: 10px; padding: 16px 18px; margin-bottom: 16px; }
+    .entete-consultation .consult-etiquette { color: #cfd8c6; }
+    #entete-secteur { opacity: .85; }
+</style>
+</head>
+<body>
+
+<div id="zone-chargement" class="message-chargement">Chargement…</div>
+<div id="zone-erreur" class="message-alerte" style="display:none;"></div>
+
+<div id="zone-contenu" style="display:none;">
+    <div class="entete-consultation">
+        <h1 id="entete-titre" style="margin:0 0 2px 0;"></h1>
+        <div id="entete-secteur"></div>
+        <div id="entete-infos"></div>
+    </div>
+
+    <div class="carte" id="zone-consignes" style="margin-bottom:16px;"></div>
+
+    <div class="carte" style="margin-bottom:16px;">
+        <h2>Plan de chasse du jour</h2>
+        <div id="zone-plan-chasse"></div>
+        <h2 style="margin-top:18px;">Signaux</h2>
+        <div id="zone-signaux"></div>
+    </div>
+
+    <div id="zone-traques"></div>
+
+    <p style="font-size:12px; color:#888; text-align:center; margin-top:24px;">Lien de consultation en lecture seule — Forêt &amp; Chasse</p>
+</div>
+
+<script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+<script src="../js/config.js"></script>
+<script src="../js/mode-demo.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="../js/fonds-carte.js"></script>
+<script src="../js/dessin-carte.js"></script>
+<script src="../js/auth.js"></script>
+<script src="../js/consultation.js"></script>
+</body>
+</html>

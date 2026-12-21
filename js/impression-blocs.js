@@ -309,9 +309,10 @@ const BLOCS = {
 
     plan_chasse_jour: {
         libelle: "Plan de chasse du jour (à tirer, sonneries)",
-        description: "Les catégories autorisées ce jour-là avec le nombre d'animaux à tirer et leur sonnerie (cochés dans la fiche de la battue). La sonnerie est facultative.",
+        description: "Les catégories autorisées ce jour-là avec le nombre d'animaux à tirer et leur sonnerie (cochés dans la fiche de la battue, ou dans celle d'une traque si elle a son propre plan). La sonnerie est facultative.",
         options: [
             { cle: "titre", type: "texte", libelle: "Titre", defaut: "Plan de chasse du jour" },
+            { cle: "traque", type: "traque", libelle: "Plan de cette traque (sinon celui de la battue)", defaut: "" },
             { cle: "nombre", type: "bool", libelle: "Colonne « à tirer » (nombre d'animaux)", defaut: true },
             { cle: "colonneNombre", type: "texte", libelle: "En-tête de la colonne « à tirer »", defaut: "À tirer" },
             { cle: "sonnerie", type: "choix", libelle: "Colonne sonnerie", defaut: "auto", choix: [["auto", "Seulement si une ligne a une sonnerie"], ["oui", "Toujours"], ["non", "Jamais"]] },
@@ -322,7 +323,8 @@ const BLOCS = {
             { cle: "hauteurLigne", type: "nombre", libelle: "Hauteur d'une ligne (mm)", defaut: 6, min: 4, max: 15 },
         ],
         rendre(ctx, o) {
-            const plan = ctx.battue.plan_jour || [];
+            const traqueChoisie = o.traque ? (ctx.traques || []).find((t) => String(t.numero) === String(o.traque)) : null;
+            const plan = (traqueChoisie && Array.isArray(traqueChoisie.plan_jour) && traqueChoisie.plan_jour.length ? traqueChoisie.plan_jour : null) || ctx.battue.plan_jour || [];
             const lignes = (ctx.categories || []).map((c) => ({ c, l: plan.find((x) => x.id === c.id) })).filter((x) => x.l && x.l.autorise);
             if (lignes.length === 0) {
                 return titreDuBloc(o, "Plan de chasse du jour") + '<div class="ib-texte" style="color:#888;">Plan de chasse du jour non renseigné : coche les catégories dans la fiche de la battue.</div>';

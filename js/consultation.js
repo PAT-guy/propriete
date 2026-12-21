@@ -69,20 +69,21 @@ function formaterDate(date) {
     // ------------------------------------------------------------------
     // Plan de chasse du jour (mêmes règles d'affichage que sur les cartons imprimés)
     // ------------------------------------------------------------------
-    const plan = battue.plan_jour || [];
-    const lignesPlan = categories.map((c) => ({ c, l: plan.find((x) => x.id === c.id) })).filter((x) => x.l && x.l.autorise);
-    const zonePlan = document.getElementById("zone-plan-chasse");
-    if (lignesPlan.length === 0) {
-        zonePlan.innerHTML = '<p style="color:#888;">Plan de chasse du jour non renseigné pour l\'instant.</p>';
-    } else {
+    /** Rend le tableau du plan de chasse (catégories autorisées, nombre, sonnerie) pour un plan_jour donné. */
+    function htmlPlanChasse(plan) {
+        const lignesPlan = categories.map((c) => ({ c, l: (plan || []).find((x) => x.id === c.id) })).filter((x) => x.l && x.l.autorise);
+        if (lignesPlan.length === 0) return null;
         const avecNombre = lignesPlan.some((x) => x.l.nombre !== null && x.l.nombre !== undefined && x.l.nombre !== "");
         const avecSonnerie = lignesPlan.some((x) => x.c.sonnerie);
-        zonePlan.innerHTML = `<table class="tableau-donnees"><thead><tr><th>Gibier</th>${avecNombre ? "<th>À tirer</th>" : ""}${avecSonnerie ? "<th>Sonnerie</th>" : ""}</tr></thead><tbody>
+        return `<table class="tableau-donnees"><thead><tr><th>Gibier</th>${avecNombre ? "<th>À tirer</th>" : ""}${avecSonnerie ? "<th>Sonnerie</th>" : ""}</tr></thead><tbody>
             ${lignesPlan.map(({ c, l }) => `<tr><td>${
                 l.choix && l.choix.length ? `<strong>${echapper(l.choix.length === 1 ? l.choix[0] : c.nom)}</strong>${l.choix.length > 1 ? `<br><small>${l.choix.map(echapper).join(" · ")}</small>` : ""}` : `<strong>${echapper(c.nom)}</strong>`
             }</td>${avecNombre ? `<td>${l.nombre === null || l.nombre === undefined || l.nombre === "" ? "–" : echapper(l.nombre)}</td>` : ""}${avecSonnerie ? `<td>${echapper(c.sonnerie || "–")}</td>` : ""}</tr>`).join("")}
             </tbody></table>`;
     }
+
+    const zonePlan = document.getElementById("zone-plan-chasse");
+    zonePlan.innerHTML = htmlPlanChasse(battue.plan_jour) || '<p style="color:#888;">Plan de chasse du jour non renseigné pour l\'instant.</p>';
 
     document.getElementById("zone-signaux").innerHTML = `
         <div class="consult-signal"><strong>Départ de battue</strong> — 1 coup long</div>
@@ -109,6 +110,7 @@ function formaterDate(date) {
                 ${[t.conducteur && `Conducteur : ${echapper(t.conducteur)}`, t.chef_de_ligne && `Chef de ligne : ${echapper(t.chef_de_ligne)}`]
                     .filter(Boolean).map((l) => `<div style="font-size:14px;">${l}</div>`).join("")}
                 ${t.vehicules ? `<div style="font-size:14px; white-space:pre-line;">${echapper(t.vehicules)}</div>` : ""}
+                ${htmlPlanChasse(t.plan_jour) ? `<div style="margin-top:8px;"><strong style="font-size:14px;">Plan de chasse de cette traque</strong>${htmlPlanChasse(t.plan_jour)}</div>` : ""}
                 <div class="consult-carte" id="carte-traque-${i}"></div>
                 <div class="consult-postes" id="postes-traque-${i}"></div>
             </div>`).join("");

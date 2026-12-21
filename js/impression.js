@@ -259,6 +259,13 @@ function genererChampOption(def, valeur, uid) {
                 `<label style="display:inline-block; margin-right:12px; font-weight:400; font-size:12px;"><input type="checkbox" data-uid="${uid}" data-opt-traque="${def.cle}" value="${t.numero}" ${cochees.includes(t.numero) ? "checked" : ""}> ${echapper(libelleTraqueImpression(t))}</label>`).join("")}</div>
             <small style="color:#888;">Aucune case cochée = toutes les traques.</small>`;
     }
+    if (def.type === "traque") {
+        return `<label class="etiquette" for="${id}">${echapper(def.libelle)}</label>
+            <select id="${id}" data-uid="${uid}" data-opt="${def.cle}">
+                <option value="">— Plan du jour (toute la battue) —</option>
+                ${ctx.traques.map((t) => `<option value="${t.numero}" ${String(valeur || "") === String(t.numero) ? "selected" : ""}>${echapper(libelleTraqueImpression(t))}</option>`).join("")}
+            </select>`;
+    }
     if (def.type === "cadrage") {
         return `<label class="etiquette">${echapper(def.libelle)}</label>
             <div class="cadrage-ui" data-uid="${uid}" style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">

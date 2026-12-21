@@ -247,7 +247,7 @@ class ClientSupabaseDemo {
                 return { data: traques.map((t) => ({
                     id: t.id, numero: t.numero, nom: t.nom, mouvement: t.mouvement, ligne_rabatteurs: t.ligne_rabatteurs,
                     parkings: t.parkings, acces: t.acces, notes: t.notes, elements: t.elements,
-                    conducteur: t.conducteur, chef_de_ligne: t.chef_de_ligne, vehicules: t.vehicules,
+                    conducteur: t.conducteur, chef_de_ligne: t.chef_de_ligne, vehicules: t.vehicules, plan_jour: t.plan_jour,
                 })), error: null };
             }
             if (nom === "postes_par_jeton") {

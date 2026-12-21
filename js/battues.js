@@ -280,7 +280,8 @@ async function creerBattueDepuisFormulaire(evenement) {
 async function copierBattue(idSource, surcharges) {
     const { data: source } = await clientSupabase.from("battues").select().eq("id", idSource).single();
     if (!source) throw new Error("Battue source introuvable.");
-    const { id: _id, created_at: _c, ...champs } = source;
+    // jeton_lecture doit rester unique : la copie en reçoit un nouveau (généré par défaut en base), jamais celui de la source.
+    const { id: _id, created_at: _c, jeton_lecture: _j, ...champs } = source;
     const { data: nouvelle, error } = await clientSupabase.from("battues").insert({ ...champs, ...surcharges }).select().single();
     if (error || !nouvelle) throw new Error((error && error.message) || "Création impossible.");
 

@@ -184,6 +184,10 @@ alter table traques add column if not exists conducteur text;
 alter table traques add column if not exists chef_de_ligne text;
 alter table traques add column if not exists vehicules text;
 
+-- Plan de chasse propre à cette traque (même format que battues.plan_jour).
+-- Null = cette traque suit le plan de la battue ; non vide = elle a son propre plan.
+alter table traques add column if not exists plan_jour jsonb;
+
 -- Mises en page enregistrées des cartons (A5) et de la fiche de gestion (A4).
 create table if not exists modeles_impression (
     id uuid primary key default gen_random_uuid(),
@@ -372,11 +376,11 @@ create or replace function traques_par_jeton(p_jeton uuid)
 returns table (
     id uuid, numero int, nom text, mouvement jsonb, ligne_rabatteurs jsonb,
     parkings jsonb, acces jsonb, notes text, elements jsonb,
-    conducteur text, chef_de_ligne text, vehicules text
+    conducteur text, chef_de_ligne text, vehicules text, plan_jour jsonb
 )
 language sql security definer set search_path = public stable as $$
     select t.id, t.numero, t.nom, t.mouvement, t.ligne_rabatteurs, t.parkings, t.acces,
-           t.notes, t.elements, t.conducteur, t.chef_de_ligne, t.vehicules
+           t.notes, t.elements, t.conducteur, t.chef_de_ligne, t.vehicules, t.plan_jour
     from traques t
     join battues b on b.id = t.battue_id
     where b.jeton_lecture = p_jeton

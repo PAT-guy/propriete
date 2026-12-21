@@ -220,7 +220,7 @@ function nouvelEtatTraque() {
     const numero = traquesEtat.reduce((max, t) => Math.max(max, t.numero), 0) + 1;
     return {
         cle: nouvelleCle(), id: null, numero, nom: null, parcelle_id: null, notes: null,
-        conducteur: null, chef_de_ligne: null, vehicules: null,
+        conducteur: null, chef_de_ligne: null, vehicules: null, plan_jour: null,
         elements: [], parkings: [], acces: [], postes: [],
     };
 }
@@ -246,6 +246,7 @@ async function ajouterTraqueDepuisDB(ligne) {
     etat.conducteur = ligne.conducteur;
     etat.chef_de_ligne = ligne.chef_de_ligne;
     etat.vehicules = ligne.vehicules;
+    etat.plan_jour = ligne.plan_jour || null;
     etat.elements = elementsDeTraque(ligne).map((e) => ({ ...e, cle: nouvelleCle() }));
     etat.parkings = (ligne.parkings || []).map((p) => ({ ...p, cle: nouvelleCle() }));
     etat.acces = (ligne.acces || []).map((a) => ({ ...a, cle: nouvelleCle() }));
@@ -948,6 +949,16 @@ function redessinerPanneau() {
         ${pastillesVehicules(t)}
         <datalist id="liste-noms-chasseurs">${chasseursCache.map((c) => `<option value="${echapper(nomAffichePersonne(c))}"></option>`).join("")}</datalist>
 
+        <div class="titre-bloc" style="margin-top:14px;">Plan de chasse de cette traque</div>
+        <label style="display:flex; align-items:center; gap:8px; font-weight:400; margin:0;">
+            <input type="checkbox" class="case-plan-traque" ${t.plan_jour ? "checked" : ""} onchange="basculerPlanJourTraque(this.checked)">
+            Plan différent de celui de la battue
+        </label>
+        <div id="zone-plan-jour-traque" style="margin-top:6px; ${t.plan_jour ? "" : "display:none;"}">
+            ${rendrePlanJourTraque(t.plan_jour)}
+        </div>
+        <small style="color:#888;">Sans case cochée, cette traque suit le plan de chasse du jour défini dans la fiche de la battue.</small>
+
         <div class="titre-bloc" style="margin-top:14px;">Contenu de cette traque</div>
         <div class="liste-elements">
             ${lignes.length === 0 ? '<em style="color:#888;">Rien de dessiné pour l\'instant.</em>' : lignes.map(([categorie, item]) => `
@@ -1016,6 +1027,60 @@ function majChampTraque(champ, valeur) {
         redessinerLegende();
     }
     marquerModifie();
+}
+
+// ----------------------------------------------------------------------------
+// Plan de chasse propre à une traque (facultatif, sinon celui de la battue)
+// ----------------------------------------------------------------------------
+
+function rendrePlanJourTraque(planJour) {
+    if (categoriesCache.length === 0) return '<em style="color:#888;">Aucune catégorie : ajoute-en avec « Gérer le gibier et les sonneries ».</em>';
+    const parId = new Map((planJour || []).map((l) => [l.id, l]));
+    return categoriesCache.map((c) => {
+        const ligne = parId.get(c.id) || {};
+        const choix = ligne.choix || [];
+        const precisions = c.precisions || [];
+        return `<div class="ligne-plan-jour-traque" data-id="${c.id}" style="padding:4px 0; border-bottom:1px solid #eee;">
+            <label style="display:flex; align-items:center; gap:8px; font-weight:600; margin:0;">
+                <input type="checkbox" class="plan-traque-autorise" ${ligne.autorise ? "checked" : ""} onchange="majPlanJourTraqueDepuisFormulaire()">
+                <span style="flex:1;">${echapper(c.nom)}</span>
+                <span style="font-weight:400; color:#666;">${c.sonnerie ? "sonnerie " + echapper(c.sonnerie) : "sans sonnerie"}</span>
+                <input type="number" class="plan-traque-nombre" min="0" placeholder="À tirer" value="${echapper(ligne.nombre)}" style="width:80px; padding:3px 6px;" title="Nombre d'animaux à tirer (facultatif)" oninput="majPlanJourTraqueDepuisFormulaire()">
+            </label>
+            ${precisions.length ? `<div style="margin:3px 0 0 26px; font-size:12px;">${precisions.map((p) =>
+                `<label style="margin-right:12px; font-weight:400;"><input type="checkbox" class="plan-traque-precision" value="${echapper(p)}" ${choix.includes(p) ? "checked" : ""} onchange="majPlanJourTraqueDepuisFormulaire()"> ${echapper(p)}</label>`).join("")}</div>` : ""}
+        </div>`;
+    }).join("");
+}
+
+function majPlanJourTraqueDepuisFormulaire() {
+    const t = traqueActive();
+    memoriser();
+    const lignes = Array.from(document.querySelectorAll("#zone-plan-jour-traque .ligne-plan-jour-traque")).map((el) => ({
+        id: el.dataset.id,
+        autorise: el.querySelector(".plan-traque-autorise").checked,
+        nombre: el.querySelector(".plan-traque-nombre").value === "" ? null : Number(el.querySelector(".plan-traque-nombre").value),
+        choix: Array.from(el.querySelectorAll(".plan-traque-precision:checked")).map((c) => c.value),
+    }));
+    t.plan_jour = lignes;
+    marquerModifie();
+}
+
+/** Active ou désactive le plan propre à la traque. À l'activation, part du plan de la battue pour l'ajuster ensuite. */
+function basculerPlanJourTraque(actif) {
+    const t = traqueActive();
+    memoriser();
+    if (actif) {
+        const planBattue = battueCourante.plan_jour || [];
+        t.plan_jour = categoriesCache.map((c) => {
+            const ligne = planBattue.find((l) => l.id === c.id) || {};
+            return { id: c.id, autorise: !!ligne.autorise, nombre: ligne.nombre ?? null, choix: ligne.choix || [] };
+        });
+    } else {
+        t.plan_jour = null;
+    }
+    marquerModifie();
+    redessinerPanneau();
 }
 
 function affecterChasseur(cle, chasseurId) {
@@ -1116,6 +1181,7 @@ async function enregistrerTraque(etat) {
         conducteur: listeDepuisTexte(etat.conducteur).join("\n") || null,
         chef_de_ligne: etat.chef_de_ligne,
         vehicules: listeDepuisTexte(etat.vehicules).join("\n") || null,
+        plan_jour: etat.plan_jour,
         // Les anciens champs sont remplacés par les tracés libres (elements).
         mouvement: null,
         ligne_rabatteurs: null,

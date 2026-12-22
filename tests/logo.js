@@ -30,15 +30,15 @@ const t=(n,c)=>{(c?ok++:ko++);console.log((c?'OK  ':'FAIL ')+n);};
  for (const f of ['logo-chene.svg','logo-chene-complet.svg','icone-app.svg']) { const r=await ctx.request.get(B+'img/'+f); t('fichier img/'+f+' valide (SVG)', r.ok() && (await r.text()).startsWith('<svg')); }
  // impression : ornement « logo » par défaut
  const bt=await p.evaluate(async()=>{ const b=(await clientSupabase.from('battues').insert({date_battue:'2026-11-14',secteur:'Nord'}).select().single()).data.id; return b; });
- await p.goto(B+'pages/impression.html?id='+bt+'&doc=carton'); await p.waitForTimeout(1500);
- const defaut=await p.evaluate(()=>config.faces.recto.find(b=>b.bloc==='entete').options.ornement);
- t('cartons : l\'ornement par défaut est le logo', defaut==='logo' && await p.locator('.ib-feuille[data-face=recto] .ib-ornement svg path').count()>=14);
+ await p.goto(B+'pages/impression.html?id='+bt+'&doc=livret'); await p.waitForTimeout(1500);
+ const defaut=await p.evaluate(()=>config.faces.page1.find(b=>b.bloc==='entete').options.ornement);
+ t('livret : l\'ornement par défaut est le logo', defaut==='logo' && await p.locator('.ib-face-contenu[data-face=page1] .ib-ornement svg path').count()>=14);
  await p.locator('#panneau .ib-bloc-edit').first().locator('.nom').click();
  t('réglages : « Logo (Chêne et bois) » proposé en premier', (await p.locator('#panneau .ib-bloc-edit').first().locator('[data-opt=ornement] option').first().innerText())==='Logo (Chêne et bois)');
- const ornTaille=await p.locator('.ib-feuille[data-face=recto] .ib-ornement').first().evaluate(e=>{const r=e.getBoundingClientRect(); return [r.width/3.7795,r.height/3.7795];});
- t('logo imprimé : environ 11 mm', Math.abs(ornTaille[0]-10.8)<1 && Math.abs(ornTaille[1]-10.8)<1);
+ const ornTaille=await p.locator('.ib-face-contenu[data-face=page1] .ib-ornement').first().evaluate(e=>{return [e.offsetWidth/3.7795,e.offsetHeight/3.7795];});
+ t('logo imprimé : environ 9,5 mm', Math.abs(ornTaille[0]-9.45)<1 && Math.abs(ornTaille[1]-9.45)<1);
  await p.locator('#panneau .ib-bloc-edit').first().locator('[data-opt=ornement]').selectOption('chene'); await p.waitForTimeout(400);
- t('on peut toujours choisir la feuille de chêne', await p.locator('.ib-feuille[data-face=recto] .ib-ornement').count()===2);
+ t('on peut toujours choisir la feuille de chêne', await p.locator('.ib-face-contenu[data-face=page1] .ib-ornement').count()===1);
  await p.goto(B+'pages/impression.html?id='+bt+'&doc=fiche'); await p.waitForTimeout(1200);
  t('fiche de gestion : même ornement par défaut', (await p.evaluate(()=>config.faces.recto.find(b=>b.bloc==='entete').options.ornement))==='logo');
  t('aucune erreur JS', errs.length===0); console.log(errs); console.log(ok+' OK, '+ko+' FAIL'); await b.close();

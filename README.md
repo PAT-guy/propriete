@@ -4,7 +4,7 @@ Site accessible par lien, utilisable sur PC et téléphone, avec cartes IGN et s
 
 ## Logo
 
-Le logo retenu est « Chêne et bois » (une feuille de chêne et ses glands, entre deux bois de cerf). Il est dans `img/` : `logo-chene-complet.svg` (avec le texte, page de connexion), `logo-chene.svg` (marque seule, en-tête et icône des onglets), `icone-app.svg` et ses versions PNG (icône du téléphone). Le fichier `manifest.webmanifest` permet d'**ajouter le site à l'écran d'accueil** du téléphone (il s'ouvre alors comme une application, sur la page des battues). Les autres pistes étudiées, l'ancien logo « Les bois » et la version détaillée sans texte sont dans `logos/`. Dans les cartons et la fiche de gestion, le bloc « En-tête » propose le logo comme ornement (choisi par défaut).
+Le logo retenu est « Chêne et bois » (une feuille de chêne et ses glands, entre deux bois de cerf). Il est dans `img/` : `logo-chene-complet.svg` (avec le texte, page de connexion), `logo-chene.svg` (marque seule, en-tête et icône des onglets), `icone-app.svg` et ses versions PNG (icône du téléphone). Le fichier `manifest.webmanifest` permet d'**ajouter le site à l'écran d'accueil** du téléphone (il s'ouvre alors comme une application, sur la page des battues). Les autres pistes étudiées, l'ancien logo « Les bois » et la version détaillée sans texte sont dans `logos/`. Dans le livret et la fiche de gestion, le bloc « En-tête » propose le logo comme ornement (choisi par défaut).
 
 ## Réutiliser des traques d'une journée à l'autre
 
@@ -15,7 +15,7 @@ Trois niveaux, du plus petit au plus grand :
 
 Pour combiner à volonté des traques faites à des moments différents, ouvre le plan d'une battue ou d'un modèle et clique sur **« Reprendre une traque déjà faite »** : la liste montre toutes les traques des autres modèles et battues (avec le nombre de postes), on en coche une ou plusieurs, et elles sont recopiées avec leurs tracés, postes, parkings, accès et équipe, sans les chasseurs. La copie est indépendante de l'original. Ctrl+Z annule la reprise. Page **Aide** du site : le mode d'emploi pas à pas.
 
-Les postes sont toujours classés par leur numéro (Poste 1, 2, 3… 10, 11), pour que les numéros des marqueurs de la carte et des cartons correspondent à leurs noms.
+Les postes sont toujours classés par leur numéro (Poste 1, 2, 3… 10, 11), pour que les numéros des marqueurs de la carte et du livret correspondent à leurs noms.
 
 ## Battues (page d'accueil)
 
@@ -37,14 +37,14 @@ Un clic sur un élément déjà dessiné rouvre sa description, avec "Modifier l
 
 La courbe est une courbe lissée qui passe par les points cliqués (pas de poignées de Bézier à régler à la main).
 
-## Impression : cartons A5 et fiche de gestion A4
+## Impression : livret A4 plié et fiche de gestion A4
 
-Deux boutons dans le plan de battue (et sur la page Battues) : **Cartons de battue** et **Fiche de gestion**. Les anciens carnets et l'ancienne fiche de battue sont remplacés par ces deux documents.
+Deux boutons dans le plan de battue (et sur la page Battues) : **Livret A4 plié** et **Fiche de gestion**. Les cartons A5 ont été retirés : les anciens liens ouvrent le livret.
 
-- **Cartons de battue** : A5 paysage, recto-verso, **2 par feuille A4** (même carton répété deux fois ; pas de trait de coupe, la feuille se coupe en deux au milieu). Par défaut, le recto porte l'en-tête, le rendez-vous, un **encart pour écrire à la main les numéros de poste de chaque traque**, le **plan de chasse du jour avec les sonneries** et les consignes ; le verso porte la grande carte avec les postes numérotés à la couleur de leur traque.
+- **Livret A4 plié** : une feuille A4 en paysage, pliée en deux, pour les invités (voir plus bas).
 - **Fiche de gestion** : A4 recto-verso. Par défaut, le recto porte le conducteur, le chef ou la cheffe de ligne et les véhicules de chaque traque (à saisir dans le plan, rubrique « Équipe de la traque »), puis le nom du chasseur à chaque poste, traque par traque. Le verso porte la grande carte et les cases à remplir (prélèvements par poste, heures des traques, incidents, signatures).
 
-Pour imprimer : bouton « Imprimer », format A4, recto-verso avec retournement sur le **bord long**, échelle 100 %, sans marges ni mise à l'échelle. Pour les cartons, couper ensuite la feuille en deux.
+Pour imprimer : bouton « Imprimer », format A4, recto-verso, échelle 100 %, sans marges ni mise à l'échelle. Retournement sur le **bord court** pour le livret, sur le **bord long** pour la fiche.
 
 **Tout est modulable**, avec un aperçu à l'échelle réelle qui se met à jour en direct :
 - chaque face est une liste de **blocs** (en-tête, informations pratiques, encart des numéros de poste, carte, règles de sécurité, instructions, notes, postes et chasseurs, équipes, tableaux de saisie, bilan, présence et émargement avec assurance, incidents, signatures, texte libre, espace) que l'on active, réordonne (▲ ▼), déplace d'une face à l'autre (⇄), ajoute ou retire ;
@@ -63,14 +63,14 @@ Le plan de chasse de la saison et les prélèvements se notent **par catégorie*
 
 Dans la fiche d'une battue (ou d'un modèle), la rubrique **Plan de chasse du jour** liste les catégories de gibier : on coche celles qui peuvent être tirées ce jour-là, avec le **nombre d'animaux à tirer** (facultatif). La ligne **Chevreuil** propose de préciser chevreuil, chevrette ou chevrillard (aucune case cochée : la ligne affiche « Chevreuil »).
 
-La liste des catégories et leur **sonnerie** sont communes à toutes les battues et se modifient avec « Gérer le gibier et les sonneries » : nom, sonnerie (texte libre), choix possibles (séparés par des virgules), ordre, ajout et suppression. La liste de départ est : Chevreuil (2), Cerf -8 (6), Cerf +8 (6), Biche (4), Jeune (3). Le bloc « Plan de chasse du jour » des cartons et de la fiche affiche les catégories cochées avec la colonne **« À tirer »** (le nombre d'animaux) et la sonnerie en gros ; il peut ajouter une colonne « prélevé » à remplir. **La sonnerie est facultative** : un animal sans sonnerie affiche un tiret, et si aucune ligne n'a de sonnerie la colonne disparaît (réglable : automatique, toujours, jamais). Le plan du jour se recopie avec les modèles de battue.
+La liste des catégories et leur **sonnerie** sont communes à toutes les battues et se modifient avec « Gérer le gibier et les sonneries » : nom, sonnerie (texte libre), choix possibles (séparés par des virgules), ordre, ajout et suppression. La liste de départ est : Chevreuil (2), Cerf -8 (6), Cerf +8 (6), Biche (4), Jeune (3). Le bloc « Plan de chasse du jour » du livret et de la fiche affiche les catégories cochées avec la colonne **« À tirer »** (le nombre d'animaux) et la sonnerie en gros ; il peut ajouter une colonne « prélevé » à remplir. **La sonnerie est facultative** : un animal sans sonnerie affiche un tiret, et si aucune ligne n'a de sonnerie la colonne disparaît (réglable : automatique, toujours, jamais). Le plan du jour se recopie avec les modèles de battue.
 
 ## Plusieurs cartes et cadrage
 
 Un bloc **Carte** peut être ajouté autant de fois que nécessaire (par exemple une carte par groupe de traques éloignées). Chaque carte a :
 - ses **traques affichées** (aucune case cochée : toutes), avec sa propre légende ;
 - son **fond** : plan IGN, photo aérienne, ou aucun (tracés seuls) ;
-- son **cadrage** : « Cadrer » rend la carte déplaçable et zoomable dans l'aperçu (souris, molette ou doigt ; sur un carton, les deux exemplaires suivent), « Figer le cadrage » verrouille la vue et l'enregistre dans la mise en page, « Automatique » revient au cadrage sur les traques. Le cadrage fixe est mémorisé en centre et niveau de zoom : si tu changes la taille du bloc, la zone visible change un peu.
+- son **cadrage** : « Cadrer » rend la carte déplaçable et zoomable dans l'aperçu (souris, molette ou doigt), « Figer le cadrage » verrouille la vue et l'enregistre dans la mise en page, « Automatique » revient au cadrage sur les traques. Le cadrage fixe est mémorisé en centre et niveau de zoom : si tu changes la taille du bloc, la zone visible change un peu.
 
 ## Saisie rapide des prélèvements (téléphone)
 
@@ -200,11 +200,11 @@ C'est aussi vrai pour une nouvelle règle sur des tables existantes (par exemple
 
 Chaque objet de la carte a son propre figuré : poste fixe en rond numéroté, poste mouvant en trait orange pointillé avec badge carré M1, M2…, parking en carré bleu P, accès en losange, zone de rapproché en polygone orange pointillé. Les noms des postes ne sont plus affichés en permanence (survol seulement). Une traque accepte plusieurs conducteurs et plusieurs véhicules. Pour une journée à plusieurs traques, la fiche de gestion passe automatiquement en 3 colonnes compactes.
 
-Signaux au cor (départ 1 coup long, arrêt temporaire 2 coups longs facultatif, fin 3 coups longs) : bloc « Signaux » du carton. Véhicules : chaque véhicule d'une traque peut porter les postes qu'il dépose, affichés dans le tableau des équipes. Les règles de sécurité types sont celles de la Sologne ; à faire valider par la fédération de chasse du département (schéma départemental de gestion cynégétique).
+Signaux au cor (départ 1 coup long, arrêt temporaire 2 coups longs facultatif, fin 3 coups longs) : bloc « Signaux » du livret. Véhicules : chaque véhicule d'une traque peut porter les postes qu'il dépose, affichés dans le tableau des équipes. Les règles de sécurité types sont celles de la Sologne ; à faire valider par la fédération de chasse du département (schéma départemental de gestion cynégétique).
 
 ## Livret A4 plié
 
-Troisième document d'impression (bouton « Livret A4 plié ») : une feuille A4 en paysage, imprimée recto-verso avec retournement sur le bord COURT, puis pliée en deux. Quatre pages A5 portrait : couverture (en-tête, infos, encart des postes, plan de chasse, signaux), pages 2 et 3 à l'intérieur (une carte par traque, réparties sur les deux pages), dos (consignes de sécurité à 10,5 pt). Extérieur de la feuille : dos à gauche, couverture à droite. Intérieur : page 2 à gauche, page 3 à droite. Tous les blocs, l'apparence et l'enregistrement de mises en page fonctionnent comme pour les cartons.
+Document pour les invités (bouton « Livret A4 plié ») : une feuille A4 en paysage, imprimée recto-verso avec retournement sur le bord COURT, puis pliée en deux. Quatre pages A5 portrait : couverture, consignes de sécurité et schéma des 30° (page 2), postes, plan de chasse et signaux (page 3), cartes au dos (page 4). Extérieur de la feuille : dos à gauche, couverture à droite. Intérieur : page 2 à gauche, page 3 à droite. Tous les blocs, l'apparence et l'enregistrement de mises en page fonctionnent comme pour la fiche.
 
 ## Livret A4 plié : couverture, plan détaillé, sécurité
 

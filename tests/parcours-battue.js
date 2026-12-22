@@ -47,9 +47,9 @@ const t=(n,c)=>{ (c?ok++:ko++); console.log((c?'OK  ':'FAIL ')+n); };
  await p.reload(); await p.waitForTimeout(1000);
  t('persistance après rechargement', (await p.evaluate(async()=>(await clientSupabase.from('traques').select()).data.length))===1 && await p.evaluate(()=>traquesEtat[0].elements.length===1));
  await p.goto(B+'battue-impression.html?id='+ids.b); await p.waitForURL('**/pages/impression.html**'); await p.waitForTimeout(1200);
- t('ancienne adresse de la fiche : redirigée vers les cartons', p.url().includes('doc=carton'));
- t('cartons : 2 feuilles A4, 4 cartons', await p.locator('.ib-feuille').count()===2 && await p.locator('.ib-carton').count()===4);
- t('carte des cartons avec éléments', await p.locator('.ib-carte-leaflet .leaflet-marker-icon, .ib-carte-leaflet path').count()>0);
+ t('ancienne adresse de la fiche : redirigée vers le livret', p.url().includes('doc=livret'));
+ t('livret : 2 feuilles A4, 4 demi-pages', await p.locator('.ib-feuille').count()===2 && await p.locator('.ib-demi').count()===4);
+ t('carte du livret avec éléments', await p.locator('.ib-carte-leaflet .leaflet-marker-icon, .ib-carte-leaflet path').count()>0);
 
  await p.goto(B+'pages/chasse.html'); await p.waitForTimeout(800);
  t('XSS chasseur : aucun script exécuté', !(await p.evaluate(()=>window.__xss)));

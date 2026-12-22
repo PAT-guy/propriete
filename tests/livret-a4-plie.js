@@ -20,6 +20,7 @@ let ok=0,ko=0; const t=(n,c)=>{c?ok++:(ko++,console.log('FAIL',n));};
  t('page A4 paysage demandée à l\'impression', await p.evaluate(()=>[...document.querySelectorAll('style')].some(s=>s.textContent.includes('A4 landscape'))));
  t('extérieur : dos (cartes) à gauche, couverture à droite', await p.evaluate(()=>{const e=document.querySelector('.ib-feuille[data-face=exterieur]'); const d=e.querySelectorAll('.ib-demi'); return d[0].querySelectorAll('.ib-carte-leaflet').length===3 && /20\d\d/.test(d[1].querySelector('.ib-titre').innerText);}));
  t('intérieur : consignes à gauche, plan de chasse et signaux à droite', await p.evaluate(()=>{const d=document.querySelector('.ib-feuille[data-face=interieur]').querySelectorAll('.ib-demi'); return /Règle un/.test(d[0].innerText) && /PLAN DE CHASSE/i.test(d[1].innerText) && /SIGNAUX/i.test(d[1].innerText);}));
+ t('titre : la date la plus longue tient sur une ligne', await p.evaluate(()=>{const e=document.querySelector('.ib-titre'); e.textContent='Mercredi 30 septembre 2026'; return e.offsetHeight<parseFloat(getComputedStyle(e).fontSize)*1.5;}));
   t('pas de débordement', !(await p.locator('#alerte-debordement').isVisible()));
  const h=await p.locator('#panneau .ib-section h3').allInnerTexts(); t('panneau : 4 pages à régler '+JSON.stringify(h), h.filter(x=>/^PAGE \d/i.test(x)).length===4);
  t('aucune erreur JS', errs.length===0);

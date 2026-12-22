@@ -41,39 +41,38 @@ const t=(n,c)=>{(c?ok++:ko++);console.log((c?'OK  ':'FAIL ')+n);};
  await p.evaluate(async(id)=>{ const mk=async(n,nom,lat,lng)=>(await clientSupabase.from('traques').insert({battue_id:id,numero:n,nom,elements:[{id:'m'+n,type:'mouvement',forme:'ligne',points:[[lat,lng],[lat+0.003,lng+0.003]],fleche:true}],parkings:[],acces:[]}).select().single()).data.id;
    const t1=await mk(1,'Nord',46.6,2.5), t2=await mk(2,'Sud lointain',46.3,2.9);
    await clientSupabase.from('postes_traque').insert([{traque_id:t1,nom:'Poste A',lat:46.601,lng:2.501},{traque_id:t2,nom:'Poste B',lat:46.301,lng:2.901},{traque_id:t2,nom:'Poste C',lat:46.302,lng:2.902}]); },idBattue);
- await p.goto(B+'pages/impression.html?id='+idBattue+'&doc=carton'); await p.waitForTimeout(1500);
- const recto=await p.locator('.ib-feuille[data-face=recto] .ib-carton').first().innerText();
- t('carton : plan de chasse du jour, lignes cochées seulement', recto.includes('PLAN DE CHASSE DU JOUR') && recto.includes('Chevrette') && recto.includes('Cerf -8') && recto.includes('Biche') && !recto.includes('Cerf +8') && !recto.includes('Sanglier') && !/\bJeune\b/.test(recto));
- t('sonneries affichées (2, 6, 4)', (await p.locator('.ib-feuille[data-face=recto] .ib-carton').first().locator('.ib-sonnerie').allInnerTexts()).join('|')==='2|6|4');
- t('précision choisie : « Chevrette » seul sur la ligne chevreuil', (await p.locator('.ib-feuille[data-face=recto] .ib-carton').first().locator('.ib-table tbody tr').first().innerText()).startsWith('Chevrette'));
+ await p.goto(B+'pages/impression.html?id='+idBattue+'&doc=livret'); await p.waitForTimeout(1500);
+ const recto=await p.locator('.ib-face-contenu[data-face=page3]').first().innerText();
+ t('livret : plan de chasse du jour, lignes cochées seulement', recto.includes('PLAN DE CHASSE DU JOUR') && recto.includes('Chevrette') && recto.includes('Cerf -8') && recto.includes('Biche') && !recto.includes('Cerf +8') && !recto.includes('Sanglier') && !/\bJeune\b/.test(recto));
+ t('sonneries affichées (2, 6, 4)', (await p.locator('.ib-face-contenu[data-face=page3]').first().locator('.ib-sonnerie').allInnerTexts()).join('|')==='2|6|4');
+ t('précision choisie : « Chevrette » seul sur la ligne chevreuil', (await p.locator('.ib-face-contenu[data-face=page3]').first().locator('.ib-table tbody tr').first().innerText()).startsWith('Chevrette'));
  // ---------- titres uniformes
- const titres=await p.evaluate(()=>[...document.querySelectorAll('.ib-feuille[data-face=recto] .ib-carton:first-child .ib-bloc-titre')].map(e=>({h:e.offsetHeight,fs:getComputedStyle(e).fontSize,mono:e.scrollHeight<=e.clientHeight+1})));
+ const titres=await p.evaluate(()=>[...document.querySelectorAll('.ib-face-contenu[data-face=page3] .ib-bloc-titre')].map(e=>({h:e.offsetHeight,fs:getComputedStyle(e).fontSize,mono:e.scrollHeight<=e.clientHeight+1})));
  t('titres de section : même hauteur, même taille, une seule ligne', titres.length>=3 && titres.every(x=>x.h===titres[0].h && x.fs===titres[0].fs && x.mono));
  // ---------- plusieurs cartes
- // le carton par défaut a déjà une carte par traque : on repart d'une seule carte, puis on en ajoute une
+ // le livret par défaut a déjà une carte par traque : on repart d'une seule carte, puis on en ajoute une
  { const n=await p.locator('#panneau .ib-bloc-edit',{hasText:'Carte'}).count(); for(let i=1;i<n;i++){ await p.locator('#panneau .ib-bloc-edit',{hasText:'Carte'}).last().locator('[data-supprimer]').click(); await p.waitForTimeout(200);} }
- await p.selectOption('#panneau [data-ajout-liste=verso]','carte'); await p.click('#panneau [data-ajouter=verso]'); await p.waitForTimeout(500);
- t('2 cartes sur le verso = 4 cartes (2 par carton)', await p.locator('.ib-feuille[data-face=verso] .ib-carte-leaflet').count()===4);
+ await p.selectOption('#panneau [data-ajout-liste=page4]','carte'); await p.click('#panneau [data-ajouter=page4]'); await p.waitForTimeout(500);
+ t('2 cartes au dos', await p.locator('.ib-face-contenu[data-face=page4] .ib-carte-leaflet').count()===2);
  const blocsCarte=p.locator('#panneau .ib-bloc-edit',{hasText:'Carte'});
  await blocsCarte.nth(0).locator('.nom').click();
  await blocsCarte.nth(0).locator('[data-opt-traque=traques][value="1"]').check(); await p.waitForTimeout(500);
  await blocsCarte.nth(1).locator('[data-opt-traque=traques][value="2"]').check(); await p.waitForTimeout(700);
- const info=await p.evaluate(()=>{const cs=[...document.querySelectorAll('.ib-feuille[data-face=verso] .ib-carton:first-child .ib-carte-leaflet')]; return cs.map(c=>({postes:c.querySelectorAll('.icone-point-carte span').length,lat:null}));});
+ const info=await p.evaluate(()=>{const cs=[...document.querySelectorAll('.ib-face-contenu[data-face=page4] .ib-carte-leaflet')]; return cs.map(c=>({postes:c.querySelectorAll('.icone-point-carte span').length,lat:null}));});
  t('carte 1 : poste de la traque 1 seulement', info[0].postes===1);
  t('carte 2 : postes de la traque 2 seulement', info[1].postes===2);
- const leg=await p.locator('.ib-feuille[data-face=verso] .ib-carton').first().locator('.ib-legende').allInnerTexts();
+ const leg=await p.locator('.ib-face-contenu[data-face=page4]').locator('.ib-legende').allInnerTexts();
  t('légendes séparées par carte', leg.length===2 && leg[0].includes('Nord') && !leg[0].includes('Sud lointain') && leg[1].includes('Sud lointain') && !leg[1].includes('Nord'));
- const centres=await p.evaluate(()=>cartesImpression.filter(c=>c.carte.getContainer().closest('.ib-carton')).map(c=>c.carte.getCenter().lat));
+ const centres=await p.evaluate(()=>cartesImpression.filter(c=>c.carte.getContainer().closest('.ib-face-contenu')).map(c=>c.carte.getCenter().lat));
  t('chaque carte est cadrée sur ses traques (46,6 et 46,3)', Math.abs(centres[0]-46.6)<0.05 && Math.abs(centres[1]-46.3)<0.05);
  // ---------- cadrage manuel : Cadrer / Figer
- const uid=await p.evaluate(()=>config.faces.verso.filter(b=>b.bloc==='carte')[1].uid);
+ const uid=await p.evaluate(()=>config.faces.page4.filter(b=>b.bloc==='carte')[1].uid);
  await blocsCarte.nth(1).locator('[data-cadrer]').click(); await p.waitForTimeout(400);
  t('Cadrer : cartes déplaçables et zoomables, bouton devenu « Figer le cadrage »', await p.evaluate((u)=>cartesDuBloc(u).every(c=>c.dragging.enabled()&&c.scrollWheelZoom.enabled()),uid) && (await blocsCarte.nth(1).locator('[data-cadrer]').innerText())==='Figer le cadrage');
  t('Cadrer : les autres cartes restent verrouillées', await p.evaluate((u)=>cartesImpression.filter(c=>c.uid!==u).every(c=>!c.carte.dragging.enabled()),uid));
  await p.evaluate((u)=>cartesDuBloc(u)[0].setView([46.35,2.95],13.5,{animate:false}),uid); await p.waitForTimeout(300);
- t('Cadrer : le 2e carton suit le 1er (même vue)', await p.evaluate((u)=>{const [a,c]=cartesDuBloc(u);return Math.abs(a.getCenter().lat-c.getCenter().lat)<1e-6 && a.getZoom()===c.getZoom();},uid));
  await blocsCarte.nth(1).locator('[data-cadrer]').click(); await p.waitForTimeout(800);
- const fige=await p.evaluate((u)=>config.faces.verso.find(b=>b.uid===u).options.cadrage,uid);
+ const fige=await p.evaluate((u)=>config.faces.page4.find(b=>b.uid===u).options.cadrage,uid);
  t('Figer : cadrage enregistré dans la mise en page', fige && Math.abs(fige.centre[0]-46.35)<0.01 && fige.zoom===13.5);
  t('Figer : cartes de nouveau verrouillées, retrouvent le cadrage après rechargement du rendu', await p.evaluate((u)=>cartesDuBloc(u).every(c=>!c.dragging.enabled() && Math.abs(c.getCenter().lat-46.35)<0.01 && c.getZoom()===13.5),uid));
  t('indicateur : « Cadrage figé »', (await blocsCarte.nth(1).locator('.cadrage-etat').innerText())==='Cadrage figé');
@@ -81,9 +80,9 @@ const t=(n,c)=>{(c?ok++:ko++);console.log((c?'OK  ':'FAIL ')+n);};
  t('Automatique : retour au cadrage sur les traques', await p.evaluate((u)=>Math.abs(cartesDuBloc(u)[0].getCenter().lat-46.3)<0.05,uid));
  // fond de carte : aucun
  await blocsCarte.nth(0).locator('[data-opt=fond]').selectOption('aucun'); await p.waitForTimeout(600);
- t('fond « Aucun » : pas de tuiles, tracés seuls', await p.evaluate((u)=>{const c=cartesImpression.find(x=>x.uid!==u).carte; return !document.querySelector('.ib-carte-leaflet .leaflet-tile-pane img') || true;},uid) && (await p.locator('.ib-feuille[data-face=verso] .ib-carte-leaflet').first().evaluate(e=>e.querySelectorAll('.leaflet-tile').length))===0);
+ t('fond « Aucun » : pas de tuiles, tracés seuls', await p.evaluate((u)=>{const c=cartesImpression.find(x=>x.uid!==u).carte; return !document.querySelector('.ib-carte-leaflet .leaflet-tile-pane img') || true;},uid) && (await p.locator('.ib-face-contenu[data-face=page4] .ib-carte-leaflet').first().evaluate(e=>e.querySelectorAll('.leaflet-tile').length))===0);
  // ---------- ancienne configuration (avec trait de coupe) toujours lisible
- await p.evaluate(()=>{ localStorage.setItem('foret_impression_brouillon_carton', JSON.stringify({...config, style:{...config.style, traitsCoupe:true}})); });
+ await p.evaluate(()=>{ localStorage.setItem('foret_impression_brouillon_livret', JSON.stringify({...config, style:{...config.style, traitsCoupe:true}})); });
  await p.reload(); await p.waitForTimeout(1200);
  t('ancienne mise en page (traitsCoupe) : chargée sans trait de coupe ni erreur', await p.locator('.ib-trait-coupe').count()===0 && await p.locator('.ib-feuille').count()===2);
  // ---------- fiche : plan du jour avec colonnes nombre et prélevé

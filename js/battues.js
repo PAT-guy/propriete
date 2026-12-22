@@ -119,7 +119,7 @@ function afficherGuideDebut() {
     if (battuesCache.length > 0) return;
     const etapes = modelesCache.length === 0
         ? "<strong>1.</strong> Crée un modèle avec « Nouveau modèle » (par exemple le nom de ta battue), puis dessine ses traques et ses postes avec le bouton « Plan ». <strong>2.</strong> Quand le modèle est prêt, « Nouvelle battue » en fait une journée datée."
-        : `<strong>Ton modèle est prêt.</strong> Pour organiser une vraie journée (impression des cartons, saisie des animaux), clique sur « Nouvelle battue » ou sur « Créer une battue » à côté d'un modèle, et choisis la date.`;
+        : `<strong>Ton modèle est prêt.</strong> Pour organiser une vraie journée (impression du livret, saisie des animaux), clique sur « Nouvelle battue » ou sur « Créer une battue » à côté d'un modèle, et choisis la date.`;
     document.getElementById("zone-prochaine").insertAdjacentHTML("beforebegin", `
         <div class="carte sans-impression" id="guide-debut" style="background:#eef4e8; border-color:#c9dcbc; font-size:14px; line-height:1.55; margin-bottom:12px;">
             <strong>Pour commencer.</strong> ${etapes}
@@ -174,7 +174,6 @@ function afficherProchaine() {
             </div>
             <a class="bouton bouton-principal" href="saisie.html?id=${b.id}">Saisie rapide</a>
             <a class="bouton bouton-secondaire" href="plan-battue.html?id=${b.id}">Plan de battue</a>
-            <a class="bouton bouton-secondaire" href="impression.html?id=${b.id}&doc=carton" target="_blank">Cartons A5</a>
             <a class="bouton bouton-secondaire" href="impression.html?id=${b.id}&doc=livret" target="_blank">Livret A4 plié</a>
             <a class="bouton bouton-secondaire" href="impression.html?id=${b.id}&doc=fiche" target="_blank">Fiche de gestion</a>
             <button class="bouton bouton-secondaire" onclick="ouvrirModificationBattue('${b.id}')">Participants et infos</button>
@@ -215,7 +214,7 @@ function ligneBattue(b) {
             <td data-etiquette="">
                 <a class="bouton bouton-principal" style="padding:4px 8px;" href="plan-battue.html?id=${b.id}">Plan</a>
                 <a class="bouton bouton-secondaire" style="padding:4px 8px;" href="saisie.html?id=${b.id}">Saisie</a>
-                <a class="bouton bouton-secondaire" style="padding:4px 8px;" href="impression.html?id=${b.id}&doc=carton" target="_blank">Cartons</a>
+                <a class="bouton bouton-secondaire" style="padding:4px 8px;" href="impression.html?id=${b.id}&doc=livret" target="_blank">Livret</a>
                 <a class="bouton bouton-secondaire" style="padding:4px 8px;" href="impression.html?id=${b.id}&doc=fiche" target="_blank">Gestion</a>
                 <button class="bouton bouton-secondaire" style="padding:4px 8px;" onclick="ouvrirModificationBattue('${b.id}')">Modifier</button>
                 <button class="bouton bouton-secondaire" style="padding:4px 8px;" onclick="enregistrerCommeModele('${b.id}')">Enregistrer comme modèle</button>

@@ -1,6 +1,5 @@
 /**
- * Mise en page des documents imprimés : cartons de battue (A5 paysage, 2 par feuille A4,
- * recto-verso) et fiche de gestion (A4 recto-verso).
+ * Mise en page des documents imprimés : livret de battue (A4 paysage plié en deux) et fiche de gestion (A4 recto-verso).
  *
  * Un document est une configuration : un style (palette, police, taille du texte...) et, pour
  * chaque face, une liste de blocs (activables, réordonnables, réglables). Cette configuration
@@ -268,7 +267,7 @@ const BLOCS = {
             { cle: "afficherDate", type: "bool", libelle: "Afficher la date sous le titre", defaut: false },
             { cle: "afficherSecteur", type: "bool", libelle: "Afficher le secteur", defaut: true },
             { cle: "ornement", type: "choix", libelle: "Ornement", defaut: "logo", choix: [["logo", "Logo (Chêne et bois)"], ["chene", "Feuille de chêne"], ["gland", "Gland"], ["cerf", "Tête de cerf"], ["cor", "Cor de chasse"], ["aucun", "Aucun"]] },
-            { cle: "tailleTitre", type: "nombre", libelle: "Taille du titre (1 = normale)", defaut: 1.2, min: 0.6, max: 2, pas: 0.1 },
+            { cle: "tailleTitre", type: "nombre", libelle: "Taille du titre (1 = normale)", defaut: 1.05, min: 0.6, max: 2, pas: 0.1 },
         ],
         rendre(ctx, o) {
             const sousTitre = [o.afficherDate ? dateLonguePour(ctx) : "", o.afficherSecteur ? ctx.battue.secteur : ""].filter(Boolean).join(" · ");
@@ -743,23 +742,6 @@ const STYLE_PAR_DEFAUT = {
 
 function configParDefaut(type) {
     const b = (cle, options, generaux) => nouveauBloc(cle, { options, generaux });
-    if (type === "carton") {
-        return {
-            version: 1, type: "carton", nom: "Carton Sologne",
-            style: { ...STYLE_PAR_DEFAUT, tailleBase: 9.5, marge: 8 },
-            faces: {
-                recto: [
-                    b("entete", {}),
-                    b("infos", {}),
-                    b("encart_postes", { lignes: 1, colonnes: "1", hauteurLigne: 6 }, { largeur: "moitie" }),
-                    b("plan_chasse_jour", { tailleSonnerie: 12, hauteurLigne: 5.5, nombre: true }, { largeur: "moitie" }),
-                    b("signaux", {}),
-                    b("consignes", { taillePolice: 6.5, colonnes: "2" }),
-                ],
-                verso: [b("carte", { etiquettes: "numeros" }, { taille: "remplir" })],
-            },
-        };
-    }
     if (type === "livret") {
         return {
             version: 1, type: "livret", nom: "Livret Sologne",
@@ -833,7 +815,7 @@ function normaliserConfig(config, type) {
             if (!BLOCS[bloc.bloc]) return;
             const neuf = nouveauBloc(bloc.bloc, { options: bloc.options });
             // Ancien titre par défaut « Battue » : la date prend sa place.
-            if (bloc.bloc === "entete" && neuf.options.titre === "Battue") Object.assign(neuf.options, { titre: "{date}", afficherDate: false, tailleTitre: 1.2 });
+            if (bloc.bloc === "entete" && neuf.options.titre === "Battue") Object.assign(neuf.options, { titre: "{date}", afficherDate: false, tailleTitre: 1.05 });
             if (bloc.bloc === "angle_tir" && ANCIENS_TEXTES_ANGLE_TIR.includes(neuf.options.texte)) neuf.options.texte = TEXTE_ANGLE_TIR;
             c.faces[face].push({
                 ...neuf, uid: bloc.uid || neuf.uid, actif: bloc.actif !== false,
@@ -902,17 +884,7 @@ function rendreDocument(config, ctx) {
             { nom: "interieur", html: `<div class="ib-feuille ib-paysage" data-face="interieur">${demi("page2")}${demi("page3")}</div>` },
         ];
     }
-    const feuilles = [];
-    ["recto", "verso"].forEach((face) => {
-        let interieur;
-        if (config.type === "carton") {
-            interieur = `<section class="ib-carton">${surface(face)}</section><section class="ib-carton">${surface(face)}</section>`;
-        } else {
-            interieur = `<section class="ib-page">${surface(face)}</section>`;
-        }
-        feuilles.push({ nom: face, html: `<div class="ib-feuille" data-face="${face}">${interieur}</div>` });
-    });
-    return feuilles;
+    return ["recto", "verso"].map((face) => ({ nom: face, html: `<div class="ib-feuille" data-face="${face}"><section class="ib-page">${surface(face)}</section></div>` }));
 }
 
 /** Faces dont le contenu dépasse la page (à signaler : le texte serait coupé à l'impression). */

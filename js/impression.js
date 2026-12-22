@@ -1,5 +1,5 @@
 /**
- * Page d'impression d'une battue : cartons A5 (?doc=carton) ou fiche de gestion A4 (?doc=fiche).
+ * Page d'impression d'une battue : livret A4 plié (?doc=livret, par défaut) ou fiche de gestion A4 (?doc=fiche).
  * Un panneau permet de choisir les blocs de chaque face, leur ordre, leurs réglages et l'apparence ;
  * l'aperçu est à l'échelle réelle (mm) et se met à jour en direct. Les mises en page se
  * conservent dans la table modeles_impression ; le travail en cours est aussi gardé dans ce
@@ -7,7 +7,7 @@
  */
 
 let ctx = null;
-let typeDoc = "carton";
+let typeDoc = "livret";
 let config = null;
 let modeles = [];
 let modeleCourantId = "defaut";
@@ -33,7 +33,7 @@ const clesFacesDoc = () => clesFaces(typeDoc);
 
     const parametres = new URLSearchParams(window.location.search);
     const idBattue = parametres.get("id");
-    typeDoc = ["fiche", "livret"].includes(parametres.get("doc")) ? parametres.get("doc") : "carton";
+    typeDoc = parametres.get("doc") === "fiche" ? "fiche" : "livret";   // les anciens liens « carton » ouvrent le livret
     const zoneChargement = document.getElementById("zone-chargement");
     if (!idBattue) { zoneChargement.textContent = "Aucune battue indiquée."; return; }
 
@@ -69,21 +69,19 @@ const clesFacesDoc = () => clesFaces(typeDoc);
     document.addEventListener("keydown", raccourcisHistorique);
 
     const dateTexte = ctx.battue.date_battue ? parseDate(ctx.battue.date_battue).toLocaleDateString("fr-FR") : "";
-    document.getElementById("titre-page").textContent = { carton: "Cartons de battue (A5)", fiche: "Fiche de gestion (A4)", livret: "Livret de battue (A4 plié)" }[typeDoc];
+    document.getElementById("titre-page").textContent = { fiche: "Fiche de gestion (A4)", livret: "Livret de battue (A4 plié)" }[typeDoc];
     document.getElementById("sous-titre-page").textContent = `${dateTexte}${battue.secteur ? " · " + battue.secteur : ""}`;
     document.getElementById("lien-plan").href = `plan-battue.html?id=${idBattue}`;
-    document.getElementById("lien-carton").href = `impression.html?id=${idBattue}&doc=carton`;
     document.getElementById("lien-fiche").href = `impression.html?id=${idBattue}&doc=fiche`;
     document.getElementById("lien-livret").href = `impression.html?id=${idBattue}&doc=livret`;
-    const lienActif = document.getElementById({ carton: "lien-carton", fiche: "lien-fiche", livret: "lien-livret" }[typeDoc]);
+    const lienActif = document.getElementById({ fiche: "lien-fiche", livret: "lien-livret" }[typeDoc]);
     lienActif.classList.add("bouton-principal");
     lienActif.classList.remove("bouton-secondaire");
     document.getElementById("aide-impression").textContent = {
-        carton: "2 cartons A5 par feuille A4 : imprime en recto-verso (retournement sur le bord long), à 100 %, sans marges ni mise à l'échelle, puis coupe la feuille en deux.",
         fiche: "Feuille A4 en recto-verso (retournement sur le bord long), à 100 %, sans marges ni mise à l'échelle.",
         livret: "Feuille A4 en paysage, recto-verso avec retournement sur le bord COURT, à 100 %, sans marges ni mise à l'échelle. Plie ensuite la feuille en deux : couverture devant, consignes et plan de chasse à l'intérieur, cartes au dos.",
     }[typeDoc];
-    document.title = { carton: "Cartons de battue", fiche: "Fiche de gestion", livret: "Livret de battue" }[typeDoc];
+    document.title = { fiche: "Fiche de gestion", livret: "Livret de battue" }[typeDoc];
     if (typeDoc === "livret") {
         const st = document.createElement("style");
         st.textContent = "@page { size: A4 landscape; margin: 0; } @media print { .ib-echelle { width: 297mm !important; } }";
@@ -163,7 +161,6 @@ function repartirCartesLivret(cfg) {
 function configDuModele(id) {
     if (id === "defaut") {
         const c = normaliserConfig(configParDefaut(typeDoc), typeDoc);
-        if (typeDoc === "carton") uneCartePourChaqueTraque(c, "verso");
         if (typeDoc === "livret") repartirCartesLivret(c);
         return c;
     }
@@ -350,7 +347,7 @@ function construirePanneau() {
 
         ${clesFacesDoc().map((face) => `
         <div class="ib-section">
-            <h3>${FACES[face]} ${{ carton: "du carton", fiche: "de la fiche", livret: "du livret" }[typeDoc]}</h3>
+            <h3>${FACES[face]} ${{ fiche: "de la fiche", livret: "du livret" }[typeDoc]}</h3>
             ${config.faces[face].length === 0 ? '<em style="color:#888; font-size:13px;">Aucun bloc sur cette face.</em>' : ""}
             ${config.faces[face].map((b, i) => htmlBloc(b, face, i, config.faces[face].length)).join("")}
             ${ctx.traques.length >= 2 && (typeDoc !== "livret" || face === "page4") ? `<button type="button" class="bouton bouton-secondaire" style="margin-top:8px;" data-une-carte-par-traque="${face}">${typeDoc === "livret" ? "Une carte par traque, sur la page 4" : "Une carte par traque"} (${ctx.traques.length})</button>` : ""}
@@ -560,7 +557,6 @@ function rendreApercu() {
     racine.className = a.classes;
     racine.setAttribute("style", a.style);
     const legendes = {
-        carton: { recto: "Recto : feuille à imprimer en premier (2 cartons)", verso: "Verso : au dos de la même feuille (2 cartons)" },
         fiche: { recto: "Recto : page 1", verso: "Verso : page 2 (au dos)" },
         livret: { exterieur: "Extérieur : dos (page 4) à gauche, couverture (page 1) à droite", interieur: "Intérieur : page 2 à gauche, page 3 à droite (au dos de la même feuille)" },
     }[typeDoc];

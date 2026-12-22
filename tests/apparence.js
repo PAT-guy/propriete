@@ -51,12 +51,12 @@ const t=(n,c)=>{(c?ok++:ko++);console.log((c?'OK  ':'FAIL ')+n);};
  await entete.locator('[data-opt=tailleTitre]').fill('1.6'); await p.waitForTimeout(300);
  t('taille du titre agrandie', await p.evaluate(()=>parseFloat(getComputedStyle(document.querySelector('.ib-titre')).fontSize)>parseFloat(getComputedStyle(document.querySelector('.ib-bloc-titre')).fontSize)*2.5));
  // anciennes mises en page
- const ancienne={ version:1, type:'carton', nom:'Ancienne', style:{palette:'sologne',police:'serif',tailleBase:9,fondPapier:true,cadre:false,traitsCoupe:true,marge:8},
+ const ancienne={ version:1, type:'fiche', nom:'Ancienne', style:{palette:'sologne',police:'serif',tailleBase:9,fondPapier:true,cadre:false,traitsCoupe:true,marge:8},
    faces:{recto:[{bloc:'entete',options:{titre:'Vieux titre',style:'bandeau',ornement:true,afficherDate:true,afficherSecteur:true}}],verso:[]} };
- await p.evaluate((a)=>{ localStorage.setItem('foret_impression_brouillon_carton', JSON.stringify(a)); },ancienne);
- await p.goto(B+'pages/impression.html?id='+bt+'&doc=carton'); await p.waitForTimeout(1500);
+ await p.evaluate((a)=>{ localStorage.setItem('foret_impression_brouillon_fiche', JSON.stringify(a)); },ancienne);
+ await p.goto(B+'pages/impression.html?id='+bt+'&doc=fiche'); await p.waitForTimeout(1500);
  const mig=await p.evaluate(()=>({cadre:config.style.cadreStyle,fond:config.style.fond,orn:config.faces.recto[0].options.ornement,vieux:config.style.cadre,pap:config.style.fondPapier}));
  t('ancienne mise en page : cadre « non » devient « aucun », fond papier devient « crème »', mig.cadre==='aucun' && mig.fond==='creme' && mig.vieux===undefined && mig.pap===undefined);
- t('ancienne mise en page : l\'ornement coché devient la feuille de chêne et s\'affiche', await p.locator('.ib-feuille[data-face=recto] .ib-ornement').count()===2 && (await p.locator('#racine').innerText()).includes('Vieux titre'));
+ t('ancienne mise en page : l\'ornement coché devient la feuille de chêne et s\'affiche', await p.locator('.ib-feuille[data-face=recto] .ib-ornement').count()===1 && (await p.locator('#racine').innerText()).includes('Vieux titre'));
  t('aucune erreur JS', errs.length===0); console.log(errs); console.log(ok+' OK, '+ko+' FAIL'); await b.close();
 })();

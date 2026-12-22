@@ -81,8 +81,8 @@ const t=(n,c)=>{(c?ok++:ko++);console.log((c?'OK  ':'FAIL ')+n);};
  t('fenêtre de description ouverte : Ctrl+Z ne touche pas au plan', (await p.evaluate(()=>pileAnnuler.length))===avantModale && await p.locator('#modale-element.ouverte').count()===1);
  await p.click('#bouton-annuler-element'); await p.keyboard.press('Escape');
  // ---------- page d'impression
- await p.goto(B+'pages/impression.html?id='+s.bt+'&doc=carton'); await p.waitForTimeout(1500);
- const pal=()=>p.evaluate(()=>config.style.palette); const titre=()=>p.evaluate(()=>config.faces.recto.find(x=>x.bloc==='entete').options.titre);
+ await p.goto(B+'pages/impression.html?id='+s.bt+'&doc=livret'); await p.waitForTimeout(1500);
+ const pal=()=>p.evaluate(()=>config.style.palette); const titre=()=>p.evaluate(()=>config.faces.page1.find(x=>x.bloc==='entete').options.titre);
  t('impression : annuler et rétablir désactivés au départ', await p.isDisabled('#bouton-annuler-action') && await p.isDisabled('#bouton-refaire-action'));
  await p.selectOption('#panneau [data-style=palette]','brique'); await p.waitForTimeout(300);
  t('palette changée, bouton Annuler actif', (await pal())==='brique' && !(await p.isDisabled('#bouton-annuler-action')));
@@ -98,15 +98,15 @@ const t=(n,c)=>{(c?ok++:ko++);console.log((c?'OK  ':'FAIL ')+n);};
  await p.locator('h1').click(); await p.keyboard.press('Control+z'); await p.waitForTimeout(500);
  t('Ctrl+Z : le titre revient d\'un coup à la date', (await titre())==='{date}');
  // ajout et suppression de blocs
- const nb=()=>p.evaluate(()=>config.faces.verso.length);
+ const nb=()=>p.evaluate(()=>config.faces.page4.length);
  const nb0=await nb();
- await p.selectOption('#panneau [data-ajout-liste=verso]','incidents'); await p.click('#panneau [data-ajouter=verso]'); await p.waitForTimeout(300);
+ await p.selectOption('#panneau [data-ajout-liste=page4]','incidents'); await p.click('#panneau [data-ajouter=page4]'); await p.waitForTimeout(300);
  t('bloc ajouté', (await nb())===nb0+1);
  await p.click('#bouton-annuler-action'); await p.waitForTimeout(400);
  t('bouton Annuler : le bloc ajouté disparaît', (await nb())===nb0);
  await p.click('#panneau .ib-section >> nth=2 >> [data-supprimer] >> nth=0'); await p.waitForTimeout(300);
  await p.locator('h1').click(); await p.keyboard.press('Control+z'); await p.waitForTimeout(400);
- t('bloc retiré puis Ctrl+Z : il revient', await p.evaluate(()=>config.faces.recto.filter(b=>b.bloc==='entete').length)===1);
+ t('bloc retiré puis Ctrl+Z : il revient', await p.evaluate(()=>config.faces.page1.filter(b=>b.bloc==='entete').length)===1);
  // changement de mise en page enregistrée
  await p.click('#bouton-enregistrer-sous'); await p.waitForTimeout(500);
  const avantCharge=await p.evaluate(()=>config.style.palette);

@@ -25,11 +25,11 @@ const t=(n,c)=>{(c?ok++:ko++);console.log((c?'OK  ':'FAIL ')+n);};
  t('formulaire : « sans sonnerie » pour les animaux qui n\'en ont pas', lignes.some(l=>/Sanglier[\s\S]*sans sonnerie/.test(l)) && lignes.some(l=>/Renard[\s\S]*sans sonnerie/.test(l)) && lignes.some(l=>/Cerf -8[\s\S]*sonnerie 6/.test(l)));
  t('formulaire : le champ du nombre s\'appelle « à tirer »', (await p.locator('#liste-plan-jour .plan-nombre').first().getAttribute('placeholder'))==='À tirer');
  await p.click('#modale-battue >> text=Annuler');
- // ---------- carton : colonne « à tirer » par défaut
- await p.goto(B+'pages/impression.html?id='+s.b1+'&doc=carton'); await p.waitForTimeout(1500);
- const carton=p.locator('.ib-feuille[data-face=recto] .ib-carton').first();
+ // ---------- livret : colonne « à tirer » par défaut
+ await p.goto(B+'pages/impression.html?id='+s.b1+'&doc=livret'); await p.waitForTimeout(1500);
+ const carton=p.locator('.ib-face-contenu[data-face=page3]').first();
  const ent=await carton.locator('.ib-table thead th').allInnerTexts();
- t('carton : colonnes Gibier, À tirer, Sonnerie par défaut', ent.join('|')==='GIBIER|À TIRER|SONNERIE');
+ t('livret : colonnes Gibier, À tirer, Sonnerie par défaut', ent.join('|')==='GIBIER|À TIRER|SONNERIE');
  const lig=await carton.locator('.ib-table tbody tr').allInnerTexts();
  const cellules=lig.map(l=>l.split('\t').map(x=>x.trim()));
  t('le nombre d\'animaux à tirer est affiché (Cerf -8 : 3, Sanglier : 5)', cellules.some(c=>c[0]==='Cerf -8' && c[1]==='3') && cellules.some(c=>c[0]==='Sanglier' && c[1]==='5'));
@@ -37,7 +37,7 @@ const t=(n,c)=>{(c?ok++:ko++);console.log((c?'OK  ':'FAIL ')+n);};
  t('sonneries conservées pour ceux qui en ont (Cerf -8 : 6, Biche : 4)', cellules.some(c=>c[0]==='Cerf -8' && c[2]==='6') && cellules.some(c=>c[0]==='Biche' && c[2]==='4'));
  t('animal sans sonnerie : un tiret grisé, pas de cellule vide (Sanglier, Renard)', cellules.some(c=>c[0]==='Sanglier' && c[2]==='–') && cellules.some(c=>c[0]==='Renard' && c[2]==='–') && await carton.locator('.ib-pas-sonnerie').count()>=4);
  t('le nombre et la sonnerie sont en gros, en gras', await carton.locator('.ib-a-tirer').first().evaluate(e=>parseFloat(getComputedStyle(e).fontSize)>parseFloat(getComputedStyle(e.closest('tr').firstElementChild).fontSize) && getComputedStyle(e).fontWeight>=700));
- t('aucun débordement du carton avec les 3 colonnes', !(await p.locator('#alerte-debordement').isVisible()));
+ t('aucun débordement du livret avec les 3 colonnes', !(await p.locator('#alerte-debordement').isVisible()));
  // ---------- réglages du bloc
  await p.locator('#panneau .ib-bloc-edit', {hasText:'Plan de chasse du jour'}).locator('.nom').click();
  const bloc=p.locator('#panneau .ib-bloc-edit', {hasText:'Plan de chasse du jour'});
@@ -50,8 +50,8 @@ const t=(n,c)=>{(c?ok++:ko++);console.log((c?'OK  ':'FAIL ')+n);};
  t('à tirer décoché : seulement le gibier', (await carton.locator('.ib-table thead th').allInnerTexts()).join('|')==='GIBIER');
  await bloc.locator('[data-opt=nombre]').check(); await bloc.locator('[data-opt=sonnerie]').selectOption('auto'); await p.waitForTimeout(400);
  // ---------- battue où aucun animal n'a de sonnerie
- await p.goto(B+'pages/impression.html?id='+s.b2+'&doc=carton'); await p.waitForTimeout(1500);
- const carton2=p.locator('.ib-feuille[data-face=recto] .ib-carton').first();
+ await p.goto(B+'pages/impression.html?id='+s.b2+'&doc=livret'); await p.waitForTimeout(1500);
+ const carton2=p.locator('.ib-face-contenu[data-face=page3]').first();
  t('aucune sonnerie sur la battue : la colonne sonnerie disparaît d\'elle-même', (await carton2.locator('.ib-table thead th').allInnerTexts()).join('|')==='GIBIER|NOMBRE À TIRER' || (await carton2.locator('.ib-table thead th').allInnerTexts()).join('|')==='GIBIER|À TIRER');
  t('… et les nombres à tirer restent (Sanglier 4, Renard 2)', (await carton2.locator('.ib-table tbody tr').allInnerTexts()).map(l=>l.split('\t').map(x=>x.trim())).filter(c=>(c[0]==='Sanglier'&&c[1]==='4')||(c[0]==='Renard'&&c[1]==='2')).length===2);
  await p.locator('#panneau .ib-bloc-edit', {hasText:'Plan de chasse du jour'}).locator('.nom').click();

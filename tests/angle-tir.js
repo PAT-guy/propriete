@@ -10,13 +10,13 @@ const t=(n,c)=>{(c?ok++:ko++);console.log((c?'OK  ':'FAIL ')+n);};
  await ctx.route(/geopf\.fr/, r=>r.abort());
  await p.goto(B+'index.html'); await p.click('button[type=submit]'); await p.waitForURL('**/pages/battues.html'); await p.waitForTimeout(500);
  const bt = await p.evaluate(async()=>(await clientSupabase.from('battues').insert({date_battue:'2099-12-21',secteur:'Test'}).select().single()).data.id);
- await p.goto(B+'pages/impression.html?id='+bt+'&doc=carton'); await p.waitForTimeout(1200);
+ await p.goto(B+'pages/impression.html?id='+bt+'&doc=livret'); await p.waitForTimeout(1200);
 
- t("proposé dans la liste des blocs à ajouter", (await p.locator('#panneau [data-ajout-liste=recto] option').allInnerTexts()).some(x=>x.includes('Angle de tir')));
- await p.selectOption('#panneau [data-ajout-liste=recto]', 'angle_tir');
- await p.click('#panneau [data-ajouter=recto]'); await p.waitForTimeout(500);
+ t("proposé dans la liste des blocs à ajouter", (await p.locator('#panneau [data-ajout-liste=page1] option').allInnerTexts()).some(x=>x.includes('Angle de tir')));
+ await p.selectOption('#panneau [data-ajout-liste=page1]', 'angle_tir');
+ await p.click('#panneau [data-ajouter=page1]'); await p.waitForTimeout(500);
 
- const carton = () => p.locator('.ib-feuille[data-face=recto] .ib-carton').first();
+ const carton = () => p.locator('.ib-face-contenu[data-face=page1]').first();
  t('schéma affiché par défaut (titre, texte de la consigne)', (await carton().innerText()).includes('ANGLE DE TIR') || (await carton().innerText()).toUpperCase().includes('ANGLE DE TIR'));
  t("le texte de la consigne par défaut s'affiche", (await carton().innerText()).includes('30°') && (await carton().innerText()).includes('5 pas'));
  t('le schéma (svg) est bien dessiné', await carton().locator('.ib-angle-tir-svg').count()===1);
@@ -25,7 +25,7 @@ const t=(n,c)=>{(c?ok++:ko++);console.log((c?'OK  ':'FAIL ')+n);};
  const angles = await carton().locator('.zone-tir').evaluate(e=>{const q=e.getAttribute('points').split(/[ ,]+/).map(Number); const a=(x,y)=>Math.atan2(q[1]-y,x-q[0])*180/Math.PI; return [180-a(q[2],q[3]), a(q[6],q[7])-34];});
  t('zone de tir à 30° du voisin et à 30° du danger', angles.every(a=>a>=30&&a<32));
  // une ancienne mise en page titrée « Battue » passe à la date ; un titre choisi reste
- const titres = await p.evaluate(()=>['Battue','Mon titre'].map(x=>normaliserConfig({faces:{recto:[{bloc:'entete',options:{titre:x}}]}},'carton').faces.recto[0].options.titre));
+ const titres = await p.evaluate(()=>['Battue','Mon titre'].map(x=>normaliserConfig({faces:{recto:[{bloc:'entete',options:{titre:x}}]}},'fiche').faces.recto[0].options.titre));
  t('ancien titre « Battue » remplacé par la date, titre personnel gardé', titres.join()==='{date},Mon titre');
  t('titre : la date avec une majuscule', (await carton().locator('.ib-titre').innerText()).startsWith('Lundi 21'));
  t('aucune césure dans le texte justifié', await p.evaluate(()=>styleTexte({}).includes('hyphens:none')));

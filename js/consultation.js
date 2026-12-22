@@ -67,7 +67,7 @@ function formaterDate(date) {
         `<div><span class="consult-etiquette">${echapper(libelle)}</span><div>${echapper(valeur)}</div></div>`).join("");
 
     // ------------------------------------------------------------------
-    // Plan de chasse du jour (mêmes règles d'affichage que sur les cartons imprimés)
+    // Plan de chasse du jour (mêmes règles d'affichage que sur le livret imprimé)
     // ------------------------------------------------------------------
     /** Rend le tableau du plan de chasse (catégories autorisées, nombre, sonnerie) pour un plan_jour donné. */
     function htmlPlanChasse(plan) {

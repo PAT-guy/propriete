@@ -70,7 +70,7 @@ function injecterModaleCategories() {
     <div class="fond-modale" id="modale-categories">
         <div class="boite-modale" style="max-width:680px;">
             <h2>Gibier, catégories et sonneries</h2>
-            <p style="font-size:13px; color:#6b6b60; margin-top:0;">La liste commune au plan de chasse, aux prélèvements et aux cartons. La sonnerie est un texte libre (par exemple 6). « Choix possibles » permet de préciser une ligne au moment de cocher (par exemple chevreuil, chevrette, chevrillard : séparés par des virgules).</p>
+            <p style="font-size:13px; color:#6b6b60; margin-top:0;">La liste commune au plan de chasse, aux prélèvements et aux documents imprimés. La sonnerie est un texte libre (par exemple 6). « Choix possibles » permet de préciser une ligne au moment de cocher (par exemple chevreuil, chevrette, chevrillard : séparés par des virgules).</p>
             <div id="message-categories"></div>
             <table class="tableau-donnees">
                 <thead><tr><th>Catégorie</th><th style="width:15%">Sonnerie</th><th>Choix possibles</th><th style="width:25%"></th></tr></thead>

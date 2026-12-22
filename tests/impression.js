@@ -18,44 +18,44 @@ const t=(n,c)=>{(c?ok++:ko++);console.log((c?'OK  ':'FAIL ')+n);};
   await ins('postes_traque',{traque_id:t1,nom:'Poste 1',lat:46.6,lng:2.5,chasseur_id:cs[0]}); await ins('postes_traque',{traque_id:t1,nom:'Poste 2',lat:46.61,lng:2.51,chasseur_id:cs[1]}); await ins('postes_traque',{traque_id:t2,nom:'Poste 3',lat:46.605,lng:2.505,chasseur_id:cs[3]});
   const mod=await ins('battues',{est_modele:true,nom_modele:'M'});
   return {bt,mod,t1}; });
- // ---------- cartons
+ // ---------- livret (ouvert par un ancien lien « carton »)
  await p.goto(B+'pages/impression.html?id='+s.bt+'&doc=carton'); await p.waitForTimeout(1500);
- t('cartons : 2 feuilles A4 (recto, verso) et 4 cartons A5', await p.locator('.ib-feuille').count()===2 && await p.locator('.ib-carton').count()===4);
- const dim=await p.evaluate(()=>{const mm=(sel)=>{const e=document.querySelector(sel); return e.offsetWidth/3.7795+'x'+e.offsetHeight/3.7795;}; return {feuille:mm('.ib-feuille'),carton:mm('.ib-carton')};});
- t('dimensions réelles : feuille 210x297 mm, carton 210x148,5 mm', Math.abs(parseFloat(dim.feuille)-210)<0.6 && Math.abs(parseFloat(dim.feuille.split('x')[1])-297)<0.6 && Math.abs(parseFloat(dim.carton.split('x')[1])-148.5)<0.6);
+ t('livret (ancien lien « carton ») : 2 feuilles A4 et 4 demi-pages', await p.locator('.ib-feuille').count()===2 && await p.locator('.ib-demi').count()===4);
+ const dim=await p.evaluate(()=>{const mm=(sel)=>{const e=document.querySelector(sel); return e.offsetWidth/3.7795+'x'+e.offsetHeight/3.7795;}; return {feuille:mm('.ib-feuille'),carton:mm('.ib-demi')};});
+ t('dimensions réelles : feuille 297x210 mm, demi-page 148,5x210 mm', Math.abs(parseFloat(dim.feuille)-297)<0.6 && Math.abs(parseFloat(dim.feuille.split('x')[1])-210)<0.6 && Math.abs(parseFloat(dim.carton)-148.5)<0.6);
  t('plus de trait de coupe, ni dans le rendu ni dans les réglages', await p.locator('.ib-trait-coupe').count()===0 && await p.locator('#panneau [data-style=traitsCoupe]').count()===0);
- const recto=await p.locator('.ib-feuille[data-face=recto] .ib-carton').first().innerText();
- t('recto : titre, date, rendez-vous, responsable', /novembre 2026/.test(recto) && recto.includes('Étang du Chêne') && recto.includes('08:30') && recto.includes('Paul Martin'));
- t('recto : encart des numéros de poste, une ligne par traque', (await p.locator('.ib-feuille[data-face=recto] .ib-carton').first().locator('.ib-encart-traque').count())===2 && recto.includes('Postes n°'));
- t('recto : règles de sécurité', recto.includes('Gilet obligatoire'));
- t('verso : une carte par traque (2 traques × 2 cartons), avec légende', await p.locator('.ib-feuille[data-face=verso] .ib-carte-leaflet').count()===4 && (await p.locator('.ib-feuille[data-face=verso] .ib-legende').allInnerTexts()).join(' ').includes('Sens de la battue'));
- t('verso : postes colorés par traque (marqueurs numérotés)', await p.locator('.ib-feuille[data-face=verso] .ib-carte-leaflet .icone-point-carte span').count()>=6);
+ const page=(n)=>p.locator(`.ib-face-contenu[data-face=page${n}]`).innerText(); const recto=await page(1);
+ t('page 1 : titre, date, rendez-vous, responsable', /novembre 2026/.test(recto) && recto.includes('Étang du Chêne') && recto.includes('08:30') && recto.includes('Paul Martin'));
+ t('page 3 : encart des numéros de poste, une ligne par traque', (await p.locator('.ib-face-contenu[data-face=page3] .ib-encart-traque').count())===2 && (await page(3)).includes('Postes n°'));
+ t('page 2 : règles de sécurité', (await page(2)).includes('Gilet obligatoire'));
+ t('page 4 : une carte par traque (2 traques), avec légende', await p.locator('.ib-face-contenu[data-face=page4] .ib-carte-leaflet').count()===2 && (await p.locator('.ib-face-contenu[data-face=page4] .ib-legende').allInnerTexts()).join(' ').includes('Sens de la battue'));
+ t('page 4 : postes colorés par traque (marqueurs numérotés)', await p.locator('.ib-face-contenu[data-face=page4] .ib-carte-leaflet .icone-point-carte span').count()>=3);
  t('aucun débordement avec la mise en page standard', (await p.locator('#alerte-debordement').isVisible())===false);
  // ---------- personnalisation
  await p.locator('.ib-bloc-edit',{hasText:'Règles de sécurité'}).locator('input[data-actif]').uncheck(); await p.waitForTimeout(500);
- t('bloc désactivé : disparaît de l\'aperçu', !(await p.locator('.ib-feuille[data-face=recto]').first().innerText()).includes('Gilet obligatoire'));
+ t('bloc désactivé : disparaît de l\'aperçu', !(await page(2)).includes('Gilet obligatoire'));
  await p.locator('.ib-bloc-edit',{hasText:'Règles de sécurité'}).locator('input[data-actif]').check();
- await p.selectOption('#panneau [data-ajout-liste=recto]','texte_libre'); await p.click('#panneau [data-ajouter=recto]'); await p.waitForTimeout(300);
+ await p.selectOption('#panneau [data-ajout-liste=page1]','texte_libre'); await p.click('#panneau [data-ajouter=page1]'); await p.waitForTimeout(300);
  const nouveau=p.locator('.ib-bloc-edit.ouvert').last();
  await nouveau.locator('[data-opt=texte]').fill('Battue du {date} à {rdv_heure}, secteur {secteur}'); await nouveau.locator('[data-opt=titre]').fill('Mot du responsable'); await p.waitForTimeout(500);
- const apercu=await p.locator('.ib-feuille[data-face=recto] .ib-carton').first().innerText();
+ const apercu=await p.locator('.ib-face-contenu[data-face=page1]').first().innerText();
  t('texte libre : variables remplacées, titre affiché', apercu.toLowerCase().includes('mot du responsable') && /Battue du samedi 14 novembre 2026 à 08:30, secteur Grands Marais/.test(apercu));
  await p.selectOption('#panneau [data-style=palette]','brique'); await p.waitForTimeout(400);
  t('palette : couleurs du document changées', (await p.evaluate(()=>getComputedStyle(document.querySelector('#racine')).getPropertyValue('--ib-primaire').trim()))==='#7b3a2e');
  await p.fill('#panneau [data-style=tailleBase]','11'); await p.waitForTimeout(400);
  t('taille du texte : appliquée', (await p.evaluate(()=>getComputedStyle(document.querySelector('#racine')).getPropertyValue('--ib-base').trim()))==='11pt');
- // réordonner : monter le dernier bloc du recto
+ // réordonner : monter le dernier bloc de la page 1
  const avantOrdre=await p.locator('#panneau .ib-section').nth(2).locator('.ib-bloc-edit .nom').allInnerTexts();
  await p.locator('#panneau .ib-section').nth(2).locator('.ib-bloc-edit').last().locator('[data-monter]').click(); await p.waitForTimeout(300);
  const apresOrdre=await p.locator('#panneau .ib-section').nth(2).locator('.ib-bloc-edit .nom').allInnerTexts();
  t('réordonner : le bloc monte d\'un rang', apresOrdre[apresOrdre.length-2]===avantOrdre[avantOrdre.length-1] && apresOrdre[apresOrdre.length-1]===avantOrdre[avantOrdre.length-2]);
- // déplacer vers le verso
+ // déplacer vers la page 2
  await p.locator('#panneau .ib-section').nth(2).locator('.ib-bloc-edit',{hasText:'Mot'}).count();
  const nbVersoAvant=await p.locator('#panneau .ib-section').nth(3).locator('.ib-bloc-edit').count();
  await p.locator('#panneau .ib-section').nth(2).locator('.ib-bloc-edit').last().locator('[data-deplacer]').click(); await p.waitForTimeout(300);
- t('déplacer un bloc du recto vers le verso', (await p.locator('#panneau .ib-section').nth(3).locator('.ib-bloc-edit').count())===nbVersoAvant+1);
+ t('déplacer un bloc de la page 1 vers la page 2', (await p.locator('#panneau .ib-section').nth(3).locator('.ib-bloc-edit').count())===nbVersoAvant+1);
  // débordement
- await p.selectOption('#panneau [data-ajout-liste=verso]','incidents'); await p.click('#panneau [data-ajouter=verso]'); await p.waitForTimeout(300);
+ await p.selectOption('#panneau [data-ajout-liste=page4]','incidents'); await p.click('#panneau [data-ajouter=page4]'); await p.waitForTimeout(300);
  await p.locator('.ib-bloc-edit.ouvert').last().locator('[data-opt=lignes]').fill('30'); await p.waitForTimeout(700);
  t('débordement signalé (alerte + cadre rouge)', await p.locator('#alerte-debordement').isVisible() && await p.locator('.ib-face-contenu.deborde').count()>=1);
  await p.locator('.ib-bloc-edit.ouvert').last().locator('[data-opt=lignes]').fill('2'); await p.waitForTimeout(700);
@@ -66,7 +66,7 @@ const t=(n,c)=>{(c?ok++:ko++);console.log((c?'OK  ':'FAIL ')+n);};
  t('brouillon conservé après rechargement', (await p.evaluate(()=>getComputedStyle(document.querySelector('#racine')).getPropertyValue('--ib-primaire').trim()))==='#7b3a2e');
  await p.click('#bouton-enregistrer-sous'); await p.waitForTimeout(600);
  const enBase=await p.evaluate(async()=>(await clientSupabase.from('modeles_impression').select()).data);
- t('mise en page enregistrée en base (type carton, palette brique)', enBase.length===1 && enBase[0].type==='carton' && enBase[0].nom==='Ma mise en page' && enBase[0].config.style.palette==='brique');
+ t('mise en page enregistrée en base (type livret, palette brique)', enBase.length===1 && enBase[0].type==='livret' && enBase[0].nom==='Ma mise en page' && enBase[0].config.style.palette==='brique');
  t('sélecteur : la nouvelle mise en page est choisie, plus « modifiée »', (await p.locator('#select-modele option:checked').innerText())==='Ma mise en page' && !(await p.locator('#panneau .ib-section h3').first().innerText()).includes('modifiée'));
  await p.selectOption('#select-modele','defaut'); await p.waitForTimeout(600);
  t('retour à la mise en page standard', (await p.evaluate(()=>getComputedStyle(document.querySelector('#racine')).getPropertyValue('--ib-primaire').trim()))==='#2f4a33');
@@ -74,7 +74,7 @@ const t=(n,c)=>{(c?ok++:ko++);console.log((c?'OK  ':'FAIL ')+n);};
  t('rouvrir ma mise en page : palette et bloc ajouté retrouvés', (await p.evaluate(()=>getComputedStyle(document.querySelector('#racine')).getPropertyValue('--ib-primaire').trim()))==='#7b3a2e' && (await p.locator('#racine').innerText()).toLowerCase().includes('mot du responsable'));
  // ---------- fiche de gestion
  await p.goto(B+'pages/impression.html?id='+s.bt+'&doc=fiche'); await p.waitForTimeout(1500);
- t('fiche : 2 pages A4', await p.locator('.ib-feuille').count()===2 && await p.locator('.ib-page').count()===2 && await p.locator('.ib-carton').count()===0);
+ t('fiche : 2 pages A4', await p.locator('.ib-feuille').count()===2 && await p.locator('.ib-page').count()===2);
  const f1=await p.locator('.ib-feuille[data-face=recto]').innerText();
  t('fiche : conducteur, chef de ligne et véhicules par traque', f1.includes('Paul Martin') && f1.includes('Marie Lefèvre') && f1.includes('Hilux blanche'));
  t('fiche : chasseur nommé à chaque poste, par traque', /Poste 1[\s\S]*Paul Martin/.test(f1) && f1.includes('Poste 2') && f1.includes('Jacques Durand') && f1.includes('Poste 3'));
@@ -103,7 +103,7 @@ const t=(n,c)=>{(c?ok++:ko++);console.log((c?'OK  ':'FAIL ')+n);};
  const eq=await p.evaluate(async()=>(await clientSupabase.from('traques').select()).data.find(x=>x.numero===1));
  t('équipe de la traque enregistrée depuis le plan', eq.conducteur==='Hugues Moreau' && eq.chef_de_ligne==='Anne Petit' && eq.vehicules==='Berlingo verte');
  // ---------- cas limites
- await p.goto(B+'pages/impression.html?id='+s.mod+'&doc=carton'); await p.waitForTimeout(600);
+ await p.goto(B+'pages/impression.html?id='+s.mod+'&doc=livret'); await p.waitForTimeout(600);
  t('un modèle de battue ne s\'imprime pas', (await p.locator('#zone-chargement').innerText()).includes('introuvable'));
  t('aucune erreur JS', errs.length===0); console.log(errs); console.log(ok+' OK, '+ko+' FAIL'); await b.close();
 })();

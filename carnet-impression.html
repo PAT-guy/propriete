@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <title>Redirection — Forêt &amp; Chasse</title>
 <script>
-    // Ancienne adresse de la fiche de battue : remplacée par les cartons A5 et la fiche de gestion A4.
+    // Ancienne adresse de la fiche de battue : remplacée par le livret A4 plié et la fiche de gestion A4.
     const id = new URLSearchParams(window.location.search).get("id");
-    window.location.replace(id ? "pages/impression.html?doc=carton&id=" + encodeURIComponent(id) : "pages/battues.html");
+    window.location.replace(id ? "pages/impression.html?doc=livret&id=" + encodeURIComponent(id) : "pages/battues.html");
 </script>
 <link rel="icon" type="image/svg+xml" href="img/logo-chene.svg">
 <link rel="icon" type="image/png" sizes="48x48" href="img/favicon-48.png">

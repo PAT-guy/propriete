@@ -1,5 +1,5 @@
 /* ---------------------------------------------------------------------------
-   Cartons de battue (A5 paysage, 2 par feuille A4) et fiche de gestion (A4 recto-verso)
+   Livret de battue (A4 plié) et fiche de gestion (A4 recto-verso)
    Les tailles sont en millimètres : l'aperçu et l'impression sont identiques.
    --------------------------------------------------------------------------- */
 
@@ -36,8 +36,7 @@
 .ib-racine.fond-vert .ib-feuille { background: #eef3ea; }
 .ib-racine.fond-gris .ib-feuille { background: #f2f2ef; }
 
-.ib-carton, .ib-page { position: relative; overflow: hidden; box-sizing: border-box; width: 210mm; }
-.ib-carton { height: 148.5mm; }
+.ib-page { position: relative; overflow: hidden; box-sizing: border-box; width: 210mm; }
 .ib-page { height: 297mm; }
 
 /* Cadre : double filet (par défaut), simple, épais, pointillé ou aucun */

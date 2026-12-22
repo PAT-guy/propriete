@@ -111,7 +111,7 @@ alter table battues add column if not exists plan_jour jsonb;
 create table if not exists categories_chasse (
     id uuid primary key default gen_random_uuid(),
     nom text not null,
-    sonnerie text,                 -- texte libre affiché sur les cartons (ex : "6")
+    sonnerie text,                 -- texte libre affiché sur les documents imprimés (ex : "6")
     precisions jsonb,              -- choix possibles sur la ligne (ex : ["Chevreuil","Chevrette","Chevrillard"])
     ordre int default 0,
     created_at timestamptz default now()
@@ -188,10 +188,10 @@ alter table traques add column if not exists vehicules text;
 -- Null = cette traque suit le plan de la battue ; non vide = elle a son propre plan.
 alter table traques add column if not exists plan_jour jsonb;
 
--- Mises en page enregistrées des cartons (A5) et de la fiche de gestion (A4).
+-- Mises en page enregistrées du livret (A4 plié) et de la fiche de gestion (A4).
 create table if not exists modeles_impression (
     id uuid primary key default gen_random_uuid(),
-    type text not null,            -- "carton" ou "fiche"
+    type text not null,            -- "livret" ou "fiche" ("carton" : ancien format A5, retiré)
     nom text not null,
     config jsonb not null,         -- voir js/impression-blocs.js
     created_at timestamptz default now()

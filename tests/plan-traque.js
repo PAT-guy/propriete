@@ -71,13 +71,13 @@ const t=(n,c)=>{(c?ok++:ko++);console.log((c?'OK  ':'FAIL ')+n);};
  await p.click('#bouton-enregistrer-plan'); await p.waitForTimeout(700);
 
  // ---------- impression : le bloc « plan de chasse du jour » peut cibler une traque précise
- await p.goto(B+'pages/impression.html?id='+seed.bt+'&doc=carton'); await p.waitForTimeout(1200);
+ await p.goto(B+'pages/impression.html?id='+seed.bt+'&doc=livret'); await p.waitForTimeout(1200);
  const bloc = p.locator('#panneau .ib-bloc-edit',{hasText:'Plan de chasse du jour'}).first();
  await bloc.locator('.nom').click(); await p.waitForTimeout(200);
  const select = bloc.locator('select[data-opt=traque]');
  t('sélecteur de traque proposé dans le bloc', (await select.locator('option').allInnerTexts()).some(x=>x.includes('Nord')) && (await select.locator('option').allInnerTexts()).some(x=>x.includes('Sud')));
 
- const carton = () => p.locator('.ib-feuille[data-face=recto] .ib-carton').first().innerText();
+ const carton = () => p.locator('.ib-face-contenu[data-face=page3]').first().innerText();
  { const c=await carton(); t('par défaut (journée) : chaque animal réservé à une traque le précise', /Chevreuil\s+Uniquement : Sud/.test(c) && /Biche\s+Uniquement : Nord/.test(c)); }
  t('animal autorisé partout : aucune mention ; nombres différents : détail par traque', await p.evaluate(()=>{const c=[{id:'a'},{id:'b'}], pl=(n)=>[{id:'a',autorise:true,nombre:1,choix:[]},{id:'b',autorise:true,nombre:n,choix:[]}]; const r=planChasseCombine(pl(1),[{numero:1,plan_jour:pl(3)},{numero:2,nom:'Sud'}],c); return r[0].note==='' && r[1].note==='Traque 1 : 3 ; Sud : 1' && r[1].nombre==='3 / 1';}));
 

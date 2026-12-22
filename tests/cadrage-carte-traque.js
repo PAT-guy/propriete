@@ -14,7 +14,7 @@ let ok=0,ko=0; const t=(n,c)=>{c?ok++:(ko++,console.log('FAIL',n));};
   await clientSupabase.from('traques').insert({battue_id:ba.id,numero:1,nom:'T1',parcelle_id:A.id,parkings:[{nom:'p',lat:47.305,lng:1.805}],elements:[]});
   await clientSupabase.from('traques').insert({battue_id:ba.id,numero:2,nom:'T2',parcelle_id:B.id,parkings:[{nom:'p',lat:47.365,lng:1.885}],elements:[]});
   return ba.id;});
- await p.goto('http://localhost:8123/pages/impression.html?id='+id+'&doc=carton'); await p.waitForTimeout(2500);
+ await p.goto('http://localhost:8123/pages/impression.html?id='+id+'&doc=livret'); await p.waitForTimeout(2500);
  const n = await p.evaluate(async()=>{
    const zone=document.createElement('div'); zone.style.cssText='width:400px;height:300px;position:fixed;left:0;top:0;'; document.body.appendChild(zone);
    await dessinerCarteImpression(zone,{uid:'t',fond:'aucun',etiquettes:'numeros',echelle:1,traques:[2],cadrage:null},ctx);

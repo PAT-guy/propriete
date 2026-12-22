@@ -1,0 +1,30 @@
+const { chromium } = require('playwright');
+const L = process.argv[2] + '/node_modules';
+const map = {'leaflet@1.9.4/dist/leaflet.js':L+'/leaflet/dist/leaflet.js','leaflet@1.9.4/dist/leaflet.css':L+'/leaflet/dist/leaflet.css','@supabase/supabase-js@2':L+'/@supabase/supabase-js/dist/umd/supabase.js'};
+const B='http://localhost:8123/'; let ok=0,ko=0; const errs=[]; const t=(n,c)=>{(c?ok++:ko++);console.log((c?'OK  ':'FAIL ')+n);};
+(async()=>{
+ const b=await chromium.launch(); const ctx=await b.newContext({viewport:{width:1600,height:1200},deviceScaleFactor:2}); const p=await ctx.newPage();
+ p.on('pageerror',e=>errs.push(e.message)); p.on('dialog',d=>d.accept());
+ await ctx.route(/unpkg\.com/, r=>{const u=r.request().url();const k=Object.keys(map).find(k=>u.includes(k));k?r.fulfill({path:map[k]}):r.abort();});
+ await ctx.route(/geopf\.fr/, r=>r.abort());
+ await p.goto(B+'index.html'); await p.click('button[type=submit]'); await p.waitForURL('**/pages/battues.html'); await p.waitForTimeout(500);
+ const id=await p.evaluate(async()=>{const cs=(await clientSupabase.from('categories_chasse').select()).data; const x=(await clientSupabase.from('battues').insert({date_battue:'2026-11-29',secteur:'Test',lieu_rdv:'Maison',plan_jour:cs.map(c=>({id:c.id,autorise:true,nombre:1,choix:[]}))}).select().single()).data.id; const tr=(await clientSupabase.from('traques').insert({battue_id:x,numero:1,nom:'T1',elements:[]}).select().single()).data.id; for(let i=1;i<6;i++) await clientSupabase.from('postes_traque').insert({traque_id:tr,nom:'Poste '+i,lat:47.3,lng:1.8}); return x;});
+ await p.goto(B+'pages/impression.html?id='+id+'&doc=fiche'); await p.waitForTimeout(1300);
+ // chaque bloc de texte de la fiche propose le réglage, une seule fois
+ const blocs=await p.evaluate(()=>[...document.querySelectorAll('#panneau .ib-bloc-edit')].map(e=>({n:e.querySelector('.nom').textContent,k:e.querySelectorAll('[data-general=taillePt],[data-opt=taillePolice]').length})));
+ t('fiche : chaque bloc a un réglage de taille, un seul ('+blocs.length+' blocs)', blocs.length>=10 && blocs.every(x=>x.k===1));
+ const px=(_,sel)=>p.evaluate(s=>parseFloat(getComputedStyle(document.querySelector(s)).fontSize),sel);
+ const av={table:await px(0,'.ib-face-contenu[data-face=recto] .ib-table td'),info:await px(0,'.ib-info strong'),titre:await px(0,'.ib-face-contenu[data-face=recto] .ib-bloc-titre')};
+ const champ=async(cle,v)=>{ const uid=await p.evaluate(c=>['recto','verso'].flatMap(f=>config.faces[f]).find(b=>b.bloc===c).uid,cle); const e=p.locator(`#panneau .ib-bloc-edit[data-uid="${uid}"]`); if(!(await e.getAttribute('class')).includes('ouvert')) await e.locator('.nom').click(); await p.locator(`#panneau [data-uid="${uid}"][data-general=taillePt]`).fill(v); await p.waitForTimeout(400); };
+ await champ('plan_chasse_jour','14');
+ const ap={table:await px(0,'.ib-face-contenu[data-face=recto] .ib-table td'),info:await px(0,'.ib-info strong'),titre:await px(0,'.ib-face-contenu[data-face=recto] .ib-bloc-titre')};
+ t('plan de chasse à 14 pt : le tableau grandit de 40 %', Math.abs(ap.table/av.table-1.4)<0.02);
+ t('les autres blocs ne bougent pas', ap.info===av.info);
+ t('le titre de section garde sa taille', ap.titre===av.titre);
+ await p.screenshot({path:process.argv[3]+'/taille.png'});
+ await p.reload(); await p.waitForTimeout(1200);
+ t('taille conservée après rechargement', Math.abs((await px(0,'.ib-face-contenu[data-face=recto] .ib-table td'))-ap.table)<0.1);
+ await champ('plan_chasse_jour','');
+ t('champ vidé : retour à la taille du document', Math.abs((await px(0,'.ib-face-contenu[data-face=recto] .ib-table td'))-av.table)<0.1);
+ t('aucune erreur JS', errs.length===0); console.log(errs); console.log(ok+' OK, '+ko+' FAIL'); await b.close();
+})();

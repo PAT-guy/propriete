@@ -300,6 +300,7 @@ function htmlBloc(bloc, face, index, total) {
                     <select data-uid="${bloc.uid}" data-general="taille"><option value="auto" ${bloc.taille === "auto" ? "selected" : ""}>Selon le contenu</option><option value="remplir" ${bloc.taille === "remplir" ? "selected" : ""}>Remplit la place restante</option><option value="fixe" ${bloc.taille === "fixe" ? "selected" : ""}>Fixe (mm)</option></select></div>
             </div>
             ${bloc.taille === "fixe" ? `<label class="etiquette">Hauteur fixe (mm)</label><input type="number" min="5" max="280" data-uid="${bloc.uid}" data-general="hauteurMm" value="${bloc.hauteurMm}">` : ""}
+            ${aTailleGenerale(bloc.bloc) ? `<label class="etiquette">Taille du texte (pt, vide = celle du document : ${echapper(config.style.tailleBase)})</label><input type="number" min="5" max="30" step="0.5" data-uid="${bloc.uid}" data-general="taillePt" value="${bloc.taillePt || ""}">` : ""}
             ${def.options.map((opt) => genererChampOption(opt, bloc.options[opt.cle], bloc.uid)).join("")}
         </div>
     </div>`;

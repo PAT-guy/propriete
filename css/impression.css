@@ -69,7 +69,7 @@
 /* Titre de section : identique partout (une ligne, même hauteur), pour que les blocs côte à côte s'alignent. */
 .ib-bloc-titre {
     flex: none; display: block; box-sizing: border-box; height: 5.6mm; line-height: 5mm; margin: 0 0 1.6mm 0;
-    font-size: 1em; font-weight: 700; color: var(--ib-primaire); text-transform: uppercase; letter-spacing: 0.09em;
+    font-size: var(--ib-base); font-weight: 700; color: var(--ib-primaire); text-transform: uppercase; letter-spacing: 0.09em;
     border-bottom: 0.25mm solid var(--ib-filet); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .ib-bloc-titre::before { content: "◆ "; color: var(--ib-accent); font-size: 0.8em; }
@@ -80,7 +80,7 @@
 .titres-pastille .ib-bloc-titre::before { content: "●"; font-size: 0.9em; margin-right: 0.8mm; }
 .titres-simple .ib-bloc-titre { border-bottom: none; border-left: 1.2mm solid var(--ib-accent); padding-left: 2mm; }
 .titres-simple .ib-bloc-titre::before { content: ""; }
-.casse-normale .ib-bloc-titre { text-transform: none; letter-spacing: 0.02em; font-size: 1.12em; }
+.casse-normale .ib-bloc-titre { text-transform: none; letter-spacing: 0.02em; font-size: calc(var(--ib-base) * 1.12); }
 
 /* En-tête */
 .ib-entete { display: flex; align-items: center; gap: 3.5mm; }

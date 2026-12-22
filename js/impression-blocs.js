@@ -756,7 +756,7 @@ function nouveauBloc(cle, surcharges) {
     compteurUid += 1;
     return {
         uid: `b${Date.now().toString(36)}${compteurUid}`, bloc: cle, actif: true,
-        largeur: "pleine", taille: "auto", hauteurMm: 30,
+        largeur: "pleine", taille: "auto", hauteurMm: 30, taillePt: 0,
         ...(def.defautsBloc || {}), ...(surcharges || {}).generaux,
         options: { ...options, ...((surcharges || {}).options || {}) },
     };
@@ -851,6 +851,7 @@ function normaliserConfig(config, type) {
                 largeur: bloc.largeur === "moitie" ? "moitie" : "pleine",
                 taille: ["auto", "remplir", "fixe"].includes(bloc.taille) ? bloc.taille : neuf.taille,
                 hauteurMm: Number(bloc.hauteurMm) > 0 ? Number(bloc.hauteurMm) : neuf.hauteurMm,
+                taillePt: Number(bloc.taillePt) > 0 ? Number(bloc.taillePt) : 0,
             });
         });
     });
@@ -861,12 +862,19 @@ function normaliserConfig(config, type) {
 // Rendu d'un document
 // ----------------------------------------------------------------------------
 
+/** Vrai si le bloc prend le réglage commun « Taille du texte » : pas s'il a déjà le sien, ni s'il ne contient pas de texte. */
+function aTailleGenerale(cle) {
+    return cle !== "espace" && !BLOCS[cle].options.some((opt) => opt.cle === "taillePolice");
+}
+
 function rendreBloc(bloc, ctx) {
     const def = BLOCS[bloc.bloc];
     const interieur = def.rendre(ctx, bloc.options, bloc);
     if (!interieur) return null;
     const style = bloc.taille === "fixe" ? `flex:none; height:${Number(bloc.hauteurMm) || 30}mm;` : "";
-    return { bloc, html: `<div class="ib-bloc ${bloc.taille === "remplir" ? "remplir" : ""}" style="${style}">${interieur}</div>` };
+    // taille du texte propre au bloc : tout son contenu suit (tailles relatives), sauf le titre de section
+    const police = aTailleGenerale(bloc.bloc) && Number(bloc.taillePt) >= 5 ? `font-size:${Math.min(Number(bloc.taillePt), 30)}pt;` : "";
+    return { bloc, html: `<div class="ib-bloc ${bloc.taille === "remplir" ? "remplir" : ""}" style="${style}${police}">${interieur}</div>` };
 }
 
 function rendreFace(blocs, ctx) {

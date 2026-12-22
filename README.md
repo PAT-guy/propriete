@@ -208,7 +208,7 @@ Document pour les invités (bouton « Livret A4 plié ») : une feuille A4 en pa
 
 ## Livret A4 plié : couverture, plan détaillé, sécurité
 
-- Bloc « Photo » : image réduite automatiquement (JPEG) et stockée dans la mise en page, bouton Retirer.
+- Bloc « Photo » : image réduite automatiquement (JPEG) et stockée dans la mise en page, bouton Retirer. Sans photo, le logo complet s'affiche en grand, centré dans la place libre (option à décocher).
 - Plan de chasse : sonneries longues sur une colonne large, zone « Précisions » (règles du jour) sous le tableau.
 - Disposition par défaut : page 1 couverture avec photo, page 2 consignes de sécurité, page 3 plan de chasse et signaux, page 4 cartes (une par traque).
 - Les mises en page déjà enregistrées gardent l'ancienne disposition.

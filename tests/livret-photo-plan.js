@@ -22,12 +22,15 @@ const PNG=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
  const couv=await p.locator('.ib-feuille[data-face=exterieur] .ib-demi').nth(1).innerText();
  t('couverture : mot d\'accueil avec le lieu', /Moulin de la Lande/.test(couv));
  t('pas de photo sans image', await p.locator('.ib-photo').count()===0);
+ const logo=()=>p.evaluate(()=>{const i=document.querySelector('.ib-face-contenu[data-face=page1] .ib-logo-grand img'); return i&&i.naturalWidth>0?[i.offsetWidth/3.7795,i.offsetHeight/3.7795]:null;});
+ { const l=await logo(); t('sans photo : grand logo sur la couverture', !!l && l[0]>90 && l[1]>90); t('… sans débordement', !(await p.locator('#alerte-debordement').isVisible())); }
  // ajout d'une photo par l'interface (fichier réel)
  const bloc=p.locator('#panneau .ib-bloc-edit',{hasText:'Photo'}).first();
  await bloc.locator('.nom').click();
  await bloc.locator('input[type=file]').setInputFiles({name:'p.png',mimeType:'image/png',buffer:PNG});
  await p.waitForTimeout(1200);
  t('photo affichée sur la couverture', await p.locator('.ib-feuille[data-face=exterieur] .ib-photo img').count()===1);
+ t('avec une photo : le logo laisse la place', (await logo())===null);
  t('photo enregistrée en JPEG réduit', await p.evaluate(()=>/^data:image\/jpeg/.test(config.faces.page1.find(b=>b.bloc==='photo').options.image)));
  // plan de chasse détaillé
  const plan=await p.locator('.ib-feuille[data-face=interieur] .ib-demi').nth(1).innerText();

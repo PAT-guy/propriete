@@ -648,15 +648,16 @@ const BLOCS = {
 
     photo: {
         libelle: "Photo",
-        description: "Une photo de ton choix (couverture, tableau de chasse, logo de la société). Elle est réduite automatiquement pour rester légère.",
+        description: "Une photo de ton choix (couverture, tableau de chasse, logo de la société). Elle est réduite automatiquement pour rester légère. Sans photo, le logo prend la place libre.",
         options: [
             { cle: "image", type: "image", libelle: "Photo", defaut: "" },
             { cle: "hauteurMm", type: "nombre", libelle: "Hauteur (mm)", defaut: 60, min: 15, max: 200 },
             { cle: "ajustement", type: "choix", libelle: "Cadrage de la photo", defaut: "cover", choix: [["cover", "Remplir le cadre (rogne les bords)"], ["contain", "Photo entière (marges possibles)"]] },
             { cle: "legende", type: "texte", libelle: "Légende (facultatif)", defaut: "" },
+            { cle: "logoSansPhoto", type: "bool", libelle: "Sans photo : afficher le logo en grand", defaut: true },
         ],
         rendre(ctx, o) {
-            if (!o.image) return "";
+            if (!o.image) return o.logoSansPhoto ? `<div class="ib-logo-grand"><img src="../img/logo-chene-complet.svg" alt="Forêt &amp; Chasse"></div>` : "";
             const h = Number(o.hauteurMm) || 60;
             return `<div class="ib-photo" style="height:${h}mm"><img src="${esc(o.image)}" alt="" style="object-fit:${o.ajustement === "contain" ? "contain" : "cover"}"></div>${o.legende ? `<div class="ib-photo-legende">${esc(o.legende)}</div>` : ""}`;
         },

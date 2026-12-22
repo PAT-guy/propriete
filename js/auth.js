@@ -105,6 +105,28 @@ function trierPostesParNom(postes) {
 }
 
 /**
+ * Plan de chasse de la journée quand des traques ont leur propre plan : un animal qui n'est pas
+ * autorisé partout, ou pas avec le même nombre, reçoit une « note » qui dit où il se tire.
+ */
+function planChasseCombine(planBattue, traques, categories) {
+    if (!(traques || []).some((t) => t.plan_jour)) return planBattue || [];
+    const nomDe = (t) => t.nom || `Traque ${t.numero}`;
+    return (categories || []).map((c) => {
+        const autorisees = traques.map((t) => ({ t, l: (t.plan_jour || planBattue || []).find((x) => x.id === c.id) })).filter((x) => x.l && x.l.autorise);
+        if (autorisees.length === 0) return { id: c.id, autorise: false, nombre: null, choix: [] };
+        const { nombre, choix } = autorisees[0].l;
+        const identique = autorisees.every((x) => (x.l.nombre ?? null) === (nombre ?? null) && (x.l.choix || []).join() === (choix || []).join());
+        if (identique) {
+            const partout = autorisees.length === traques.length;
+            return { id: c.id, autorise: true, nombre: nombre ?? null, choix: choix || [], note: partout ? "" : `Uniquement : ${autorisees.map((x) => nomDe(x.t)).join(", ")}` };
+        }
+        const detail = (l) => [l.nombre ?? "sans limite indiquée", (l.choix || []).join(", ")].filter((v) => v !== "").join(" ");
+        return { id: c.id, autorise: true, nombre: autorisees.map((x) => x.l.nombre ?? "–").join(" / "), choix: [],
+            note: autorisees.map((x) => `${nomDe(x.t)} : ${detail(x.l)}`).join(" ; ") };
+    });
+}
+
+/**
  * Échappe une valeur saisie par un utilisateur avant de l'insérer dans du HTML
  * (innerHTML, gabarits, infobulles Leaflet). Une valeur absente donne "".
  */

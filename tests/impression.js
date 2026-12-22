@@ -25,7 +25,7 @@ const t=(n,c)=>{(c?ok++:ko++);console.log((c?'OK  ':'FAIL ')+n);};
  t('dimensions réelles : feuille 210x297 mm, carton 210x148,5 mm', Math.abs(parseFloat(dim.feuille)-210)<0.6 && Math.abs(parseFloat(dim.feuille.split('x')[1])-297)<0.6 && Math.abs(parseFloat(dim.carton.split('x')[1])-148.5)<0.6);
  t('plus de trait de coupe, ni dans le rendu ni dans les réglages', await p.locator('.ib-trait-coupe').count()===0 && await p.locator('#panneau [data-style=traitsCoupe]').count()===0);
  const recto=await p.locator('.ib-feuille[data-face=recto] .ib-carton').first().innerText();
- t('recto : titre, date, rendez-vous, responsable', recto.includes('Battue') && /novembre 2026/.test(recto) && recto.includes('Étang du Chêne') && recto.includes('08:30') && recto.includes('Paul Martin'));
+ t('recto : titre, date, rendez-vous, responsable', /novembre 2026/.test(recto) && recto.includes('Étang du Chêne') && recto.includes('08:30') && recto.includes('Paul Martin'));
  t('recto : encart des numéros de poste, une ligne par traque', (await p.locator('.ib-feuille[data-face=recto] .ib-carton').first().locator('.ib-encart-traque').count())===2 && recto.includes('Postes n°'));
  t('recto : règles de sécurité', recto.includes('Gilet obligatoire'));
  t('verso : une carte par traque (2 traques × 2 cartons), avec légende', await p.locator('.ib-feuille[data-face=verso] .ib-carte-leaflet').count()===4 && (await p.locator('.ib-feuille[data-face=verso] .ib-legende').allInnerTexts()).join(' ').includes('Sens de la battue'));

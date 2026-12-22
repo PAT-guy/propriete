@@ -122,7 +122,7 @@ create table if not exists categories_chasse (
 do $$ begin
     alter table categories_chasse add constraint categories_chasse_nom_unique unique (nom);
 exception
-    when duplicate_object then null;  -- déjà en place
+    when duplicate_object or duplicate_table then null;  -- déjà en place
     when unique_violation then null;  -- des doublons existent encore dans cette base : à supprimer à la main avant que la règle s'applique
 end $$;
 
@@ -355,7 +355,7 @@ alter table battues add column if not exists jeton_lecture uuid not null default
 do $$ begin
     alter table battues add constraint battues_jeton_lecture_unique unique (jeton_lecture);
 exception
-    when duplicate_object then null;
+    when duplicate_object or duplicate_table then null;
 end $$;
 
 create or replace function battue_par_jeton(p_jeton uuid)
@@ -372,6 +372,8 @@ language sql security definer set search_path = public stable as $$
     where b.jeton_lecture = p_jeton;
 $$;
 
+-- Le type de retour a changé (plan_jour) : Postgres refuse de le remplacer sans supprimer l'ancienne version.
+drop function if exists traques_par_jeton(uuid);
 create or replace function traques_par_jeton(p_jeton uuid)
 returns table (
     id uuid, numero int, nom text, mouvement jsonb, ligne_rabatteurs jsonb,

@@ -78,12 +78,12 @@ function formaterDate(date) {
         return `<table class="tableau-donnees"><thead><tr><th>Gibier</th>${avecNombre ? "<th>À tirer</th>" : ""}${avecSonnerie ? "<th>Sonnerie</th>" : ""}</tr></thead><tbody>
             ${lignesPlan.map(({ c, l }) => `<tr><td>${
                 l.choix && l.choix.length ? `<strong>${echapper(l.choix.length === 1 ? l.choix[0] : c.nom)}</strong>${l.choix.length > 1 ? `<br><small>${l.choix.map(echapper).join(" · ")}</small>` : ""}` : `<strong>${echapper(c.nom)}</strong>`
-            }</td>${avecNombre ? `<td>${l.nombre === null || l.nombre === undefined || l.nombre === "" ? "–" : echapper(l.nombre)}</td>` : ""}${avecSonnerie ? `<td>${echapper(c.sonnerie || "–")}</td>` : ""}</tr>`).join("")}
+            }${l.note ? `<br><small>${echapper(l.note)}</small>` : ""}</td>${avecNombre ? `<td>${l.nombre === null || l.nombre === undefined || l.nombre === "" ? "–" : echapper(l.nombre)}</td>` : ""}${avecSonnerie ? `<td>${echapper(c.sonnerie || "–")}</td>` : ""}</tr>`).join("")}
             </tbody></table>`;
     }
 
     const zonePlan = document.getElementById("zone-plan-chasse");
-    zonePlan.innerHTML = htmlPlanChasse(battue.plan_jour) || '<p style="color:#888;">Plan de chasse du jour non renseigné pour l\'instant.</p>';
+    zonePlan.innerHTML = htmlPlanChasse(planChasseCombine(battue.plan_jour, traques, categories)) || '<p style="color:#888;">Plan de chasse du jour non renseigné pour l\'instant.</p>';
 
     document.getElementById("zone-signaux").innerHTML = `
         <div class="consult-signal"><strong>Départ de battue</strong> — 1 coup long</div>

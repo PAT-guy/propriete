@@ -96,7 +96,7 @@ const t=(n,c)=>{(c?ok++:ko++);console.log((c?'OK  ':'FAIL ')+n);};
  await champTitre.fill('Grande battue'); await champTitre.pressSequentially(' d\'automne',{delay:15}); await p.waitForTimeout(300);
  t('titre modifié', (await titre())==='Grande battue d\'automne');
  await p.locator('h1').click(); await p.keyboard.press('Control+z'); await p.waitForTimeout(500);
- t('Ctrl+Z : le titre revient d\'un coup à « Battue »', (await titre())==='Battue');
+ t('Ctrl+Z : le titre revient d\'un coup à la date', (await titre())==='{date}');
  // ajout et suppression de blocs
  const nb=()=>p.evaluate(()=>config.faces.verso.length);
  const nb0=await nb();

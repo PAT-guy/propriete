@@ -18,8 +18,17 @@ const t=(n,c)=>{(c?ok++:ko++);console.log((c?'OK  ':'FAIL ')+n);};
 
  const carton = () => p.locator('.ib-feuille[data-face=recto] .ib-carton').first();
  t('schéma affiché par défaut (titre, texte de la consigne)', (await carton().innerText()).includes('ANGLE DE TIR') || (await carton().innerText()).toUpperCase().includes('ANGLE DE TIR'));
- t("le texte de la consigne par défaut s'affiche", (await carton().innerText()).includes('30°') && (await carton().innerText()).includes('habitation'));
+ t("le texte de la consigne par défaut s'affiche", (await carton().innerText()).includes('30°') && (await carton().innerText()).includes('5 pas'));
  t('le schéma (svg) est bien dessiné', await carton().locator('.ib-angle-tir-svg').count()===1);
+
+ // géométrie : 30° (à 2° près) entre chaque limite de la zone et le voisin (à gauche) ou le danger (34°, à droite)
+ const angles = await carton().locator('.zone-tir').evaluate(e=>{const q=e.getAttribute('points').split(/[ ,]+/).map(Number); const a=(x,y)=>Math.atan2(q[1]-y,x-q[0])*180/Math.PI; return [180-a(q[2],q[3]), a(q[6],q[7])-34];});
+ t('zone de tir à 30° du voisin et à 30° du danger', angles.every(a=>a>=30&&a<32));
+ // une ancienne mise en page titrée « Battue » passe à la date ; un titre choisi reste
+ const titres = await p.evaluate(()=>['Battue','Mon titre'].map(x=>normaliserConfig({faces:{recto:[{bloc:'entete',options:{titre:x}}]}},'carton').faces.recto[0].options.titre));
+ t('ancien titre « Battue » remplacé par la date, titre personnel gardé', titres.join()==='{date},Mon titre');
+ t('titre : la date avec une majuscule', (await carton().locator('.ib-titre').innerText()).startsWith('Lundi 21'));
+ t('aucune césure dans le texte justifié', await p.evaluate(()=>styleTexte({}).includes('hyphens:none')));
 
  // titre et texte personnalisables, comme les autres blocs
  // un bloc qu'on vient d'ajouter est déjà déplié : pas besoin de cliquer pour l'ouvrir

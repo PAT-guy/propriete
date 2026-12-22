@@ -262,7 +262,7 @@ function genererChampOption(def, valeur, uid) {
     if (def.type === "traque") {
         return `<label class="etiquette" for="${id}">${echapper(def.libelle)}</label>
             <select id="${id}" data-uid="${uid}" data-opt="${def.cle}">
-                <option value="">— Plan du jour (toute la battue) —</option>
+                <option value="">— Toute la journée (précise les animaux réservés à une traque) —</option>
                 ${ctx.traques.map((t) => `<option value="${t.numero}" ${String(valeur || "") === String(t.numero) ? "selected" : ""}>${echapper(libelleTraqueImpression(t))}</option>`).join("")}
             </select>`;
     }

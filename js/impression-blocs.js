@@ -128,6 +128,8 @@ function dateLonguePour(ctx) {
     return parseDate(ctx.battue.date_battue).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
 }
 
+const majuscule = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+
 function dateCourtePour(ctx) {
     return ctx.battue.date_battue ? parseDate(ctx.battue.date_battue).toLocaleDateString("fr-FR") : "";
 }
@@ -189,9 +191,9 @@ function titreDuBloc(o, defaut) {
 }
 
 function styleTexte(o) {
-    // texte justifié par défaut (césure automatique en français), sauf demande contraire ou texte centré
+    // texte justifié par défaut, sans jamais couper un mot (pas de césure)
     const justifie = o.justifie !== false && o.alignement !== "centre";
-    return `${o.taillePolice ? `font-size:${Number(o.taillePolice)}pt;` : ""}${justifie ? "text-align:justify; hyphens:auto; -webkit-hyphens:auto;" : ""}`;
+    return `${o.taillePolice ? `font-size:${Number(o.taillePolice)}pt;` : ""}${justifie ? "text-align:justify; hyphens:none; -webkit-hyphens:none;" : ""}`;
 }
 
 function styleLigne(o) {
@@ -210,17 +212,63 @@ function lignesVidesTable(n, colonnes) {
 // Catalogue des blocs
 // ----------------------------------------------------------------------------
 
+const TEXTE_ANGLE_TIR = "Depuis ton poste, fais 5 pas vers ton voisin, puis 3 pas de côté : la ligne entre ton poste et ce point marque les 30°. Recommence de l'autre côté, vers l'autre voisin ou vers un danger (maison, route). Ne tire qu'entre ces deux limites, jamais dans la traque.";
+/** Textes par défaut des premières versions du schéma, remplacés à la relecture d'une mise en page. */
+const ANCIENS_TEXTES_ANGLE_TIR = [
+    "Angle minimum de 30° par rapport à la ligne de traque. Vers une habitation : angle plus large et recul d'au moins 5 pas supplémentaires.",
+];
+
+/** Schéma des 30° : le même triangle (5 pas, puis 3 pas perpendiculaires) est posé vers le voisin et vers le danger. */
+function schemaAngleTir() {
+    const X = 200, Y = 150, PAS = 17, DANGER = 34 * Math.PI / 180;
+    const n = (v) => Math.round(v * 10) / 10;
+    const depuis = (x, y, angle, d) => [n(x + Math.cos(angle) * d), n(y - Math.sin(angle) * d)];
+    const g1 = [X - 5 * PAS, Y], g2 = [X - 5 * PAS, Y - 3 * PAS];
+    const d1 = depuis(X, Y, DANGER, 5 * PAS), d2 = depuis(d1[0], d1[1], DANGER + Math.PI / 2, 3 * PAS);
+    const bordGauche = [0, n(Y - X * (Y - g2[1]) / (X - g2[0]))];
+    const bordHaut = [n(X + Y * (d2[0] - X) / (Y - d2[1])), 0];
+    const VERT = "#2f6b3a", ROUGE = "#b3261e", NOIR = "#1d1d1b";
+    const fleche = ([x1, y1], [x2, y2]) => {
+        const a = Math.atan2(y2 - y1, x2 - x1), p = (da) => `${n(x2 - 8 * Math.cos(a + da))},${n(y2 - 8 * Math.sin(a + da))}`;
+        return `<line x1="${x1}" y1="${y1}" x2="${n(x2 - 5 * Math.cos(a))}" y2="${n(y2 - 5 * Math.sin(a))}" stroke="${NOIR}" stroke-width="2.2"/><polygon points="${x2},${y2} ${p(0.45)} ${p(-0.45)}" fill="${NOIR}"/>`;
+    };
+    const texte = (x, y, t, taille, couleur, tourne) => `<text x="${n(x)}" y="${n(y)}" text-anchor="middle" font-size="${taille}" font-weight="700" fill="${couleur}"${tourne ? ` transform="rotate(${tourne} ${n(x)} ${n(y)})"` : ""}>${t}</text>`;
+    const tireur = (x, h) => `<g transform="translate(${x} ${Y}) scale(${h})" fill="${NOIR}"><circle cx="0" cy="-25" r="3.6"/><path d="M-6 -28.500h12l-2.500-1.500-.8-3h-5.400l-.8 3z"/><path d="M-5 -20.500h10l1.500 11h-2.500V0H.8v-8h-1.600v8H-4v-9.500h-2.500z"/><path d="M3 -10 8 -34" stroke="${NOIR}" stroke-width="1.4"/></g>`;
+    let hachures = "";
+    for (let x = -Y; x < 400; x += 9) hachures += `M${x} ${Y}L${x + Y} 0`;
+    // la zone de tir est peinte par-dessus les hachures : seul l'interdit reste hachuré, lisible aussi en noir et blanc
+    return `<svg viewBox="0 0 400 176" class="ib-angle-tir-svg" role="img" aria-label="Schéma des 30° : zone de tir entre deux limites, voisin et danger">
+        <rect x="0" y="0" width="400" height="${Y}" fill="#f7dfda"/>
+        <path d="${hachures}" stroke="#dc9d95" stroke-width="1" fill="none"/>
+        <polygon class="zone-tir" points="${X},${Y} ${bordGauche} 0,0 ${bordHaut}" fill="#e3f0dc"/>
+        <path d="M${bordGauche}L${X} ${Y}L${bordHaut}" stroke="${VERT}" stroke-width="2.6" fill="none"/>
+        <line x1="${d1[0]}" y1="${d1[1]}" x2="316" y2="${n(Y - (316 - X) * Math.tan(DANGER))}" stroke="${NOIR}" stroke-width="1.300" stroke-dasharray="4 3"/>
+        <rect x="0" y="${Y}" width="400" height="26" fill="#24452c"/>
+        ${texte(X, Y + 17.5, "TRAQUE : NE JAMAIS TIRER DEDANS", 12, "#ffffff")}
+        ${texte(112, 42, "ZONE DE TIR", 22, VERT)}
+        ${fleche([X - 9, Y - 2], [g1[0], Y - 2])}${fleche([g1[0], Y - 2], g2)}
+        ${fleche(depuis(X, Y, DANGER, 9), d1)}${fleche(d1, d2)}
+        ${texte(X - 50, Y - 7, "5 pas", 10.5, NOIR)}${texte(g1[0] - 5, Y - 24, "3 pas", 10.5, NOIR, -90)}
+        ${texte(X + 47, Y - 17, "5 pas", 10.5, NOIR, -34)}${texte(d1[0] - 9, d1[1] - 27, "3 pas", 10.5, NOIR, 56)}
+        ${texte(76, Y - 16, "30°", 17, ROUGE)}${texte(d1[0] + 14, d1[1] - 38, "30°", 17, ROUGE)}
+        ${tireur(24, 1)}${tireur(X, 1.15)}${tireur(376, 1)}
+        <g fill="${NOIR}"><path d="M322 34 346 12l24 22h-5v24h-38V34z"/><path d="M357 14h5v12h-5z"/></g><path d="M333 39h9v8h-9zM349 39h9v19h-9z" fill="#ffffff"/>
+        ${texte(346, 73, "DANGER", 12, ROUGE)}
+        ${texte(325, 122, "INTERDIT", 12, ROUGE)}${texte(34, 82, "INTERDIT", 12, ROUGE)}
+    </svg>`;
+}
+
 const BLOCS = {
     entete: {
         libelle: "En-tête",
-        description: "Titre, date et secteur de la battue.",
+        description: "Titre, date et secteur de la battue. Le titre accepte {date}, {secteur}, {rdv_lieu}, {rdv_heure}, {responsable}.",
         options: [
-            { cle: "titre", type: "texte", libelle: "Titre", defaut: "Battue" },
+            { cle: "titre", type: "texte", libelle: "Titre", defaut: "{date}" },
             { cle: "style", type: "choix", libelle: "Style", defaut: "bandeau", choix: [["bandeau", "Bandeau coloré"], ["simple", "Simple, double filet"], ["centre", "Centré, ornements de chaque côté"], ["encadre", "Encadré"], ["minimal", "Minimal"]] },
-            { cle: "afficherDate", type: "bool", libelle: "Afficher la date", defaut: true },
+            { cle: "afficherDate", type: "bool", libelle: "Afficher la date sous le titre", defaut: false },
             { cle: "afficherSecteur", type: "bool", libelle: "Afficher le secteur", defaut: true },
             { cle: "ornement", type: "choix", libelle: "Ornement", defaut: "logo", choix: [["logo", "Logo (Les bois)"], ["chene", "Feuille de chêne"], ["gland", "Gland"], ["cerf", "Tête de cerf"], ["cor", "Cor de chasse"], ["aucun", "Aucun"]] },
-            { cle: "tailleTitre", type: "nombre", libelle: "Taille du titre (1 = normale)", defaut: 1, min: 0.6, max: 2, pas: 0.1 },
+            { cle: "tailleTitre", type: "nombre", libelle: "Taille du titre (1 = normale)", defaut: 1.2, min: 0.6, max: 2, pas: 0.1 },
         ],
         rendre(ctx, o) {
             const sousTitre = [o.afficherDate ? dateLonguePour(ctx) : "", o.afficherSecteur ? ctx.battue.secteur : ""].filter(Boolean).join(" · ");
@@ -229,7 +277,7 @@ const BLOCS = {
             const ornement = ornementSvg(o);
             return `<header class="ib-entete ib-entete-${style}" style="--ib-echelle-titre:${echelle}">
                 ${ornement}
-                <div class="ib-entete-texte"><div class="ib-titre">${esc(remplacerVariables(o.titre, ctx))}</div>${sousTitre ? `<div class="ib-sous-titre">${esc(sousTitre)}</div>` : ""}</div>
+                <div class="ib-entete-texte"><div class="ib-titre">${esc(majuscule(remplacerVariables(o.titre, ctx)))}</div>${sousTitre ? `<div class="ib-sous-titre">${esc(sousTitre)}</div>` : ""}</div>
                 ${style === "centre" ? ornement : ""}
             </header>`;
         },
@@ -312,7 +360,7 @@ const BLOCS = {
         description: "Les catégories autorisées ce jour-là avec le nombre d'animaux à tirer et leur sonnerie (cochés dans la fiche de la battue, ou dans celle d'une traque si elle a son propre plan). La sonnerie est facultative.",
         options: [
             { cle: "titre", type: "texte", libelle: "Titre", defaut: "Plan de chasse du jour" },
-            { cle: "traque", type: "traque", libelle: "Plan de cette traque (sinon celui de la battue)", defaut: "" },
+            { cle: "traque", type: "traque", libelle: "Traque affichée", defaut: "" },
             { cle: "nombre", type: "bool", libelle: "Colonne « à tirer » (nombre d'animaux)", defaut: true },
             { cle: "colonneNombre", type: "texte", libelle: "En-tête de la colonne « à tirer »", defaut: "À tirer" },
             { cle: "sonnerie", type: "choix", libelle: "Colonne sonnerie", defaut: "auto", choix: [["auto", "Seulement si une ligne a une sonnerie"], ["oui", "Toujours"], ["non", "Jamais"]] },
@@ -324,13 +372,14 @@ const BLOCS = {
         ],
         rendre(ctx, o) {
             const traqueChoisie = o.traque ? (ctx.traques || []).find((t) => String(t.numero) === String(o.traque)) : null;
-            const plan = (traqueChoisie && Array.isArray(traqueChoisie.plan_jour) && traqueChoisie.plan_jour.length ? traqueChoisie.plan_jour : null) || ctx.battue.plan_jour || [];
+            const plan = traqueChoisie ? traqueChoisie.plan_jour || ctx.battue.plan_jour || [] : planChasseCombine(ctx.battue.plan_jour, ctx.traques, ctx.categories);
             const lignes = (ctx.categories || []).map((c) => ({ c, l: plan.find((x) => x.id === c.id) })).filter((x) => x.l && x.l.autorise);
             if (lignes.length === 0) {
                 return titreDuBloc(o, "Plan de chasse du jour") + '<div class="ib-texte" style="color:#888;">Plan de chasse du jour non renseigné : coche les catégories dans la fiche de la battue.</div>';
             }
             // nom court de la catégorie, précisions (chevrette, chevrillard…) en petit dessous
-            const libelle = ({ c, l }) => (l.choix && l.choix.length === 1
+            const libelle = (x) => libelleGibier(x) + (x.l.note ? `<br><span class="ib-precisions ib-note-traque">${esc(x.l.note)}</span>` : "");
+            const libelleGibier = ({ c, l }) => (l.choix && l.choix.length === 1
                 ? `<strong>${esc(l.choix[0])}</strong>`
                 : l.choix && l.choix.length > 1
                 ? `<strong>${esc(c.nom)}</strong><br><span class="ib-precisions">${l.choix.map(esc).join(" · ")}</span>`
@@ -376,29 +425,13 @@ const BLOCS = {
 
     angle_tir: {
         libelle: "Angle de tir (schéma de sécurité)",
-        description: "Rappel schématique : zone de tir sûre par rapport à la ligne de traque, et prudence supplémentaire vers une habitation. Le texte est modifiable si ta consigne de battue diffère.",
+        description: "Schéma des 30° : 5 pas vers le voisin ou vers le danger, puis 3 pas de côté. La zone de tir est entre les deux limites. Texte modifiable.",
         options: [
-            { cle: "titre", type: "texte", libelle: "Titre", defaut: "Angle de tir" },
-            { cle: "texte", type: "zone", libelle: "Texte sous le schéma", defaut: "Angle minimum de 30° par rapport à la ligne de traque. Vers une habitation : angle plus large et recul d'au moins 5 pas supplémentaires." },
+            { cle: "titre", type: "texte", libelle: "Titre", defaut: "Angle de tir : 30° minimum" },
+            { cle: "texte", type: "zone", libelle: "Texte sous le schéma", defaut: TEXTE_ANGLE_TIR },
         ],
         rendre(ctx, o) {
-            const svg = `<svg viewBox="0 0 300 180" class="ib-angle-tir-svg" style="width:100%; max-width:260px; display:block; margin:0 auto;">
-                <line x1="15" y1="150" x2="285" y2="150" stroke="currentColor" stroke-width="2"/>
-                <text x="150" y="168" text-anchor="middle" font-size="10" fill="currentColor">LIGNE DE TRAQUE</text>
-                <polygon points="150,150 97,32 203,32" fill="currentColor" opacity="0.14"/>
-                <line x1="150" y1="150" x2="97" y2="32" stroke="currentColor" stroke-width="1.5"/>
-                <line x1="150" y1="150" x2="203" y2="32" stroke="currentColor" stroke-width="1.5"/>
-                <text x="150" y="55" text-anchor="middle" font-size="11" font-weight="bold" fill="currentColor">ZONE DE TIR</text>
-                <text x="118" y="110" text-anchor="middle" font-size="9" fill="currentColor">30°</text>
-                <polygon points="150,150 203,32 258,15" fill="currentColor" opacity="0.07"/>
-                <line x1="150" y1="150" x2="258" y2="15" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4,3"/>
-                <text x="222" y="90" text-anchor="middle" font-size="9" fill="currentColor">30°</text>
-                <text x="258" y="10" text-anchor="middle" font-size="10" font-weight="bold" fill="currentColor">DANGER</text>
-                <rect x="245" y="20" width="26" height="18" fill="none" stroke="currentColor" stroke-width="1.3"/>
-                <polygon points="245,20 258,8 271,20" fill="none" stroke="currentColor" stroke-width="1.3"/>
-                <circle cx="150" cy="150" r="4" fill="currentColor"/>
-            </svg>`;
-            return `${titreDuBloc(o, "Angle de tir")}<div class="ib-angle-tir">${svg}${o.texte ? `<div class="ib-texte" style="text-align:center; margin-top:4px;">${esc(o.texte)}</div>` : ""}</div>`;
+            return `${titreDuBloc(o, "Angle de tir : 30° minimum")}<div class="ib-angle-tir">${schemaAngleTir()}${o.texte ? `<div class="ib-texte ib-angle-legende">${esc(o.texte)}</div>` : ""}</div>`;
         },
     },
 
@@ -716,12 +749,12 @@ function configParDefaut(type) {
             style: { ...STYLE_PAR_DEFAUT, tailleBase: 9.5, marge: 8 },
             faces: {
                 recto: [
-                    b("entete", { titre: "Battue" }),
+                    b("entete", {}),
                     b("infos", {}),
                     b("encart_postes", { lignes: 1, colonnes: "1", hauteurLigne: 6 }, { largeur: "moitie" }),
                     b("plan_chasse_jour", { tailleSonnerie: 12, hauteurLigne: 5.5, nombre: true }, { largeur: "moitie" }),
                     b("signaux", {}),
-                    b("consignes", { taillePolice: 7, colonnes: "2" }),
+                    b("consignes", { taillePolice: 6.5, colonnes: "2" }),
                 ],
                 verso: [b("carte", { etiquettes: "numeros" }, { taille: "remplir" })],
             },
@@ -734,13 +767,13 @@ function configParDefaut(type) {
             faces: {
                 // couverture : titre, photo, mot d'accueil, rendez-vous
                 page1: [
-                    b("entete", { titre: "Battue" }),
+                    b("entete", {}),
                     b("photo", {}),
                     b("texte_libre", { titre: "", texte: "{responsable} vous accueille à {rdv_lieu}.\nBonne journée.", alignement: "centre", taillePolice: 12 }),
                     b("infos", {}),
                 ],
                 // intérieur gauche : la sécurité
-                page2: [b("consignes", { titre: "Consignes de sécurité", taillePolice: 10.5, colonnes: "1" })],
+                page2: [b("consignes", { titre: "Consignes de sécurité", taillePolice: 10.5, colonnes: "1" }), b("angle_tir", {})],
                 // intérieur droit : la journée
                 page3: [
                     b("encart_postes", { lignes: 1, colonnes: "1", hauteurLigne: 7 }),
@@ -757,7 +790,7 @@ function configParDefaut(type) {
         style: { ...STYLE_PAR_DEFAUT, tailleBase: 10, marge: 10 },
         faces: {
             recto: [
-                b("entete", { titre: "Fiche de gestion" }),
+                b("entete", { titre: "Fiche de gestion", afficherDate: true, tailleTitre: 1 }),
                 b("infos", { parcelle: true, nbParticipants: true }),
                 b("plan_chasse_jour", { nombre: true, prelevement: true }),
                 b("equipe_traques", { hauteurLigne: 9 }),
@@ -799,6 +832,9 @@ function normaliserConfig(config, type) {
         ((config && config.faces && config.faces[face]) || []).forEach((bloc) => {
             if (!BLOCS[bloc.bloc]) return;
             const neuf = nouveauBloc(bloc.bloc, { options: bloc.options });
+            // Ancien titre par défaut « Battue » : la date prend sa place.
+            if (bloc.bloc === "entete" && neuf.options.titre === "Battue") Object.assign(neuf.options, { titre: "{date}", afficherDate: false, tailleTitre: 1.2 });
+            if (bloc.bloc === "angle_tir" && ANCIENS_TEXTES_ANGLE_TIR.includes(neuf.options.texte)) neuf.options.texte = TEXTE_ANGLE_TIR;
             c.faces[face].push({
                 ...neuf, uid: bloc.uid || neuf.uid, actif: bloc.actif !== false,
                 largeur: bloc.largeur === "moitie" ? "moitie" : "pleine",

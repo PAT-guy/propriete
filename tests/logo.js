@@ -36,7 +36,7 @@ const t=(n,c)=>{(c?ok++:ko++);console.log((c?'OK  ':'FAIL ')+n);};
  await p.locator('#panneau .ib-bloc-edit').first().locator('.nom').click();
  t('réglages : « Logo (Les bois) » proposé en premier', (await p.locator('#panneau .ib-bloc-edit').first().locator('[data-opt=ornement] option').first().innerText())==='Logo (Les bois)');
  const ornTaille=await p.locator('.ib-feuille[data-face=recto] .ib-ornement').first().evaluate(e=>{const r=e.getBoundingClientRect(); return [r.width/3.7795,r.height/3.7795];});
- t('logo imprimé : environ 9 mm', Math.abs(ornTaille[0]-9)<1 && Math.abs(ornTaille[1]-9)<1);
+ t('logo imprimé : environ 11 mm', Math.abs(ornTaille[0]-10.8)<1 && Math.abs(ornTaille[1]-10.8)<1);
  await p.locator('#panneau .ib-bloc-edit').first().locator('[data-opt=ornement]').selectOption('chene'); await p.waitForTimeout(400);
  t('on peut toujours choisir la feuille de chêne', await p.locator('.ib-feuille[data-face=recto] .ib-ornement').count()===2);
  await p.goto(B+'pages/impression.html?id='+bt+'&doc=fiche'); await p.waitForTimeout(1200);

@@ -4,7 +4,7 @@ Site accessible par lien, utilisable sur PC et téléphone, avec cartes IGN et s
 
 ## Logo
 
-Le logo retenu est « Les bois » (un arbre dont les branches deviennent des bois de cerf). Il est dans `img/` : `logo-bois-complet.svg` (avec le texte, page de connexion), `logo-bois.svg` (marque seule, en-tête et icône des onglets), `icone-app.svg` et ses versions PNG (icône du téléphone). Le fichier `manifest.webmanifest` permet d'**ajouter le site à l'écran d'accueil** du téléphone (il s'ouvre alors comme une application, sur la page des battues). Les autres pistes étudiées sont dans `logos/`. Dans les cartons et la fiche de gestion, le bloc « En-tête » propose le logo comme ornement (choisi par défaut).
+Le logo retenu est « Chêne et bois » (une feuille de chêne et ses glands, entre deux bois de cerf). Il est dans `img/` : `logo-chene-complet.svg` (avec le texte, page de connexion), `logo-chene.svg` (marque seule, en-tête et icône des onglets), `icone-app.svg` et ses versions PNG (icône du téléphone). Le fichier `manifest.webmanifest` permet d'**ajouter le site à l'écran d'accueil** du téléphone (il s'ouvre alors comme une application, sur la page des battues). Les autres pistes étudiées, l'ancien logo « Les bois » et la version détaillée sans texte sont dans `logos/`. Dans les cartons et la fiche de gestion, le bloc « En-tête » propose le logo comme ornement (choisi par défaut).
 
 ## Réutiliser des traques d'une journée à l'autre
 

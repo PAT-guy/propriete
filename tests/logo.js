@@ -27,14 +27,14 @@ const t=(n,c)=>{(c?ok++:ko++);console.log((c?'OK  ':'FAIL ')+n);};
  t('manifeste : icônes 192 et 512 présentes, vraiment en PNG, à la bonne taille', iconesOk && m.icons.some(i=>i.sizes==='192x192') && m.icons.some(i=>i.sizes==='512x512'));
  const apple=await (await ctx.request.get(B+'img/apple-touch-icon.png')).body();
  t('icône iPhone : PNG 180 x 180', apple.readUInt32BE(16)===180 && apple.readUInt32BE(20)===180);
- for (const f of ['logo-bois.svg','logo-bois-complet.svg','icone-app.svg']) { const r=await ctx.request.get(B+'img/'+f); t('fichier img/'+f+' valide (SVG)', r.ok() && (await r.text()).startsWith('<svg')); }
+ for (const f of ['logo-chene.svg','logo-chene-complet.svg','icone-app.svg']) { const r=await ctx.request.get(B+'img/'+f); t('fichier img/'+f+' valide (SVG)', r.ok() && (await r.text()).startsWith('<svg')); }
  // impression : ornement « logo » par défaut
  const bt=await p.evaluate(async()=>{ const b=(await clientSupabase.from('battues').insert({date_battue:'2026-11-14',secteur:'Nord'}).select().single()).data.id; return b; });
  await p.goto(B+'pages/impression.html?id='+bt+'&doc=carton'); await p.waitForTimeout(1500);
  const defaut=await p.evaluate(()=>config.faces.recto.find(b=>b.bloc==='entete').options.ornement);
- t('cartons : l\'ornement par défaut est le logo', defaut==='logo' && await p.locator('.ib-feuille[data-face=recto] .ib-ornement svg path').count()>=10);
+ t('cartons : l\'ornement par défaut est le logo', defaut==='logo' && await p.locator('.ib-feuille[data-face=recto] .ib-ornement svg path').count()>=14);
  await p.locator('#panneau .ib-bloc-edit').first().locator('.nom').click();
- t('réglages : « Logo (Les bois) » proposé en premier', (await p.locator('#panneau .ib-bloc-edit').first().locator('[data-opt=ornement] option').first().innerText())==='Logo (Les bois)');
+ t('réglages : « Logo (Chêne et bois) » proposé en premier', (await p.locator('#panneau .ib-bloc-edit').first().locator('[data-opt=ornement] option').first().innerText())==='Logo (Chêne et bois)');
  const ornTaille=await p.locator('.ib-feuille[data-face=recto] .ib-ornement').first().evaluate(e=>{const r=e.getBoundingClientRect(); return [r.width/3.7795,r.height/3.7795];});
  t('logo imprimé : environ 11 mm', Math.abs(ornTaille[0]-10.8)<1 && Math.abs(ornTaille[1]-10.8)<1);
  await p.locator('#panneau .ib-bloc-edit').first().locator('[data-opt=ornement]').selectOption('chene'); await p.waitForTimeout(400);

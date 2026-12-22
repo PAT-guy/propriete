@@ -109,7 +109,9 @@
             </div>
 
             <label class="etiquette">Règles de sécurité <button type="button" class="bouton bouton-secondaire" style="padding:1px 8px; font-size:11px; margin-left:8px;" onclick="document.getElementById('champ-securite-battue').value = MODELE_REGLES_SECURITE; document.getElementById('champ-instructions-battue').value = MODELE_INSTRUCTIONS;">Remettre le texte type (Sologne)</button></label>
-            <textarea id="champ-securite-battue" rows="4"></textarea>
+            <div class="barre-mise-en-forme"><button type="button" class="bouton bouton-secondaire" style="font-weight:700;" onclick="mettreEnForme('champ-securite-battue', '**')">Gras</button><button type="button" class="bouton bouton-secondaire" style="text-decoration:underline;" onclick="mettreEnForme('champ-securite-battue', '__')">Souligné</button><button type="button" class="bouton bouton-secondaire" style="color:#b3261e; font-weight:700;" onclick="mettreEnForme('champ-securite-battue', '!!')">Rouge</button><button type="button" class="bouton bouton-secondaire" style="" onclick="mettreEnForme('champ-securite-battue', '#')">Titre</button><small>Sélectionne des mots, puis clique. « Titre » agit sur la ligne du curseur.</small></div>
+            <textarea id="champ-securite-battue" rows="12"></textarea>
+            <details class="apercu-regles"><summary>Aperçu</summary><div id="apercu-securite-battue" class="texte-riche"></div></details>
 
             <label class="etiquette">Instructions</label>
             <textarea id="champ-instructions-battue" rows="3"></textarea>

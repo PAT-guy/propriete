@@ -234,7 +234,10 @@ function schemaAngleTir() {
     const texte = (x, y, t, taille, couleur, tourne) => `<text x="${n(x)}" y="${n(y)}" text-anchor="middle" font-size="${taille}" font-weight="700" fill="${couleur}"${tourne ? ` transform="rotate(${tourne} ${n(x)} ${n(y)})"` : ""}>${t}</text>`;
     const tireur = (x, h) => `<g transform="translate(${x} ${Y}) scale(${h})" fill="${NOIR}"><circle cx="0" cy="-25" r="3.6"/><path d="M-6 -28.500h12l-2.500-1.500-.8-3h-5.400l-.8 3z"/><path d="M-5 -20.500h10l1.500 11h-2.500V0H.8v-8h-1.600v8H-4v-9.500h-2.500z"/><path d="M3 -10 8 -34" stroke="${NOIR}" stroke-width="1.4"/></g>`;
     let hachures = "";
-    for (let x = -Y; x < 400; x += 9) hachures += `M${x} ${Y}L${x + Y} 0`;
+    for (let x = -Y + 9; x < 400; x += 9) {   // coupées aux bords : rien ne dépasse quand le schéma rétrécit
+        const x1 = Math.max(0, x), x2 = Math.min(400, x + Y);
+        hachures += `M${x1} ${Y - (x1 - x)}L${x2} ${Y - (x2 - x)}`;
+    }
     // la zone de tir est peinte par-dessus les hachures : seul l'interdit reste hachuré, lisible aussi en noir et blanc
     return `<svg viewBox="0 0 400 176" class="ib-angle-tir-svg" role="img" aria-label="Schéma des 30° : zone de tir entre deux limites, voisin et danger">
         <rect x="0" y="0" width="400" height="${Y}" fill="#f7dfda"/>
@@ -440,7 +443,7 @@ const BLOCS = {
         options: [
             { cle: "titre", type: "texte", libelle: "Titre", defaut: "Règles de sécurité" },
             { cle: "source", type: "choix", libelle: "Texte", defaut: "battue", choix: [["battue", "Celui de la battue"], ["personnalise", "Texte personnalisé"]] },
-            { cle: "texte", type: "zone", libelle: "Texte personnalisé", defaut: "" },
+            { cle: "texte", type: "zone", libelle: "Texte personnalisé (# titre, **gras**, __souligné__, !!rouge!!)", defaut: "" },
             { cle: "taillePolice", type: "nombre", libelle: "Taille du texte (pt, vide = automatique)", defaut: 0, min: 0, max: 14, pas: 0.5 },
             { cle: "justifie", type: "bool", libelle: "Texte justifié", defaut: true },
             { cle: "colonnes", type: "choix", libelle: "Colonnes", defaut: "1", choix: [["1", "1"], ["2", "2"]] },
@@ -454,7 +457,7 @@ const BLOCS = {
         options: [
             { cle: "titre", type: "texte", libelle: "Titre", defaut: "Instructions" },
             { cle: "source", type: "choix", libelle: "Texte", defaut: "battue", choix: [["battue", "Celui de la battue"], ["personnalise", "Texte personnalisé"]] },
-            { cle: "texte", type: "zone", libelle: "Texte personnalisé", defaut: "" },
+            { cle: "texte", type: "zone", libelle: "Texte personnalisé (# titre, **gras**, __souligné__, !!rouge!!)", defaut: "" },
             { cle: "taillePolice", type: "nombre", libelle: "Taille du texte (pt, vide = automatique)", defaut: 0, min: 0, max: 14, pas: 0.5 },
             { cle: "justifie", type: "bool", libelle: "Texte justifié", defaut: true },
             { cle: "colonnes", type: "choix", libelle: "Colonnes", defaut: "1", choix: [["1", "1"], ["2", "2"]] },
@@ -668,14 +671,14 @@ const BLOCS = {
         description: "Un texte de ton choix ({date}, {secteur}, {rdv_lieu}, {rdv_heure}, {responsable} sont remplacés).",
         options: [
             { cle: "titre", type: "texte", libelle: "Titre (facultatif)", defaut: "" },
-            { cle: "texte", type: "zone", libelle: "Texte", defaut: "" },
+            { cle: "texte", type: "zone", libelle: "Texte (**gras**, __souligné__, !!rouge!!)", defaut: "" },
             { cle: "taillePolice", type: "nombre", libelle: "Taille du texte (pt, vide = automatique)", defaut: 0, min: 0, max: 24, pas: 0.5 },
             { cle: "justifie", type: "bool", libelle: "Texte justifié", defaut: true },
             { cle: "alignement", type: "choix", libelle: "Alignement", defaut: "gauche", choix: [["gauche", "À gauche"], ["centre", "Centré"]] },
             { cle: "cadre", type: "bool", libelle: "Encadré", defaut: false },
         ],
         rendre(ctx, o) {
-            return `${titreDuBloc(o, "")}<div class="ib-texte ${o.cadre ? "cadre" : ""} ${o.alignement === "centre" ? "centre" : ""}" style="${styleTexte(o)}">${esc(remplacerVariablesParLigne(o.texte, ctx))}</div>`;
+            return `${titreDuBloc(o, "")}<div class="ib-texte ${o.cadre ? "cadre" : ""} ${o.alignement === "centre" ? "centre" : ""} ib-texte-riche" style="${styleTexte(o)}">${htmlTexteRiche(remplacerVariablesParLigne(o.texte, ctx))}</div>`;
         },
     },
 
@@ -691,11 +694,11 @@ const BLOCS = {
 };
 
 function blocTexteBattue(ctx, o, champ, titreDefaut) {
-    const texte = o.source === "personnalise" ? remplacerVariables(o.texte, ctx) : ctx.battue[champ];
+    const texte = o.source === "personnalise" ? remplacerVariables(o.texte, ctx) : reglesAJour(ctx.battue[champ]);
     if (!texte) return "";
     const colonnes = Number(o.colonnes) || 1;
     const style = `${styleTexte(o)}${colonnes > 1 ? `column-count:${colonnes}; column-gap:5mm;` : ""}`;
-    return `${titreDuBloc(o, titreDefaut)}<div class="ib-texte" style="${style}">${esc(texte)}</div>`;
+    return `${titreDuBloc(o, titreDefaut)}<div class="ib-texte ib-texte-riche" style="${style}">${htmlTexteRiche(texte)}</div>`;
 }
 
 /** Traques affichées par un bloc carte (aucune case cochée = toutes). */
@@ -756,12 +759,13 @@ function configParDefaut(type) {
                     b("infos", {}),
                 ],
                 // intérieur gauche : la sécurité
-                page2: [b("consignes", { titre: "Consignes de sécurité", taillePolice: 10.5, colonnes: "1" }), b("angle_tir", {})],
+                page2: [b("consignes", { titre: "Consignes de sécurité", taillePolice: 11.5, colonnes: "1" })],
                 // intérieur droit : la journée
                 page3: [
                     b("encart_postes", { lignes: 1, colonnes: "1", hauteurLigne: 7 }),
                     b("plan_chasse_jour", { tailleSonnerie: 11, hauteurLigne: 6, nombre: true }),
                     b("signaux", {}),
+                    b("angle_tir", {}),
                 ],
                 // dos : les cartes
                 page4: [b("carte", { etiquettes: "numeros" }, { taille: "remplir" })],

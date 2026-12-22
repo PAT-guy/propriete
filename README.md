@@ -204,7 +204,7 @@ Signaux au cor (départ 1 coup long, arrêt temporaire 2 coups longs facultatif,
 
 ## Livret A4 plié
 
-Document pour les invités (bouton « Livret A4 plié ») : une feuille A4 en paysage, imprimée recto-verso avec retournement sur le bord COURT, puis pliée en deux. Quatre pages A5 portrait : couverture, consignes de sécurité et schéma des 30° (page 2), postes, plan de chasse et signaux (page 3), cartes au dos (page 4). Extérieur de la feuille : dos à gauche, couverture à droite. Intérieur : page 2 à gauche, page 3 à droite. Tous les blocs, l'apparence et l'enregistrement de mises en page fonctionnent comme pour la fiche.
+Document pour les invités (bouton « Livret A4 plié ») : une feuille A4 en paysage, imprimée recto-verso avec retournement sur le bord COURT, puis pliée en deux. Quatre pages A5 portrait : couverture, consignes de sécurité (page 2), postes, plan de chasse, signaux et schéma des 30° (page 3), cartes au dos (page 4). Extérieur de la feuille : dos à gauche, couverture à droite. Intérieur : page 2 à gauche, page 3 à droite. Tous les blocs, l'apparence et l'enregistrement de mises en page fonctionnent comme pour la fiche.
 
 ## Livret A4 plié : couverture, plan détaillé, sécurité
 
@@ -248,3 +248,7 @@ Par défaut, toutes les traques d'une même battue suivent le plan de chasse du 
 ## Angle de tir (schéma de sécurité)
 
 Un nouveau bloc imprimable, « Angle de tir », rappelle par un schéma les 30° à respecter (5 pas vers le voisin ou le danger, puis 3 pas de côté) : la zone de tir est entre les deux limites. Il est présent d'office dans le livret. Comme pour les autres blocs, il s'ajoute depuis le panneau de mise en page (bouton « + Ajouter un bloc ») et son titre et son texte de légende se personnalisent ; le texte par défaut reste une base à adapter à la consigne de sécurité propre au club.
+
+## Règles de sécurité mises en forme
+
+Les règles de sécurité, les instructions et les blocs « Texte libre » acceptent une mise en forme simple : `# Titre`, `- puce`, `**gras**`, `__souligné__`, `!!rouge!!`. Dans la fiche d'une battue, des boutons (Gras, Souligné, Rouge, Titre) posent ces marques et un aperçu montre le résultat. Le lien de consultation affiche la même mise en forme. Une battue qui portait l'ancien texte type, non retouché, affiche automatiquement le nouveau ; un texte personnel n'est jamais modifié.

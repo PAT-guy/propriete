@@ -104,6 +104,97 @@ function trierPostesParNom(postes) {
     return (postes || []).slice().sort((a, b) => String(a.nom || "").localeCompare(String(b.nom || ""), "fr", { numeric: true, sensitivity: "base" }));
 }
 
+// ----------------------------------------------------------------------------
+// Règles de sécurité et textes mis en forme (formulaire, imprimables, lien de consultation)
+// ----------------------------------------------------------------------------
+
+const MODELE_REGLES_SECURITE = `# Avant la battue
+- Chacun est **seul responsable de son tir** et de ses conséquences.
+- Avoir sur soi __permis de chasser, validation et attestation d'assurance__.
+# L'arme
+- En véhicule : arme __déchargée et dans son étui__.
+- À pied : en silence, __culasse ouverte ou fusil cassé__, sans cartouche dans l'arme.
+- Ne charger que **sur autorisation du chef de ligne** (1 coup long = début de battue).
+- !!Ne jamais tenir son arme chargée à l'horizontale.!!
+# Le poste
+- Désigné par le chef de ligne : ventre au bois, immobile. **Ne jamais changer de poste.**
+- __Bien repérer ses voisins.__ Baudrier ou veste fluo **obligatoire**.
+- Respecter les consignes particulières de certains postes.
+# Le tir
+- **À balle uniquement**, toujours **fichant**, sur un animal __clairement identifié__.
+- Angle de tir : **30° minimum** (5 pas le long du poste, 3 pas de côté).
+# Interdictions
+- !!Viser ou tirer dans la traque!!, balayer la ligne des chasseurs postés.
+- !!Tirer un animal qui rentre dans la traque.!!
+- !!Tirer en direction des constructions.!!
+- Tirer assis ou à genoux, près de son voisin ou au-delà de son poste.
+# Fin de battue
+- **3 coups longs** : décharger l'arme immédiatement, __avant de descendre de la chaise__.
+- Chaque tir est vérifié : __attendre impérativement le chef de ligne__.
+- !!Ne déplacer aucun animal soumis au plan de chasse avant qu'il soit bagué.!!
+!!La sécurité est l'affaire de tous : dans le doute, on ne tire pas.!!`;
+
+/** Premier texte type, sans mise en forme : encore présent dans les battues déjà créées. */
+const ANCIEN_MODELE_REGLES =
+    "- Tout chasseur est seul responsable de son tir et de ses conséquences.\n"
+    + "- Être porteur de son permis de chasser, de sa validation et de l'attestation d'assurance.\n"
+    + "- Dans les véhicules, l'arme est déchargée et placée dans son étui.\n"
+    + "- À pied, se déplacer le plus silencieusement possible, carabine culasse ouverte ou fusil cassé, sans cartouche dans l'arme.\n"
+    + "- Le chef de ligne désigne le poste : se placer ventre au bois, immobile. Ne jamais changer de poste.\n"
+    + "- Bien repérer ses voisins. Baudrier ou veste fluo obligatoire. Tir à balle uniquement.\n"
+    + "- Ne charger l'arme que sur autorisation du chef de ligne (un coup long = début de battue).\n"
+    + "- Ne tirer que sur un animal clairement identifié.\n"
+    + "- Interdit de commencer à viser dans la traque et de balayer la ligne des chasseurs postés. Pas de tir dans la traque. Tir d'un animal rentrant interdit.\n"
+    + "- Tout tir doit être fichant : tir assis ou à genoux interdit. Tir en direction des constructions interdit.\n"
+    + "- Respecter l'angle de tir supérieur ou égal à 30° (5 pas latéralement le long du poste, 3 pas transversaux) et les consignes particulières de certains postes.\n"
+    + "- Ne pas tirer un gibier près de son voisin, ni au-delà de son poste.\n"
+    + "- Fin de la traque : 3 coups longs. Armes immédiatement déchargées avant toute descente de la chaise de battue.\n"
+    + "- Chaque tir est vérifié : attendre impérativement le chef de ligne.\n"
+    + "- La sécurité est l'affaire de tous : dans le doute, on ne tire pas.";
+
+/** Une battue qui porte l'ancien texte type, jamais retouché, affiche le nouveau ; un texte personnel n'est pas modifié. */
+function reglesAJour(texte) {
+    const net = (t) => String(t || "").replace(/\s+/g, " ").trim();
+    return net(texte) === net(ANCIEN_MODELE_REGLES) ? MODELE_REGLES_SECURITE : texte;
+}
+
+/**
+ * Mise en forme légère d'un texte saisi : « # » titre, « - » puce, **gras**, __souligné__, !!rouge!!.
+ * Le texte est échappé avant toute mise en forme. Une ligne entièrement rouge devient une phrase clé centrée.
+ */
+function htmlTexteRiche(texte) {
+    const enLigne = (t) => echapper(t)
+        .replace(/!!(.+?)!!/g, '<strong class="tr-rouge">$1</strong>')
+        .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+        .replace(/(^|[^_])__([^_]+)__(?!_)/g, "$1<u>$2</u>");
+    return String(texte || "").split(/\r?\n/).map((ligne) => {
+        const l = ligne.trim();
+        if (!l) return '<div class="tr-vide"></div>';
+        if (/^#+\s+/.test(l)) return `<div class="tr-titre">${enLigne(l.replace(/^#+\s+/, ""))}</div>`;
+        if (/^[-•]\s+/.test(l)) return `<div class="tr-puce">${enLigne(l.replace(/^[-•]\s+/, ""))}</div>`;
+        if (/^!![^!]+!!$/.test(l)) return `<div class="tr-cle">${enLigne(l)}</div>`;
+        return `<div>${enLigne(l)}</div>`;
+    }).join("");
+}
+
+/** Boutons de mise en forme : entoure la sélection de la zone de texte (ou transforme la ligne en titre). */
+function mettreEnForme(idChamp, marque) {
+    const c = document.getElementById(idChamp);
+    const [d, f] = [c.selectionStart, c.selectionEnd];
+    c.focus();
+    if (marque === "#") {
+        const debut = c.value.lastIndexOf("\n", d - 1) + 1;
+        const estTitre = c.value.startsWith("# ", debut);
+        c.setRangeText(estTitre ? "" : "# ", debut, debut + (estTitre ? 2 : 0), "end");
+    } else {
+        if (d === f) return;
+        const choisi = c.value.slice(d, f);
+        const deja = choisi.startsWith(marque) && choisi.endsWith(marque) && choisi.length > 2 * marque.length;
+        c.setRangeText(deja ? choisi.slice(marque.length, -marque.length) : marque + choisi + marque, d, f, "select");
+    }
+    c.dispatchEvent(new Event("input", { bubbles: true }));
+}
+
 /**
  * Plan de chasse de la journée quand des traques ont leur propre plan : un animal qui n'est pas
  * autorisé partout, ou pas avec le même nombre, reçoit une « note » qui dit où il se tire.

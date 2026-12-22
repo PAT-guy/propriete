@@ -91,11 +91,11 @@ function formaterDate(date) {
         <div class="consult-signal"><strong>Fin de battue</strong> — 3 coups longs</div>`;
 
     const zoneConsignes = document.getElementById("zone-consignes");
-    const blocsTexte = [["Consignes de sécurité", battue.regles_securite], ["Instructions", battue.instructions]]
+    const blocsTexte = [["Consignes de sécurité", reglesAJour(battue.regles_securite)], ["Instructions", battue.instructions]]
         .filter(([, texte]) => texte && texte.trim());
     zoneConsignes.style.display = blocsTexte.length ? "" : "none";
     zoneConsignes.innerHTML = blocsTexte.map(([titre, texte]) =>
-        `<h2>${echapper(titre)}</h2><div class="consult-texte">${echapper(texte).replace(/\n/g, "<br>")}</div>`).join("");
+        `<h2>${echapper(titre)}</h2><div class="consult-texte texte-riche">${htmlTexteRiche(texte)}</div>`).join("");
 
     // ------------------------------------------------------------------
     // Une carte et la liste des postes par traque

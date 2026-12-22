@@ -6,23 +6,6 @@
  * Créer une battue depuis un modèle recopie la battue, ses traques et leurs postes.
  */
 
-const MODELE_REGLES_SECURITE =
-    "- Tout chasseur est seul responsable de son tir et de ses conséquences.\n"
-    + "- Être porteur de son permis de chasser, de sa validation et de l'attestation d'assurance.\n"
-    + "- Dans les véhicules, l'arme est déchargée et placée dans son étui.\n"
-    + "- À pied, se déplacer le plus silencieusement possible, carabine culasse ouverte ou fusil cassé, sans cartouche dans l'arme.\n"
-    + "- Le chef de ligne désigne le poste : se placer ventre au bois, immobile. Ne jamais changer de poste.\n"
-    + "- Bien repérer ses voisins. Baudrier ou veste fluo obligatoire. Tir à balle uniquement.\n"
-    + "- Ne charger l'arme que sur autorisation du chef de ligne (un coup long = début de battue).\n"
-    + "- Ne tirer que sur un animal clairement identifié.\n"
-    + "- Interdit de commencer à viser dans la traque et de balayer la ligne des chasseurs postés. Pas de tir dans la traque. Tir d'un animal rentrant interdit.\n"
-    + "- Tout tir doit être fichant : tir assis ou à genoux interdit. Tir en direction des constructions interdit.\n"
-    + "- Respecter l'angle de tir supérieur ou égal à 30° (5 pas latéralement le long du poste, 3 pas transversaux) et les consignes particulières de certains postes.\n"
-    + "- Ne pas tirer un gibier près de son voisin, ni au-delà de son poste.\n"
-    + "- Fin de la traque : 3 coups longs. Armes immédiatement déchargées avant toute descente de la chaise de battue.\n"
-    + "- Chaque tir est vérifié : attendre impérativement le chef de ligne.\n"
-    + "- La sécurité est l'affaire de tous : dans le doute, on ne tire pas.";
-
 const MODELE_INSTRUCTIONS =
     "- Rendez-vous à l'heure indiquée au lieu de rendez-vous.\n"
     + "- Chacun rejoint son poste indiqué par le responsable avant le lancer des chiens.\n"
@@ -383,7 +366,7 @@ async function ouvrirModificationBattue(id) {
     document.getElementById("champ-responsable-battue").value = battue.responsable_id || "";
     document.getElementById("champ-lieu-rdv-battue").value = battue.lieu_rdv || "";
     document.getElementById("champ-heure-rdv-battue").value = battue.heure_rdv || "";
-    document.getElementById("champ-securite-battue").value = battue.regles_securite || MODELE_REGLES_SECURITE;
+    document.getElementById("champ-securite-battue").value = reglesAJour(battue.regles_securite) || MODELE_REGLES_SECURITE;
     document.getElementById("champ-instructions-battue").value = battue.instructions || MODELE_INSTRUCTIONS;
     document.getElementById("champ-notes-battue").value = battue.notes || "";
     if (!battue.est_modele) remplirListeParticipantsCochables(participantsDe(id).map((c) => c.id));
@@ -505,3 +488,13 @@ function lirePlanJour() {
 function rafraichirPlanJourDepuisFormulaire() {
     remplirPlanJour(lirePlanJour());
 }
+
+// Aperçu des règles de sécurité mises en forme, calculé à l'ouverture puis à chaque frappe
+(() => {
+    const champ = document.getElementById("champ-securite-battue");
+    const volet = document.querySelector(".apercu-regles");
+    if (!champ || !volet) return;
+    const maj = () => { if (volet.open) document.getElementById("apercu-securite-battue").innerHTML = htmlTexteRiche(champ.value); };
+    champ.addEventListener("input", maj);
+    volet.addEventListener("toggle", maj);
+})();

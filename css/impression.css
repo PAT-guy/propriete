@@ -236,7 +236,22 @@
 .ib-table td.ib-sonnerie-texte { text-align: left; font-weight: 700; white-space: normal; line-height: 1.2; height: auto; }
 .ib-precisions-plan { margin-top: 1.5mm; font-size: 0.9em; font-weight: 700; color: var(--ib-secondaire); white-space: pre-line; line-height: 1.3; }
 
-/* Schéma des 30° */
+/* Schéma des 30° : s'il manque de la place, il rétrécit (jusqu'à 30 mm) au lieu d'être coupé */
+.ib-ligne:has(.ib-angle-tir) { flex: 0 1 auto; min-height: 30mm; }
+.ib-angle-tir { flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; }
+.ib-angle-tir-svg { flex: 0 1 auto; min-height: 0; }
+.ib-angle-legende { flex: none; }
 .ib-angle-tir-svg { display: block; width: 100%; max-width: 125mm; height: auto; margin: 0 auto; font-family: Arial, Helvetica, sans-serif; border-radius: 1mm; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 .ib-angle-legende { margin-top: 1.5mm; }
 .ib-note-traque { font-weight: 700; color: var(--ib-secondaire); }
+
+/* Textes mis en forme : règles de sécurité, instructions, texte libre */
+.ib-texte-riche { white-space: normal; line-height: 1.25; }
+.ib-texte-riche .tr-titre { font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ib-primaire); margin-top: 0.35em; text-align: left; break-after: avoid; }
+.ib-texte-riche .tr-titre:first-child { margin-top: 0; }
+.ib-texte-riche .tr-puce { padding-left: 1em; position: relative; }
+.ib-texte-riche .tr-puce::before { content: "•"; position: absolute; left: 0.15em; color: var(--ib-accent); font-weight: 700; }
+.ib-texte-riche .tr-vide { height: 0.6em; }
+.ib-texte-riche .tr-rouge { color: #b3261e; }
+.ib-texte-riche .tr-cle { text-align: center; font-size: 1.12em; margin-top: 0.4em; }
+.ib-texte-riche u { text-underline-offset: 0.15em; }

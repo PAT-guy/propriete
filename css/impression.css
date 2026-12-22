@@ -255,3 +255,6 @@
 .ib-texte-riche .tr-rouge { color: #b3261e; }
 .ib-texte-riche .tr-cle { text-align: center; font-size: 1.12em; margin-top: 0.4em; }
 .ib-texte-riche u { text-underline-offset: 0.15em; }
+
+/* Plan de chasse par traque : noms des traques qui partagent la même liste */
+.ib-nom-traque { display: inline-flex; vertical-align: middle; align-items: center; gap: 1.5mm; margin-right: 4mm; }

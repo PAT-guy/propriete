@@ -78,7 +78,12 @@ const t=(n,c)=>{(c?ok++:ko++);console.log((c?'OK  ':'FAIL ')+n);};
  t('sélecteur de traque proposé dans le bloc', (await select.locator('option').allInnerTexts()).some(x=>x.includes('Nord')) && (await select.locator('option').allInnerTexts()).some(x=>x.includes('Sud')));
 
  const carton = () => p.locator('.ib-face-contenu[data-face=page3]').first().innerText();
- { const c=await carton(); t('par défaut (journée) : chaque animal réservé à une traque le précise', /Chevreuil\s+Uniquement : Sud/.test(c) && /Biche\s+Uniquement : Nord/.test(c)); }
+ { const l=await p.locator('.ib-face-contenu[data-face=page3] .ib-table tbody tr').allInnerTexts(); const n=l.map(x=>x.split('\t')[0].trim());
+   const iN=n.findIndex(x=>x.includes('Nord')), iS=n.findIndex(x=>x.includes('Sud'));
+   t('par défaut : les animaux sont listés sous le nom de leur traque', iN>=0 && iS>iN && n.slice(iN,iS).includes('Biche') && !n.slice(iN,iS).includes('Chevreuil') && n.slice(iS).includes('Chevreuil') && !n.slice(iS).includes('Biche')); }
+ t('traques au plan identique : une seule liste ; « toujours par traque » : séparées', await p.evaluate(()=>{const f=()=>[{c:{id:1},l:{nombre:1}}]; return grouperTraquesParPlan([1,2],f,true).length===1 && grouperTraquesParPlan([1,2],f,false).length===2;}));
+ await bloc.locator('select[data-opt=presentation]').selectOption('journee'); await p.waitForTimeout(400);
+ { const c=await carton(); t('une seule liste (journée) : chaque animal réservé à une traque le précise', /Chevreuil\s+Uniquement : Sud/.test(c) && /Biche\s+Uniquement : Nord/.test(c)); }
  t('animal autorisé partout : aucune mention ; nombres différents : détail par traque', await p.evaluate(()=>{const c=[{id:'a'},{id:'b'}], pl=(n)=>[{id:'a',autorise:true,nombre:1,choix:[]},{id:'b',autorise:true,nombre:n,choix:[]}]; const r=planChasseCombine(pl(1),[{numero:1,plan_jour:pl(3)},{numero:2,nom:'Sud'}],c); return r[0].note==='' && r[1].note==='Traque 1 : 3 ; Sud : 1' && r[1].nombre==='3 / 1';}));
 
  await select.selectOption({label: (await select.locator('option').allInnerTexts()).find(x=>x.includes('Nord'))});

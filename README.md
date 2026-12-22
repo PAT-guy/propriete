@@ -243,7 +243,7 @@ Comme pour les autres nouveautés côté base, il faut relancer `schema.sql` dan
 
 Par défaut, toutes les traques d'une même battue suivent le plan de chasse du jour défini dans la fiche de la battue. Dans la fiche d'une traque (page du plan de battue), la case « Plan différent de celui de la battue » permet de donner à cette traque son propre plan : mêmes cases catégorie / nombre à tirer / précisions, mais propres à cette traque. Décocher la case efface ce plan propre et la traque revient au plan de la battue.
 
-À l'impression, le bloc « Plan de chasse du jour » propose un réglage « Plan de cette traque » : laissé sur « Toute la journée », il réunit les plans des traques et précise les animaux réservés à certaines d'entre elles (« Uniquement : Le Tertre ») ; en choisissant une traque, il affiche son plan propre s'il existe, sinon celui de la battue. La page de consultation (lien lecture seule) affiche de la même façon, sous chaque traque qui a son propre plan, son tableau en plus de celui de la journée.
+À l'impression, le bloc « Plan de chasse du jour » propose un réglage « Plan de cette traque » : laissé sur « Toutes les traques », il liste les animaux sous le nom de chaque traque dès que l'une d'elles a son propre plan (les traques identiques partagent leur liste) ; la présentation « Une seule liste pour la journée » précise à la place les animaux réservés (« Uniquement : Le Tertre ») ; en choisissant une traque, il affiche son plan propre s'il existe, sinon celui de la battue. La page de consultation (lien lecture seule) affiche de la même façon, sous chaque traque qui a son propre plan, son tableau en plus de celui de la journée.
 
 ## Angle de tir (schéma de sécurité)
 

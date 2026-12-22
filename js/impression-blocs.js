@@ -362,6 +362,7 @@ const BLOCS = {
         description: "Les catégories autorisées ce jour-là avec le nombre d'animaux à tirer et leur sonnerie (cochés dans la fiche de la battue, ou dans celle d'une traque si elle a son propre plan). La sonnerie est facultative.",
         options: [
             { cle: "titre", type: "texte", libelle: "Titre", defaut: "Plan de chasse du jour" },
+            { cle: "presentation", type: "choix", libelle: "Présentation", defaut: "auto", choix: [["auto", "Par traque, si une traque a son propre plan"], ["traque", "Toujours par traque"], ["journee", "Une seule liste pour la journée"]] },
             { cle: "traque", type: "traque", libelle: "Traque affichée", defaut: "" },
             { cle: "nombre", type: "bool", libelle: "Colonne « à tirer » (nombre d'animaux)", defaut: true },
             { cle: "colonneNombre", type: "texte", libelle: "En-tête de la colonne « à tirer »", defaut: "À tirer" },
@@ -374,8 +375,15 @@ const BLOCS = {
         ],
         rendre(ctx, o) {
             const traqueChoisie = o.traque ? (ctx.traques || []).find((t) => String(t.numero) === String(o.traque)) : null;
-            const plan = traqueChoisie ? traqueChoisie.plan_jour || ctx.battue.plan_jour || [] : planChasseCombine(ctx.battue.plan_jour, ctx.traques, ctx.categories);
-            const lignes = (ctx.categories || []).map((c) => ({ c, l: plan.find((x) => x.id === c.id) })).filter((x) => x.l && x.l.autorise);
+            const lignesDuPlan = (plan) => (ctx.categories || []).map((c) => ({ c, l: (plan || []).find((x) => x.id === c.id) })).filter((x) => x.l && x.l.autorise);
+            // groupes : une liste d'animaux par traque, ou une seule liste sans intitulé
+            const traques = ctx.traques || [];
+            const parTraque = !traqueChoisie && traques.length > 0
+                && (o.presentation === "traque" || (o.presentation !== "journee" && traques.length > 1 && traques.some((t) => t.plan_jour)));
+            const groupes = traqueChoisie ? [{ traques: [], lignes: lignesDuPlan(traqueChoisie.plan_jour || ctx.battue.plan_jour) }]
+                : parTraque ? grouperTraquesParPlan(traques, (t) => lignesDuPlan(t.plan_jour || ctx.battue.plan_jour), o.presentation !== "traque")
+                : [{ traques: [], lignes: lignesDuPlan(planChasseCombine(ctx.battue.plan_jour, traques, ctx.categories)) }];
+            const lignes = groupes.flatMap((g) => g.lignes);
             if (lignes.length === 0) {
                 return titreDuBloc(o, "Plan de chasse du jour") + '<div class="ib-texte" style="color:#888;">Plan de chasse du jour non renseigné : coche les catégories dans la fiche de la battue.</div>';
             }
@@ -401,9 +409,13 @@ const BLOCS = {
             const cellNombre = (x) => (x.l.nombre === null || x.l.nombre === undefined || x.l.nombre === ""
                 ? '<td class="num libre ib-pas-sonnerie">–</td>'
                 : `<td class="num libre ib-a-tirer" style="font-size:${taille}pt">${esc(x.l.nombre)}</td>`);
+            const nbColonnes = 1 + (avecNombre ? 1 : 0) + (avecSonnerie ? 1 : 0) + (o.prelevement ? 1 : 0);
+            const intitule = (g) => (g.traques.length ? `<tr class="nom-traque"><td colspan="${nbColonnes}">${g.traques.map((t) =>
+                `<span class="ib-nom-traque"><i class="ib-pastille" style="background:${couleurTraque(t.numero)}"></i>${esc(libelleTraqueImpression(t))}</span>`).join("")}</td></tr>` : "");
+            const aucun = `<tr><td class="libre" colspan="${nbColonnes}"><span class="ib-precisions">Aucun animal autorisé</span></td></tr>`;
             return `${titreDuBloc(o, "Plan de chasse du jour")}
             <table class="ib-table" ${styleLigne(o)}><thead><tr><th>Gibier</th>${avecNombre ? `<th class="num" style="width:18mm">${esc(o.colonneNombre || "À tirer")}</th>` : ""}${avecSonnerie ? `<th class="num" style="width:${sonnerieLongue ? "48%" : (o.colonneSonnerie ? "20mm" : "12mm")}">${esc(o.colonneSonnerie)}</th>` : ""}${o.prelevement ? '<th style="width:22mm">Prélevé</th>' : ""}</tr></thead><tbody>
-            ${lignes.map((x) => `<tr><td class="libre">${libelle(x)}</td>${avecNombre ? cellNombre(x) : ""}${avecSonnerie ? cellSonnerie(x) : ""}${o.prelevement ? '<td class="libre"></td>' : ""}</tr>`).join("")}
+            ${groupes.map((g) => intitule(g) + (g.lignes.length ? "" : aucun) + g.lignes.map((x) => `<tr><td class="libre">${libelle(x)}</td>${avecNombre ? cellNombre(x) : ""}${avecSonnerie ? cellSonnerie(x) : ""}${o.prelevement ? '<td class="libre"></td>' : ""}</tr>`).join("")).join("")}
             </tbody></table>${o.precisions && o.precisions.trim() ? `<div class="ib-precisions-plan">${esc(o.precisions.trim())}</div>` : ""}`;
         },
     },
@@ -692,6 +704,18 @@ const BLOCS = {
         rendre(ctx, o) { return o.filet ? '<div class="ib-filet"></div>' : ""; },
     },
 };
+
+/** Une liste d'animaux par traque ; les traques qui ont exactement les mêmes animaux partagent la leur (regrouper). */
+function grouperTraquesParPlan(traques, lignesDe, regrouper) {
+    const groupes = [];
+    traques.forEach((t) => {
+        const lignes = lignesDe(t);
+        const cle = JSON.stringify(lignes.map((x) => [x.c.id, x.l.nombre ?? null, x.l.choix || []]));
+        const existant = regrouper && groupes.find((g) => g.cle === cle);
+        if (existant) existant.traques.push(t); else groupes.push({ cle, traques: [t], lignes });
+    });
+    return groupes;
+}
 
 function blocTexteBattue(ctx, o, champ, titreDefaut) {
     const texte = o.source === "personnalise" ? remplacerVariables(o.texte, ctx) : reglesAJour(ctx.battue[champ]);

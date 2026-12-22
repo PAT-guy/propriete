@@ -374,6 +374,34 @@ const BLOCS = {
         },
     },
 
+    angle_tir: {
+        libelle: "Angle de tir (schéma de sécurité)",
+        description: "Rappel schématique : zone de tir sûre par rapport à la ligne de traque, et prudence supplémentaire vers une habitation. Le texte est modifiable si ta consigne de battue diffère.",
+        options: [
+            { cle: "titre", type: "texte", libelle: "Titre", defaut: "Angle de tir" },
+            { cle: "texte", type: "zone", libelle: "Texte sous le schéma", defaut: "Angle minimum de 30° par rapport à la ligne de traque. Vers une habitation : angle plus large et recul d'au moins 5 pas supplémentaires." },
+        ],
+        rendre(ctx, o) {
+            const svg = `<svg viewBox="0 0 300 180" class="ib-angle-tir-svg" style="width:100%; max-width:260px; display:block; margin:0 auto;">
+                <line x1="15" y1="150" x2="285" y2="150" stroke="currentColor" stroke-width="2"/>
+                <text x="150" y="168" text-anchor="middle" font-size="10" fill="currentColor">LIGNE DE TRAQUE</text>
+                <polygon points="150,150 97,32 203,32" fill="currentColor" opacity="0.14"/>
+                <line x1="150" y1="150" x2="97" y2="32" stroke="currentColor" stroke-width="1.5"/>
+                <line x1="150" y1="150" x2="203" y2="32" stroke="currentColor" stroke-width="1.5"/>
+                <text x="150" y="55" text-anchor="middle" font-size="11" font-weight="bold" fill="currentColor">ZONE DE TIR</text>
+                <text x="118" y="110" text-anchor="middle" font-size="9" fill="currentColor">30°</text>
+                <polygon points="150,150 203,32 258,15" fill="currentColor" opacity="0.07"/>
+                <line x1="150" y1="150" x2="258" y2="15" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4,3"/>
+                <text x="222" y="90" text-anchor="middle" font-size="9" fill="currentColor">30°</text>
+                <text x="258" y="10" text-anchor="middle" font-size="10" font-weight="bold" fill="currentColor">DANGER</text>
+                <rect x="245" y="20" width="26" height="18" fill="none" stroke="currentColor" stroke-width="1.3"/>
+                <polygon points="245,20 258,8 271,20" fill="none" stroke="currentColor" stroke-width="1.3"/>
+                <circle cx="150" cy="150" r="4" fill="currentColor"/>
+            </svg>`;
+            return `${titreDuBloc(o, "Angle de tir")}<div class="ib-angle-tir">${svg}${o.texte ? `<div class="ib-texte" style="text-align:center; margin-top:4px;">${esc(o.texte)}</div>` : ""}</div>`;
+        },
+    },
+
     consignes: {
         libelle: "Règles de sécurité",
         description: "Texte de la battue ou texte personnalisé.",

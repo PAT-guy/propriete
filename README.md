@@ -244,3 +244,7 @@ Comme pour les autres nouveautés côté base, il faut relancer `schema.sql` dan
 Par défaut, toutes les traques d'une même battue suivent le plan de chasse du jour défini dans la fiche de la battue. Dans la fiche d'une traque (page du plan de battue), la case « Plan différent de celui de la battue » permet de donner à cette traque son propre plan : mêmes cases catégorie / nombre à tirer / précisions, mais propres à cette traque. Décocher la case efface ce plan propre et la traque revient au plan de la battue.
 
 À l'impression, le bloc « Plan de chasse du jour » propose un réglage « Plan de cette traque » : laissé sur « Plan du jour », il affiche le plan de la battue comme avant ; en choisissant une traque, il affiche son plan propre s'il existe, sinon celui de la battue. La page de consultation (lien lecture seule) affiche de la même façon, sous chaque traque qui a son propre plan, son tableau en plus de celui de la journée.
+
+## Angle de tir (schéma de sécurité)
+
+Un nouveau bloc imprimable, « Angle de tir », rappelle par un schéma la zone de tir sûre par rapport à la ligne de traque, ainsi que la prudence supplémentaire vers une habitation. Comme pour les autres blocs, il s'ajoute depuis le panneau de mise en page (bouton « + Ajouter un bloc ») et son titre et son texte de légende se personnalisent ; le texte par défaut reste une base à adapter à la consigne de sécurité propre au club.

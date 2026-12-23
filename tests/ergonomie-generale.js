@@ -35,7 +35,7 @@ const B='http://localhost:8123/'; let ok=0,ko=0; const errs=[]; const t=(n,c)=>{
    t(`${w} px, ${n} : rien de coupé`, r.larg<=0 && r.coupes.length===0); if(r.larg>0||r.coupes.length) console.log(JSON.stringify(r));
    if(w===390) await p.screenshot({path:`${S}/g-${n}-tel.png`});
    if(n==='plan-battue'){ t(`${w} px : la carte se voit sans défiler`, await p.locator('#carte-plan').evaluate(e=>innerHeight-e.getBoundingClientRect().top>250));
-    for(const m of ['#menu-imprimer','#menu-partager','#menu-autres']){ await p.click(m+' summary'); t(`${w} px : ${m} tient dans l'écran`, await p.locator(m+' > div').evaluate(e=>{const r=e.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth;})); if(w===390&&m==='#menu-partager') await p.screenshot({path:S+'/g-plan-menu-tel.png'}); } }
+    for(const m of ['#menu-imprimer','#menu-partager','#menu-autres']){ await p.click(m+' summary'); await p.waitForTimeout(100); t(`${w} px : ${m} tient dans l'écran`, await p.locator(m+' > div').evaluate(e=>{const r=e.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth;})); if(w===390&&m==='#menu-partager') await p.screenshot({path:S+'/g-plan-menu-tel.png'}); } }
   }
  }
  t('aucune erreur JS', errs.length===0); console.log(errs); console.log(ok+' OK, '+ko+' FAIL'); await b.close();

@@ -260,6 +260,7 @@
 @page { size: A4 portrait; margin: 0; }
 
 @media print {
+    .interieur-tourne .ib-feuille[data-face="interieur"] { transform: rotate(180deg); }
     html, body { background: #fff !important; margin: 0 !important; padding: 0 !important; }
     .ib-hors-impression { display: none !important; }
     .ib-ecran { display: block; }

@@ -80,13 +80,14 @@ const clesFacesDoc = () => clesFaces(typeDoc);
     lienActif.classList.remove("bouton-secondaire");
     document.getElementById("aide-impression").textContent = {
         fiche: "Feuille A4 en recto-verso (retournement sur le bord long), à 100 %, sans marges ni mise à l'échelle.",
-        livret: "Feuille A4 en paysage, recto-verso avec retournement sur le bord COURT, à 100 %, sans marges ni mise à l'échelle. Plie ensuite la feuille en deux : couverture devant, consignes et plan de chasse à l'intérieur, cartes au dos.",
+        livret: "Feuille A4 en paysage, recto-verso, à 100 %, sans marges ni mise à l'échelle. Plie ensuite la feuille en deux : couverture devant, consignes et plan de chasse à l'intérieur, cartes au dos.",
     }[typeDoc];
     document.title = { fiche: "Fiche de gestion", livret: "Livret de battue" }[typeDoc];
     if (typeDoc === "livret") {
         const st = document.createElement("style");
         st.textContent = "@page { size: A4 landscape; margin: 0; } @media print { .ib-echelle { width: 297mm !important; } }";
         document.head.appendChild(st);
+        preparerRetournement();
     }
 
     document.getElementById("bouton-imprimer").addEventListener("click", imprimer);
@@ -704,6 +705,20 @@ function rendreApercu() {
             : "";
         ajusterEchelle();
     });
+}
+
+/**
+ * Recto-verso du livret : la plupart des imprimantes retournent la feuille sur le bord long, ce qui met l'intérieur
+ * à l'envers sur une feuille en paysage. On le tourne donc de 180° à l'impression, sauf réglage « bord court ».
+ */
+function preparerRetournement() {
+    const cle = "foret_livret_retournement";
+    const select = document.getElementById("champ-retournement");
+    document.getElementById("zone-retournement").style.display = "";
+    select.value = lireStockage(cle) === "court" ? "court" : "long";
+    const appliquer = () => document.body.classList.toggle("interieur-tourne", select.value === "long");
+    select.addEventListener("change", () => { ecrireStockage(cle, select.value); appliquer(); });
+    appliquer();
 }
 
 async function imprimer() {

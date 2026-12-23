@@ -922,7 +922,7 @@ function rendreDocument(config, ctx) {
     const surface = (face) => `<div class="ib-cadre"></div><div class="ib-face-contenu" data-face="${face}">${rendreFace(config.faces[face], ctx)}</div>`;
     if (config.type === "livret") {
         // A4 paysage plié en deux : extérieur = dos (page 4) à gauche, couverture (page 1) à droite ;
-        // intérieur = page 2 à gauche, page 3 à droite. Retournement sur le bord court.
+        // intérieur = page 2 à gauche, page 3 à droite. L'intérieur est tourné à l'impression selon l'imprimante (voir preparerRetournement).
         const demi = (face) => `<section class="ib-demi">${surface(face)}</section>`;
         return [
             { nom: "exterieur", html: `<div class="ib-feuille ib-paysage" data-face="exterieur">${demi("page4")}${demi("page1")}</div>` },

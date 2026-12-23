@@ -40,6 +40,14 @@
             <div class="ib-apercu-zone">
                 <div id="alerte-debordement" class="ib-alerte-debordement ib-hors-impression" style="display:none;"></div>
                 <p id="aide-impression" class="ib-hors-impression" style="font-size:12px; color:#6b6b60; margin:0 0 8px 0;"></p>
+                <div id="zone-retournement" class="ib-hors-impression" style="display:none; font-size:13px; margin:0 0 10px 0;">
+                    <label for="champ-retournement">Recto-verso de l'imprimante :</label>
+                    <select id="champ-retournement">
+                        <option value="long">retourner sur le bord long (le plus courant)</option>
+                        <option value="court">retourner sur le bord court</option>
+                    </select>
+                    <div style="color:#6b6b60; margin-top:3px;">Si l'intérieur sort à l'envers, change ce choix et réimprime. L'aperçu reste toujours à l'endroit.</div>
+                </div>
                 <div id="apercu" class="ib-apercu-boite">
                     <div id="echelle" class="ib-echelle"><div id="racine" class="ib-racine"></div></div>
                 </div>

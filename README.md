@@ -44,7 +44,7 @@ Deux boutons dans le plan de battue (et sur la page Battues) : **Livret A4 plié
 - **Livret A4 plié** : une feuille A4 en paysage, pliée en deux, pour les invités (voir plus bas).
 - **Fiche de gestion** : A4 recto-verso. Par défaut, le recto porte le conducteur, le chef ou la cheffe de ligne et les véhicules de chaque traque (à saisir dans le plan, rubrique « Équipe de la traque »), puis le nom du chasseur à chaque poste, traque par traque. Le verso porte la grande carte et les cases à remplir (prélèvements par poste, heures des traques, incidents, signatures).
 
-Pour imprimer : bouton « Imprimer », format A4, recto-verso, échelle 100 %, sans marges ni mise à l'échelle. Retournement sur le **bord court** pour le livret, sur le **bord long** pour la fiche.
+Pour imprimer : bouton « Imprimer », format A4, recto-verso, échelle 100 %, sans marges ni mise à l'échelle. Retournement sur le **bord long** pour les deux documents : l'intérieur du livret est tourné de 180° à l'impression pour sortir à l'endroit. Si l'imprimante retourne sur le bord court, le choisir au-dessus de l'aperçu du livret (réglage retenu sur l'appareil).
 
 **Tout est modulable**, avec un aperçu à l'échelle réelle qui se met à jour en direct :
 - chaque face est une liste de **blocs** (en-tête, informations pratiques, encart des numéros de poste, carte, règles de sécurité, instructions, notes, postes et chasseurs, équipes, tableaux de saisie, bilan, présence et émargement avec assurance, incidents, signatures, texte libre, espace) que l'on affiche ou masque (interrupteur), déplace en les glissant par leur poignée, y compris d'une page à l'autre, ajoute ou retire ; **un clic sur un bloc dans l'aperçu ouvre ses réglages** ;
@@ -205,7 +205,7 @@ Signaux au cor (départ 1 coup long, arrêt temporaire 2 coups longs facultatif,
 
 ## Livret A4 plié
 
-Document pour les invités (bouton « Livret A4 plié ») : une feuille A4 en paysage, imprimée recto-verso avec retournement sur le bord COURT, puis pliée en deux. Quatre pages A5 portrait : couverture, consignes de sécurité (page 2), postes, plan de chasse, signaux et schéma des 30° (page 3), cartes au dos (page 4). Extérieur de la feuille : dos à gauche, couverture à droite. Intérieur : page 2 à gauche, page 3 à droite. Tous les blocs, l'apparence et l'enregistrement de mises en page fonctionnent comme pour la fiche.
+Document pour les invités (bouton « Livret A4 plié ») : une feuille A4 en paysage, imprimée recto-verso, puis pliée en deux. Quatre pages A5 portrait : couverture, consignes de sécurité (page 2), postes, plan de chasse, signaux et schéma des 30° (page 3), cartes au dos (page 4). Extérieur de la feuille : dos à gauche, couverture à droite. Intérieur : page 2 à gauche, page 3 à droite. Tous les blocs, l'apparence et l'enregistrement de mises en page fonctionnent comme pour la fiche.
 
 ## Livret A4 plié : couverture, plan détaillé, sécurité
 

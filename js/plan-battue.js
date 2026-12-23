@@ -1185,7 +1185,12 @@ async function enregistrerTraque(etat) {
         // Les anciens champs sont remplacés par les tracés libres (elements).
         mouvement: null,
         ligne_rabatteurs: null,
-        elements: etat.elements.map(sansCle),
+        // le nom est joint au poste mouvant : le lien des chasseurs n'a pas accès à la liste des chasseurs
+        elements: etat.elements.map(sansCle).map((e) => {
+            if (e.type !== "poste_mouvant") return e;
+            const c = chasseursCache.find((x) => x.id === e.chasseur_id);
+            return { ...e, chasseur_nom: c ? [c.prenom, c.nom].filter(Boolean).join(" ") : null };
+        }),
         parkings: etat.parkings.map(sansCle),
         acces: etat.acces.map(sansCle),
         notes: etat.notes,

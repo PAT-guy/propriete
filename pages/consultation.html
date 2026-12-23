@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Consultation d'une battue — Forêt &amp; Chasse</title>
+<title>Consultation d'une battue · Forêt &amp; Chasse</title>
 <link rel="stylesheet" href="../css/style.css">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="icon" type="image/svg+xml" href="../img/logo-chene.svg">
@@ -23,6 +23,15 @@
     .entete-consultation { background: #2d3b2d; color: #fff; border-radius: 10px; padding: 16px 18px; margin-bottom: 16px; }
     .entete-consultation .consult-etiquette { color: #cfd8c6; }
     #entete-secteur { opacity: .85; }
+    #champ-mon-nom { width: 100%; padding: 12px; font-size: 16px; border: 1px solid #5a7d4a; border-radius: 8px; background: #fff; }
+    .mon-poste-ligne { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid #e5e0d3; }
+    .mon-poste-ligne:first-child { margin-top: 12px; }
+    .mon-poste-texte { flex: 1; min-width: 160px; font-size: 14px; }
+    .mon-poste-texte small { display: block; color: #6b6b60; }
+    .mon-poste-texte strong { font-size: 18px; }
+    .mon-poste-numero { min-width: 44px; height: 44px; line-height: 44px; border-radius: 22px; text-align: center; color: #fff; font-size: 20px; font-weight: 700; }
+    .mon-poste-actions { display: flex; gap: 8px; }
+    .mon-poste span { box-shadow: 0 0 0 5px #ffb300 !important; }
 </style>
 </head>
 <body>
@@ -37,6 +46,12 @@
         <div id="entete-infos"></div>
     </div>
 
+    <div class="carte" id="zone-mon-poste" style="display:none; margin-bottom:16px;">
+        <h2><label for="champ-mon-nom">Où est mon poste ?</label></h2>
+        <select id="champ-mon-nom"><option value="">Choisis ton nom</option></select>
+        <div id="mes-postes" aria-live="polite"></div>
+    </div>
+
     <div class="carte" id="zone-consignes" style="margin-bottom:16px;"></div>
 
     <div class="carte" style="margin-bottom:16px;">
@@ -48,7 +63,7 @@
 
     <div id="zone-traques"></div>
 
-    <p style="font-size:12px; color:#888; text-align:center; margin-top:24px;">Lien de consultation en lecture seule — Forêt &amp; Chasse</p>
+    <p style="font-size:12px; color:#888; text-align:center; margin-top:24px;">Lien de consultation en lecture seule · Forêt &amp; Chasse</p>
 </div>
 
 <script src="https://unpkg.com/@supabase/supabase-js@2"></script>

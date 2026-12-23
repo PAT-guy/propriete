@@ -234,9 +234,9 @@ Un nom de catégorie (Chevreuil, Cerf -8...) ne peut plus exister deux fois dans
 
 ## Lien de consultation (lecture seule, sans connexion)
 
-Sur la page du plan de battue, le bouton « Lien de consultation » donne une adresse à partager aux chasseurs concernés : elle montre le plan, les postes (avec le nom du chasseur affecté), les consignes de sécurité et le plan de chasse du jour, sans connexion et sans rien pouvoir modifier. Ce lien ne donne accès qu'à cette battue, jamais aux autres ni au reste du site.
+Sur la page du plan de battue, le menu Partager, « Lien pour les chasseurs », donne une adresse à partager aux chasseurs concernés : elle montre le plan, les postes (avec le nom du chasseur affecté), les consignes de sécurité et le plan de chasse du jour, sans connexion et sans rien pouvoir modifier. Ce lien ne donne accès qu'à cette battue, jamais aux autres ni au reste du site. En haut de la page, « Où est mon poste ? » : le chasseur choisit son nom et voit ses postes traque par traque, le véhicule qui l'emmène, sa carte centrée et un itinéraire (Google Maps).
 
-Techniquement, il repose sur un jeton secret propre à chaque battue (`battues.jeton_lecture`) et sur quatre fonctions SQL (`battue_par_jeton`, `traques_par_jeton`, `postes_par_jeton`, `categories_par_jeton`, dans `schema.sql`) qui tournent avec des droits élevés pour lire exactement ces colonnes-là, rien d'autre (jamais les coordonnées d'assurance des chasseurs, par exemple). « Générer un nouveau lien » invalide l'ancien immédiatement.
+Techniquement, il repose sur un jeton secret propre à chaque battue (`battues.jeton_lecture`) et sur quatre fonctions SQL (`battue_par_jeton`, `traques_par_jeton`, `postes_par_jeton`, `categories_par_jeton`, dans `schema.sql`) qui tournent avec des droits élevés pour lire exactement ces colonnes-là, rien d'autre (jamais les coordonnées d'assurance des chasseurs, par exemple). Les postes mouvants sont dans `traques.elements` ; le nom du chasseur y est joint quand on enregistre le plan. « Générer un nouveau lien » invalide l'ancien immédiatement.
 
 Comme pour les autres nouveautés côté base, il faut relancer `schema.sql` dans l'éditeur SQL de Supabase pour que ces fonctions existent réellement.
 

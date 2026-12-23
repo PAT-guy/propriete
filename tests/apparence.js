@@ -18,31 +18,32 @@ const t=(n,c)=>{(c?ok++:ko++);console.log((c?'OK  ':'FAIL ')+n);};
  t('polices : 7 choix', (await nbOpt('#panneau [data-style=police]'))===7);
  const sel=(k)=>p.locator(`#panneau [data-style=${k}] option`).allInnerTexts();
  t('cadre : 5 choix, titres : 4, tableaux : 4, coins : 3, fond : 4', (await sel('cadreStyle')).length===5 && (await sel('titreStyle')).length===4 && (await sel('tableStyle')).length===4 && (await sel('coins')).length===3 && (await sel('fond')).length===4);
- await p.locator('#panneau .ib-bloc-edit').first().locator('.nom').click();
+ await p.click('[data-onglet-panneau=contenu]'); await p.locator('#panneau .ib-bloc-edit').first().locator('.nom').click();
  t('en-tête : 5 styles et 6 ornements', (await p.locator('#panneau .ib-bloc-edit').first().locator('[data-opt=style] option').count())===5 && (await p.locator('#panneau .ib-bloc-edit').first().locator('[data-opt=ornement] option').count())===6);
  // effets réels
- await p.selectOption('#panneau [data-style=cadreStyle]','epais'); await p.waitForTimeout(400);
+ await p.click('[data-onglet-panneau=apparence]'); await p.selectOption('#panneau [data-style=cadreStyle]','epais'); await p.waitForTimeout(400);
  t('cadre épais appliqué (≥ 3 px)', await p.evaluate(()=>parseFloat(getComputedStyle(document.querySelector('.ib-cadre')).borderTopWidth)>=3));
- await p.selectOption('#panneau [data-style=cadreStyle]','aucun'); await p.waitForTimeout(400);
+ await p.click('[data-onglet-panneau=apparence]'); await p.selectOption('#panneau [data-style=cadreStyle]','aucun'); await p.waitForTimeout(400);
  t('sans cadre : le cadre disparaît', await p.evaluate(()=>getComputedStyle(document.querySelector('.ib-cadre')).display==='none'));
- await p.selectOption('#panneau [data-style=titreStyle]','bandeau'); await p.waitForTimeout(400);
+ await p.click('[data-onglet-panneau=apparence]'); await p.selectOption('#panneau [data-style=titreStyle]','bandeau'); await p.waitForTimeout(400);
  t('titres en bandeau : fond de la couleur principale', await p.evaluate(()=>getComputedStyle(document.querySelector('.ib-bloc-titre')).backgroundColor==='rgb(47, 74, 51)'));
- await p.selectOption('#panneau [data-style=titreCasse]','normale'); await p.waitForTimeout(300);
+ await p.click('[data-onglet-panneau=apparence]'); await p.selectOption('#panneau [data-style=titreCasse]','normale'); await p.waitForTimeout(300);
  t('casse normale des titres', await p.evaluate(()=>getComputedStyle(document.querySelector('.ib-bloc-titre')).textTransform==='none'));
- await p.selectOption('#panneau [data-style=tableStyle]','zebre'); await p.waitForTimeout(400);
+ await p.click('[data-onglet-panneau=apparence]'); await p.selectOption('#panneau [data-style=tableStyle]','zebre'); await p.waitForTimeout(400);
  t('tableaux zébrés : en-tête colorée', await p.evaluate(()=>getComputedStyle(document.querySelector('.ib-table th')).backgroundColor==='rgb(47, 74, 51)'));
- await p.selectOption('#panneau [data-style=fond]','vert'); await p.waitForTimeout(300);
+ await p.click('[data-onglet-panneau=apparence]'); await p.selectOption('#panneau [data-style=fond]','vert'); await p.waitForTimeout(300);
  t('fond vert très pâle', await p.evaluate(()=>getComputedStyle(document.querySelector('.ib-feuille')).backgroundColor==='rgb(238, 243, 234)'));
- await p.selectOption('#panneau [data-style=police]','machine'); await p.waitForTimeout(300);
+ await p.click('[data-onglet-panneau=apparence]'); await p.selectOption('#panneau [data-style=police]','machine'); await p.waitForTimeout(300);
  t('police machine à écrire', (await racine('--ib-police')).includes('Courier'));
  // palette personnalisée
- await p.selectOption('#panneau [data-style=palette]','perso'); await p.waitForTimeout(400);
+ await p.click('[data-onglet-panneau=apparence]'); await p.selectOption('#panneau [data-style=palette]','perso'); await p.waitForTimeout(400);
  t('palette personnalisée : 3 sélecteurs de couleur apparaissent', (await p.locator('#panneau [data-couleur]').count())===3);
  await p.locator('#panneau [data-couleur=primaire]').evaluate((e)=>{ e.value='#0b5a6b'; e.dispatchEvent(new Event('input',{bubbles:true})); }); await p.waitForTimeout(400);
  t('couleur principale personnalisée appliquée', (await racine('--ib-primaire'))==='#0b5a6b');
  t('filet et papier déduits de la couleur choisie', /^#[0-9a-f]{6}$/.test(await racine('--ib-filet')) && /^#[0-9a-f]{6}$/.test(await racine('--ib-papier')));
  // en-tête : styles et ornements
  const entete=p.locator('#panneau .ib-bloc-edit').first();
+ await p.click('[data-onglet-panneau=contenu]'); 
  for (const [st,orn] of [['centre','cerf'],['encadre','cor'],['minimal','gland'],['simple','chene'],['bandeau','aucun']]) {
   await entete.locator('[data-opt=style]').selectOption(st); await entete.locator('[data-opt=ornement]').selectOption(orn); await p.waitForTimeout(300);
   const nbOrn=await p.locator('.ib-feuille[data-face=recto] .ib-ornement').count();

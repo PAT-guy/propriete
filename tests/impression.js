@@ -35,27 +35,29 @@ const t=(n,c)=>{(c?ok++:ko++);console.log((c?'OK  ':'FAIL ')+n);};
  await p.locator('.ib-bloc-edit',{hasText:'Règles de sécurité'}).locator('input[data-actif]').uncheck(); await p.waitForTimeout(500);
  t('bloc désactivé : disparaît de l\'aperçu', !(await page(2)).includes('Gilet obligatoire'));
  await p.locator('.ib-bloc-edit',{hasText:'Règles de sécurité'}).locator('input[data-actif]').check();
- await p.selectOption('#panneau [data-ajout-liste=page1]','texte_libre'); await p.click('#panneau [data-ajouter=page1]'); await p.waitForTimeout(300);
+ await p.click('[data-onglet-panneau=contenu]'); await p.click('#panneau [data-ajout=page1] summary'); await p.click('#panneau [data-ajouter=page1][data-bloc=texte_libre]'); await p.waitForTimeout(300);
  const nouveau=p.locator('.ib-bloc-edit.ouvert').last();
  await nouveau.locator('[data-opt=texte]').fill('Battue du {date} à {rdv_heure}, secteur {secteur}'); await nouveau.locator('[data-opt=titre]').fill('Mot du responsable'); await p.waitForTimeout(500);
  const apercu=await p.locator('.ib-face-contenu[data-face=page1]').first().innerText();
  t('texte libre : variables remplacées, titre affiché', apercu.toLowerCase().includes('mot du responsable') && /Battue du samedi 14 novembre 2026 à 08:30, secteur Grands Marais/.test(apercu));
- await p.selectOption('#panneau [data-style=palette]','brique'); await p.waitForTimeout(400);
+ await p.click('[data-onglet-panneau=apparence]'); await p.selectOption('#panneau [data-style=palette]','brique'); await p.waitForTimeout(400);
  t('palette : couleurs du document changées', (await p.evaluate(()=>getComputedStyle(document.querySelector('#racine')).getPropertyValue('--ib-primaire').trim()))==='#7b3a2e');
- await p.fill('#panneau [data-style=tailleBase]','11'); await p.waitForTimeout(400);
+ await p.click('[data-onglet-panneau=apparence]'); await p.fill('#panneau [data-style=tailleBase]','11'); await p.waitForTimeout(400);
  t('taille du texte : appliquée', (await p.evaluate(()=>getComputedStyle(document.querySelector('#racine')).getPropertyValue('--ib-base').trim()))==='11pt');
  // réordonner : monter le dernier bloc de la page 1
  const avantOrdre=await p.locator('#panneau .ib-section').nth(2).locator('.ib-bloc-edit .nom').allInnerTexts();
+ await p.click('[data-onglet-panneau=contenu]'); if(!(await p.locator('#panneau .ib-section').nth(2).locator('.ib-bloc-edit').last().getAttribute('class')).includes('ouvert')) await p.locator('#panneau .ib-section').nth(2).locator('.ib-bloc-edit .nom').last().click();
  await p.locator('#panneau .ib-section').nth(2).locator('.ib-bloc-edit').last().locator('[data-monter]').click(); await p.waitForTimeout(300);
  const apresOrdre=await p.locator('#panneau .ib-section').nth(2).locator('.ib-bloc-edit .nom').allInnerTexts();
  t('réordonner : le bloc monte d\'un rang', apresOrdre[apresOrdre.length-2]===avantOrdre[avantOrdre.length-1] && apresOrdre[apresOrdre.length-1]===avantOrdre[avantOrdre.length-2]);
  // déplacer vers la page 2
  await p.locator('#panneau .ib-section').nth(2).locator('.ib-bloc-edit',{hasText:'Mot'}).count();
  const nbVersoAvant=await p.locator('#panneau .ib-section').nth(3).locator('.ib-bloc-edit').count();
- await p.locator('#panneau .ib-section').nth(2).locator('.ib-bloc-edit').last().locator('[data-deplacer]').click(); await p.waitForTimeout(300);
+ if(!(await p.locator('#panneau .ib-section').nth(2).locator('.ib-bloc-edit').last().getAttribute('class')).includes('ouvert')) await p.locator('#panneau .ib-section').nth(2).locator('.ib-bloc-edit .nom').last().click();
+ await p.locator('#panneau .ib-section').nth(2).locator('.ib-bloc-edit').last().locator('[data-deplacer]').selectOption('page2'); await p.waitForTimeout(300);
  t('déplacer un bloc de la page 1 vers la page 2', (await p.locator('#panneau .ib-section').nth(3).locator('.ib-bloc-edit').count())===nbVersoAvant+1);
  // débordement
- await p.selectOption('#panneau [data-ajout-liste=page4]','incidents'); await p.click('#panneau [data-ajouter=page4]'); await p.waitForTimeout(300);
+ await p.click('[data-onglet-panneau=contenu]'); await p.click('#panneau [data-ajout=page4] summary'); await p.click('#panneau [data-ajouter=page4][data-bloc=incidents]'); await p.waitForTimeout(300);
  await p.locator('.ib-bloc-edit.ouvert').last().locator('[data-opt=lignes]').fill('30'); await p.waitForTimeout(700);
  t('débordement signalé (alerte + cadre rouge)', await p.locator('#alerte-debordement').isVisible() && await p.locator('.ib-face-contenu.deborde').count()>=1);
  await p.locator('.ib-bloc-edit.ouvert').last().locator('[data-opt=lignes]').fill('2'); await p.waitForTimeout(700);
@@ -85,7 +87,7 @@ const t=(n,c)=>{(c?ok++:ko++);console.log((c?'OK  ':'FAIL ')+n);};
  t('la carte de la fiche occupe la place restante (> 80 mm)', hauteurCarte>80);
  t('onglets : fiche active', (await p.locator('#lien-fiche').getAttribute('class')).includes('bouton-principal'));
  // bloc présence : assurance expirée en rouge
- await p.selectOption('#panneau [data-ajout-liste=recto]','presence'); await p.click('#panneau [data-ajouter=recto]'); await p.waitForTimeout(600);
+ await p.click('[data-onglet-panneau=contenu]'); await p.click('#panneau [data-ajout=recto] summary'); await p.click('#panneau [data-ajouter=recto][data-bloc=presence]'); await p.waitForTimeout(600);
  t('présence : assurance expirée signalée', await p.locator('#racine .ib-expiree').count()>=1);
  // ---------- impression réelle (PDF)
  await p.emulateMedia({media:'print'}); await p.waitForTimeout(300);

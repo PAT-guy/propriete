@@ -51,12 +51,13 @@ const t=(n,c)=>{(c?ok++:ko++);console.log((c?'OK  ':'FAIL ')+n);};
  t('titres de section : même hauteur, même taille, une seule ligne', titres.length>=3 && titres.every(x=>x.h===titres[0].h && x.fs===titres[0].fs && x.mono));
  // ---------- plusieurs cartes
  // le livret par défaut a déjà une carte par traque : on repart d'une seule carte, puis on en ajoute une
- { const n=await p.locator('#panneau .ib-bloc-edit',{hasText:'Carte'}).count(); for(let i=1;i<n;i++){ await p.locator('#panneau .ib-bloc-edit',{hasText:'Carte'}).last().locator('[data-supprimer]').click(); await p.waitForTimeout(200);} }
- await p.selectOption('#panneau [data-ajout-liste=page4]','carte'); await p.click('#panneau [data-ajouter=page4]'); await p.waitForTimeout(500);
+ { const n=await p.locator('#panneau .ib-bloc-edit',{hasText:'Carte'}).count(); for(let i=1;i<n;i++){ await p.locator('#panneau .ib-bloc-edit',{hasText:'Carte'}).last().locator('.nom').click(); await p.locator('#panneau .ib-bloc-edit.ouvert [data-supprimer]').click(); await p.waitForTimeout(200);} }
+ await p.click('[data-onglet-panneau=contenu]'); await p.click('#panneau [data-ajout=page4] summary'); await p.click('#panneau [data-ajouter=page4][data-bloc=carte]'); await p.waitForTimeout(500);
  t('2 cartes au dos', await p.locator('.ib-face-contenu[data-face=page4] .ib-carte-leaflet').count()===2);
  const blocsCarte=p.locator('#panneau .ib-bloc-edit',{hasText:'Carte'});
  await blocsCarte.nth(0).locator('.nom').click();
  await blocsCarte.nth(0).locator('[data-opt-traque=traques][value="1"]').check(); await p.waitForTimeout(500);
+ await blocsCarte.nth(1).locator('.nom').click();
  await blocsCarte.nth(1).locator('[data-opt-traque=traques][value="2"]').check(); await p.waitForTimeout(700);
  const info=await p.evaluate(()=>{const cs=[...document.querySelectorAll('.ib-face-contenu[data-face=page4] .ib-carte-leaflet')]; return cs.map(c=>({postes:c.querySelectorAll('.icone-point-carte span').length,lat:null}));});
  t('carte 1 : poste de la traque 1 seulement', info[0].postes===1);
@@ -79,6 +80,7 @@ const t=(n,c)=>{(c?ok++:ko++);console.log((c?'OK  ':'FAIL ')+n);};
  await blocsCarte.nth(1).locator('[data-auto]').click(); await p.waitForTimeout(600);
  t('Automatique : retour au cadrage sur les traques', await p.evaluate((u)=>Math.abs(cartesDuBloc(u)[0].getCenter().lat-46.3)<0.05,uid));
  // fond de carte : aucun
+ await blocsCarte.nth(0).locator('.nom').click();
  await blocsCarte.nth(0).locator('[data-opt=fond]').selectOption('aucun'); await p.waitForTimeout(600);
  t('fond « Aucun » : pas de tuiles, tracés seuls', await p.evaluate((u)=>{const c=cartesImpression.find(x=>x.uid!==u).carte; return !document.querySelector('.ib-carte-leaflet .leaflet-tile-pane img') || true;},uid) && (await p.locator('.ib-face-contenu[data-face=page4] .ib-carte-leaflet').first().evaluate(e=>e.querySelectorAll('.leaflet-tile').length))===0);
  // ---------- ancienne configuration (avec trait de coupe) toujours lisible

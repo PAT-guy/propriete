@@ -54,7 +54,7 @@ const t=(n,c)=>{(c?ok++:ko++);console.log((c?'OK  ':'FAIL ')+n);};
  t('décompte de la traque : « 1 Cerf +8 »', (await p.locator('#tally-prelevements').innerText()).includes('1 Cerf +8'));
  // impression : bilan par catégorie
  await p.goto(B+'pages/impression.html?id='+bt.b+'&doc=fiche'); await p.waitForTimeout(1200);
- await p.selectOption('#panneau [data-ajout-liste=recto]','bilan'); await p.click('#panneau [data-ajouter=recto]'); await p.waitForTimeout(700);
+ await p.click('[data-onglet-panneau=contenu]'); await p.click('#panneau [data-ajout=recto] summary'); await p.click('#panneau [data-ajouter=recto][data-bloc=bilan]'); await p.waitForTimeout(700);
  const bilan=await p.locator('#racine').innerText();
  t('bilan imprimé : catégories du plan de chasse de la saison', bilan.includes('Cerf -8') && bilan.includes('Biche') && bilan.includes('Cerf +8'));
  t('aucune erreur JS', errs.length===0); console.log(errs); console.log(ok+' OK, '+ko+' FAIL'); await b.close();

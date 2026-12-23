@@ -370,8 +370,8 @@ const BLOCS = {
             { cle: "colonneSonnerie", type: "texte", libelle: "En-tête de la colonne sonnerie", defaut: "Sonnerie" },
             { cle: "prelevement", type: "bool", libelle: "Colonne « prélevé » à remplir", defaut: false },
             { cle: "precisions", type: "zone", libelle: "Règles sous le tableau (une par ligne, ex : 1 cerf par chasseur)", defaut: "" },
-            { cle: "tailleSonnerie", type: "nombre", libelle: "Taille de la sonnerie et du nombre (pt)", defaut: 14, min: 8, max: 30 },
-            { cle: "tailleTraque", type: "nombre", libelle: "Taille du nom des traques, dans les bandeaux (pt, vide = automatique)", defaut: 0, min: 0, max: 30, pas: 0.5, zeroVide: true },
+            { cle: "tailleSonnerie", type: "nombre", libelle: "Nombres et sonneries (pt)", defaut: 14, min: 8, max: 30 },
+            { cle: "tailleTraque", type: "nombre", libelle: "Nom des traques (pt)", defaut: 0, min: 0, max: 30, pas: 0.5, zeroVide: true },
             { cle: "hauteurLigne", type: "nombre", libelle: "Hauteur d'une ligne (mm)", defaut: 6, min: 4, max: 15 },
         ],
         rendre(ctx, o) {
@@ -457,7 +457,7 @@ const BLOCS = {
             { cle: "titre", type: "texte", libelle: "Titre", defaut: "Règles de sécurité" },
             { cle: "source", type: "choix", libelle: "Texte", defaut: "battue", choix: [["battue", "Celui de la battue"], ["personnalise", "Texte personnalisé"]] },
             { cle: "texte", type: "zone", libelle: "Texte personnalisé (# titre, **gras**, __souligné__, !!rouge!!)", defaut: "" },
-            { cle: "taillePolice", type: "nombre", libelle: "Taille du texte (pt, vide = automatique)", defaut: 0, min: 0, max: 14, pas: 0.5 },
+            { cle: "taillePolice", type: "nombre", libelle: "Taille du texte (pt)", zeroVide: true, defaut: 0, min: 0, max: 14, pas: 0.5 },
             { cle: "justifie", type: "bool", libelle: "Texte justifié", defaut: true },
             { cle: "colonnes", type: "choix", libelle: "Colonnes", defaut: "1", choix: [["1", "1"], ["2", "2"]] },
         ],
@@ -471,7 +471,7 @@ const BLOCS = {
             { cle: "titre", type: "texte", libelle: "Titre", defaut: "Instructions" },
             { cle: "source", type: "choix", libelle: "Texte", defaut: "battue", choix: [["battue", "Celui de la battue"], ["personnalise", "Texte personnalisé"]] },
             { cle: "texte", type: "zone", libelle: "Texte personnalisé (# titre, **gras**, __souligné__, !!rouge!!)", defaut: "" },
-            { cle: "taillePolice", type: "nombre", libelle: "Taille du texte (pt, vide = automatique)", defaut: 0, min: 0, max: 14, pas: 0.5 },
+            { cle: "taillePolice", type: "nombre", libelle: "Taille du texte (pt)", zeroVide: true, defaut: 0, min: 0, max: 14, pas: 0.5 },
             { cle: "justifie", type: "bool", libelle: "Texte justifié", defaut: true },
             { cle: "colonnes", type: "choix", libelle: "Colonnes", defaut: "1", choix: [["1", "1"], ["2", "2"]] },
         ],
@@ -483,7 +483,7 @@ const BLOCS = {
         description: "Les notes saisies sur la battue (masqué si vide).",
         options: [
             { cle: "titre", type: "texte", libelle: "Titre", defaut: "Notes" },
-            { cle: "taillePolice", type: "nombre", libelle: "Taille du texte (pt, vide = automatique)", defaut: 0, min: 0, max: 14, pas: 0.5 },
+            { cle: "taillePolice", type: "nombre", libelle: "Taille du texte (pt)", zeroVide: true, defaut: 0, min: 0, max: 14, pas: 0.5 },
             { cle: "justifie", type: "bool", libelle: "Texte justifié", defaut: true },
         ],
         rendre(ctx, o) {
@@ -502,7 +502,7 @@ const BLOCS = {
             { cle: "telephone", type: "bool", libelle: "Téléphone", defaut: false },
             { cle: "emmene", type: "bool", libelle: "Colonne « Emmené par » (d'après les postes déposés par chaque véhicule)", defaut: true },
             { cle: "lignesVides", type: "nombre", libelle: "Lignes vides en plus", defaut: 1, min: 0, max: 10 },
-            { cle: "tailleTraque", type: "nombre", libelle: "Taille du nom des traques, dans les bandeaux (pt, vide = automatique)", defaut: 0, min: 0, max: 30, pas: 0.5, zeroVide: true },
+            { cle: "tailleTraque", type: "nombre", libelle: "Nom des traques (pt)", defaut: 0, min: 0, max: 30, pas: 0.5, zeroVide: true },
             { cle: "hauteurLigne", type: "nombre", libelle: "Hauteur d'une ligne (mm)", defaut: 6, min: 4, max: 15 },
         ],
         rendre(ctx, o) {
@@ -686,7 +686,7 @@ const BLOCS = {
         options: [
             { cle: "titre", type: "texte", libelle: "Titre (facultatif)", defaut: "" },
             { cle: "texte", type: "zone", libelle: "Texte (**gras**, __souligné__, !!rouge!!)", defaut: "" },
-            { cle: "taillePolice", type: "nombre", libelle: "Taille du texte (pt, vide = automatique)", defaut: 0, min: 0, max: 24, pas: 0.5 },
+            { cle: "taillePolice", type: "nombre", libelle: "Taille du texte (pt)", zeroVide: true, defaut: 0, min: 0, max: 24, pas: 0.5 },
             { cle: "justifie", type: "bool", libelle: "Texte justifié", defaut: true },
             { cle: "alignement", type: "choix", libelle: "Alignement", defaut: "gauche", choix: [["gauche", "À gauche"], ["centre", "Centré"]] },
             { cle: "cadre", type: "bool", libelle: "Encadré", defaut: false },
@@ -882,7 +882,7 @@ function rendreBloc(bloc, ctx) {
     const style = bloc.taille === "fixe" ? `flex:none; height:${Number(bloc.hauteurMm) || 30}mm;` : "";
     // taille du texte propre au bloc : tout son contenu suit (tailles relatives), sauf le titre de section
     const police = aTailleGenerale(bloc.bloc) && Number(bloc.taillePt) >= 5 ? `font-size:${Math.min(Number(bloc.taillePt), 30)}pt;` : "";
-    return { bloc, html: `<div class="ib-bloc ${bloc.taille === "remplir" ? "remplir" : ""}" style="${style}${police}">${interieur}</div>` };
+    return { bloc, html: `<div data-bloc-uid="${bloc.uid}" class="ib-bloc ${bloc.taille === "remplir" ? "remplir" : ""}" style="${style}${police}">${interieur}</div>` };
 }
 
 function rendreFace(blocs, ctx) {

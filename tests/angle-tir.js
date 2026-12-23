@@ -12,9 +12,9 @@ const t=(n,c)=>{(c?ok++:ko++);console.log((c?'OK  ':'FAIL ')+n);};
  const bt = await p.evaluate(async()=>(await clientSupabase.from('battues').insert({date_battue:'2099-12-21',secteur:'Test'}).select().single()).data.id);
  await p.goto(B+'pages/impression.html?id='+bt+'&doc=livret'); await p.waitForTimeout(1200);
 
- t("proposé dans la liste des blocs à ajouter", (await p.locator('#panneau [data-ajout-liste=page1] option').allInnerTexts()).some(x=>x.includes('Angle de tir')));
- await p.selectOption('#panneau [data-ajout-liste=page1]', 'angle_tir');
- await p.click('#panneau [data-ajouter=page1]'); await p.waitForTimeout(500);
+ t("proposé dans la liste des blocs à ajouter", (await p.locator('#panneau [data-ajouter=page1]').allTextContents()).some(x=>x.includes('Angle de tir')));
+ await p.click('[data-onglet-panneau=contenu]'); await p.click('#panneau [data-ajout=page1] summary');
+ await p.click('#panneau [data-ajouter=page1][data-bloc=angle_tir]'); await p.waitForTimeout(500);
 
  const carton = () => p.locator('.ib-face-contenu[data-face=page1]').first();
  t('schéma affiché par défaut (titre, texte de la consigne)', (await carton().innerText()).includes('ANGLE DE TIR') || (await carton().innerText()).toUpperCase().includes('ANGLE DE TIR'));

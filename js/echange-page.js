@@ -1,5 +1,5 @@
 /**
- * Page « Recevoir une battue » : lit un lien, un code ou un fichier, montre ce qui serait ajouté,
+ * Page « Importer d'un autre appareil » : lit un lien, un code ou un fichier, montre ce qui serait ajouté,
  * puis fusionne après confirmation. Le lien arrive dans la partie « # » de l'adresse ; s'il faut
  * d'abord se connecter, il est gardé sur l'appareil le temps de la connexion.
  */

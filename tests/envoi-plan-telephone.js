@@ -18,7 +18,7 @@ const t=(n,c)=>{(c?ok++:ko++);console.log((c?'OK  ':'FAIL ')+n);};
   for(let i=1;i<=20;i++) await ins('postes_traque',{traque_id:t1,nom:'Poste '+i,lat:47.35+i/10000,lng:1.9+i/10000});
   return bt; });
  await pc.goto(B+'pages/plan-battue.html?id='+bt); await pc.waitForTimeout(1200);
- await pc.click('#bouton-partager-plan'); await pc.waitForTimeout(900);
+ await pc.click('#menu-partager summary'); await pc.click('#bouton-partager-plan'); await pc.waitForTimeout(900);
  const lien=await pc.inputValue('#champ-lien-partage-plan');
  t('lien créé vers la page de réception', /\/pages\/echange\.html#c=/.test(lien));
  t('résumé : 1 traque, 20 postes', (await pc.innerText('#resume-partage-plan')).includes('1 traque') && (await pc.innerText('#resume-partage-plan')).includes('20 poste'));
@@ -41,7 +41,7 @@ const t=(n,c)=>{(c?ok++:ko++);console.log((c?'OK  ':'FAIL ')+n);};
  const n=await tel.evaluate(async()=>(await clientSupabase.from('postes_traque').select()).data.filter(p=>p.nom==='Poste GPS').length);
  t('téléphone : poste GPS enregistré', n===1);
  // retour vers le PC
- await tel.click('#bouton-partager-plan'); await tel.waitForTimeout(900);
+ await tel.click('#menu-partager summary'); await tel.click('#bouton-partager-plan'); await tel.waitForTimeout(900);
  const retour=await tel.inputValue('#champ-lien-partage-plan');
  await pc.goto(retour); await pc.waitForTimeout(1200);
  t('PC : l\'aperçu propose de remplacer le plan', await pc.locator('#case-plan').count()===1);

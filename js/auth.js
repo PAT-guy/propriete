@@ -57,7 +57,33 @@ function injecterNavigation(pageActiveFichier) {
     `;
 }
 
-/** Valeurs d'un champ à plusieurs entrées (une par ligne) : sans lignes vides. */
+/** Petit menu : un bouton qui déplie une liste d'actions (liens ou boutons). */
+function menuActions(libelle, contenu, options) {
+    const o = options || {};
+    return `<details class="menu-actions" ${o.id ? `id="${o.id}"` : ""}>
+        <summary class="bouton bouton-secondaire" ${o.titre ? `title="${o.titre}" aria-label="${o.titre}"` : ""}>${libelle}</summary>
+        <div>${contenu}</div></details>`;
+}
+
+// Un seul menu ouvert ; il se referme après un choix, un clic ailleurs ou Échap, et s'ouvre là où il y a de la place.
+document.addEventListener("click", (e) => {
+    document.querySelectorAll("details.menu-actions[open]").forEach((m) => {
+        if (!m.contains(e.target) || e.target.closest(".menu-actions > div")) m.open = false;
+    });
+});
+document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") document.querySelectorAll("details.menu-actions[open]").forEach((m) => { m.open = false; });
+});
+document.addEventListener("toggle", (e) => {
+    const m = e.target;
+    if (!m.matches || !m.matches("details.menu-actions") || !m.open) return;
+    const r = m.getBoundingClientRect(), liste = m.querySelector("div");
+    // aligné sur le bouton, décalé juste ce qu'il faut pour rester dans l'écran
+    const max = document.documentElement.clientWidth - 8 - liste.offsetWidth;
+    liste.style.left = `${Math.max(8, Math.min(r.left, max)) - r.left}px`;
+    m.classList.toggle("vers-haut", r.bottom + liste.offsetHeight > window.innerHeight - 8 && r.top > liste.offsetHeight + 8);
+}, true);
+
 /**
  * Véhicules : une ligne par véhicule, au format « nom|postes déposés|conducteur » (postes et conducteur facultatifs).
  * gardeVides conserve les lignes vides (saisie en cours dans l'éditeur).

@@ -91,7 +91,7 @@ Quand le téléphone et le PC ne partagent pas de base commune (mode démonstrat
 
 1. **Sur le téléphone**, dans la saisie rapide, « Créer le lien d'échange » : un lien contenant la battue et ses prélèvements (y compris ceux encore « en attente » de réseau). On peut y inclure aussi le plan (traques, tracés, postes) : le lien est alors beaucoup plus long. Boutons : Partager (si le téléphone le propose), Copier le lien, Enregistrer un fichier.
 2. **Envoie le lien** par message ou courriel (ou le fichier).
-3. **Sur le PC**, ouvre le lien (ou « Recevoir une battue » sur la page Battues, où l'on peut coller le lien, un code ou choisir un fichier). Un **aperçu** montre ce qui serait ajouté ; rien n'est écrit avant « Importer ». Si le lien est ouvert avant la connexion, il est repris juste après.
+3. **Sur le PC**, ouvre le lien (ou « Importer d'un autre appareil » sur la page Battues, où l'on peut coller le lien, un code ou choisir un fichier). Un **aperçu** montre ce qui serait ajouté ; rien n'est écrit avant « Importer ». Si le lien est ouvert avant la connexion, il est repris juste après.
 
 La fusion ajoute seulement les prélèvements inconnus (chacun garde son identifiant : réimporter le même lien ne crée aucun doublon) et rattache chaque animal à la bonne traque, au bon poste et au bon chasseur. Le plan n'est remplacé que si la case est cochée. La partie `#` du lien ne part jamais vers un serveur : les données ne transitent que par votre message.
 
@@ -220,7 +220,7 @@ Place un point ou un sommet de tracé à l'endroit où l'on se trouve, via le GP
 
 ## Envoyer une battue à un autre appareil (plan de battue)
 
-Bouton « Envoyer à un autre appareil » : lien, fichier partagé (feuille de partage du téléphone) ou fichier téléchargé, avec traques, tracés et postes. L'autre appareil l'ouvre dans « Recevoir une battue ». Sert à emporter le plan sur le téléphone, placer des points avec « Ma position », puis le renvoyer au PC (case « Remplacer le plan »). Le lien devient long avec beaucoup de postes : préférer le fichier. La vraie solution reste de brancher Supabase.
+Bouton « Envoyer à un autre appareil » : lien, fichier partagé (feuille de partage du téléphone) ou fichier téléchargé, avec traques, tracés et postes. L'autre appareil l'ouvre dans « Importer d'un autre appareil ». Sert à emporter le plan sur le téléphone, placer des points avec « Ma position », puis le renvoyer au PC (case « Remplacer le plan »). Le lien devient long avec beaucoup de postes : préférer le fichier. La vraie solution reste de brancher Supabase.
 
 
 ## Brouillon local du plan de battue

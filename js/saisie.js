@@ -547,5 +547,5 @@ async function enregistrerFichierEchange() {
     lien.click();
     lien.remove();
     setTimeout(() => URL.revokeObjectURL(lien.href), 5000);
-    document.getElementById("message-echange").textContent = "Fichier enregistré : envoie-le par message ou courriel, puis ouvre-le dans « Recevoir une battue » sur le PC.";
+    document.getElementById("message-echange").textContent = "Fichier enregistré : envoie-le par message ou courriel, puis ouvre-le dans « Importer d'un autre appareil » sur le PC.";
 }

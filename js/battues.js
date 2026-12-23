@@ -126,6 +126,20 @@ function participantsDe(idBattue) {
         .filter(Boolean);
 }
 
+/** Mêmes actions, mêmes mots, partout où une battue apparaît. Le jour J, la saisie passe devant. */
+function actionsBattue(b, jourJ) {
+    const plan = `<a class="bouton ${jourJ ? "bouton-secondaire" : "bouton-principal"}" href="plan-battue.html?id=${b.id}">Plan</a>`;
+    const saisie = `<a class="bouton ${jourJ ? "bouton-principal" : "bouton-secondaire"}" href="saisie.html?id=${b.id}">Saisie rapide</a>`;
+    return `${jourJ ? saisie + plan : plan + saisie}
+        ${menuActions("Imprimer ▾", `
+            <a href="impression.html?id=${b.id}&doc=livret" target="_blank">Livret A4 plié <small>à donner aux chasseurs</small></a>
+            <a href="impression.html?id=${b.id}&doc=fiche" target="_blank">Fiche de gestion <small>pour l'organisateur</small></a>`)}
+        ${menuActions("⋯", `
+            <button type="button" onclick="ouvrirModificationBattue('${b.id}')">Participants et infos</button>
+            <button type="button" onclick="enregistrerCommeModele('${b.id}')">Enregistrer comme modèle</button>
+            <button type="button" class="danger" onclick="supprimerBattue('${b.id}')">Supprimer</button>`, { titre: "Autres actions" })}`;
+}
+
 function afficherProchaine() {
     const zone = document.getElementById("zone-prochaine");
     const aujourdhui = dateLocaleISO(new Date());
@@ -155,11 +169,7 @@ function afficherProchaine() {
             <div style="font-size:13px; margin-bottom:10px;">
                 <strong>${participants.length} participant(s)</strong>${participants.length ? " : " + echapper(participants.map(nomAffichePersonne).join(", ")) : ""}
             </div>
-            <a class="bouton bouton-principal" href="saisie.html?id=${b.id}">Saisie rapide</a>
-            <a class="bouton bouton-secondaire" href="plan-battue.html?id=${b.id}">Plan de battue</a>
-            <a class="bouton bouton-secondaire" href="impression.html?id=${b.id}&doc=livret" target="_blank">Livret A4 plié</a>
-            <a class="bouton bouton-secondaire" href="impression.html?id=${b.id}&doc=fiche" target="_blank">Fiche de gestion</a>
-            <button class="bouton bouton-secondaire" onclick="ouvrirModificationBattue('${b.id}')">Participants et infos</button>
+            <div class="actions-battue">${actionsBattue(b, jours <= 0)}</div>
         </div>`;
 }
 
@@ -176,10 +186,13 @@ function afficherModeles() {
             <td data-etiquette="Traques">${nbTraquesDe(m.id)}</td>
             <td data-etiquette="Postes">${nbPostesDe(m.id)}</td>
             <td data-etiquette="">
-                <button class="bouton bouton-principal" style="padding:4px 8px;" onclick="ouvrirNouvelleBattue('${m.id}')">Créer une battue</button>
-                <a class="bouton bouton-secondaire" style="padding:4px 8px;" href="plan-battue.html?id=${m.id}">Plan</a>
-                <button class="bouton bouton-secondaire" style="padding:4px 8px;" onclick="ouvrirModificationBattue('${m.id}')">Modifier</button>
-                <button class="bouton bouton-danger" style="padding:4px 8px;" onclick="supprimerBattue('${m.id}')">Supprimer</button>
+                <div class="actions-battue compactes">
+                    <button class="bouton bouton-principal" onclick="ouvrirNouvelleBattue('${m.id}')">Créer une battue</button>
+                    <a class="bouton bouton-secondaire" href="plan-battue.html?id=${m.id}">Plan</a>
+                    ${menuActions("⋯", `
+                        <button type="button" onclick="ouvrirModificationBattue('${m.id}')">Modifier les informations</button>
+                        <button type="button" class="danger" onclick="supprimerBattue('${m.id}')">Supprimer</button>`, { titre: "Autres actions" })}
+                </div>
             </td>
         </tr>
     `).join("");
@@ -195,13 +208,7 @@ function ligneBattue(b) {
             <td data-etiquette="Participants">${participantsDe(b.id).length}</td>
             <td data-etiquette="Traques">${nbTraquesDe(b.id)}</td>
             <td data-etiquette="">
-                <a class="bouton bouton-principal" style="padding:4px 8px;" href="plan-battue.html?id=${b.id}">Plan</a>
-                <a class="bouton bouton-secondaire" style="padding:4px 8px;" href="saisie.html?id=${b.id}">Saisie</a>
-                <a class="bouton bouton-secondaire" style="padding:4px 8px;" href="impression.html?id=${b.id}&doc=livret" target="_blank">Livret</a>
-                <a class="bouton bouton-secondaire" style="padding:4px 8px;" href="impression.html?id=${b.id}&doc=fiche" target="_blank">Gestion</a>
-                <button class="bouton bouton-secondaire" style="padding:4px 8px;" onclick="ouvrirModificationBattue('${b.id}')">Modifier</button>
-                <button class="bouton bouton-secondaire" style="padding:4px 8px;" onclick="enregistrerCommeModele('${b.id}')">Enregistrer comme modèle</button>
-                <button class="bouton bouton-danger" style="padding:4px 8px;" onclick="supprimerBattue('${b.id}')">Supprimer</button>
+                <div class="actions-battue compactes">${actionsBattue(b, false)}</div>
             </td>
         </tr>`;
 }
@@ -211,9 +218,10 @@ function afficherListes() {
     const avecDate = battuesCache.filter((b) => b.date_battue);
     const aVenir = avecDate.filter((b) => b.date_battue >= aujourdhui).sort((a, b) => a.date_battue.localeCompare(b.date_battue));
     const passees = avecDate.filter((b) => b.date_battue < aujourdhui).sort((a, b) => b.date_battue.localeCompare(a.date_battue));
-    document.getElementById("corps-tableau-a-venir").innerHTML = aVenir.length
-        ? aVenir.map(ligneBattue).join("")
-        : `<tr><td colspan="6" style="text-align:center; color:#888;">Aucune battue à venir</td></tr>`;
+    // la première est déjà mise en avant dans « Prochaine battue »
+    const suivantes = aVenir.slice(1);
+    document.getElementById("bloc-a-venir").style.display = suivantes.length ? "" : "none";
+    document.getElementById("corps-tableau-a-venir").innerHTML = suivantes.map(ligneBattue).join("");
     document.getElementById("corps-tableau-passees").innerHTML = passees.length
         ? passees.map(ligneBattue).join("")
         : `<tr><td colspan="6" style="text-align:center; color:#888;">Aucune battue passée</td></tr>`;

@@ -22,7 +22,7 @@
             <p class="sous-titre">Prépare tes battues à partir de tes modèles : mêmes traques, mêmes postes, une nouvelle date.</p>
         </div>
         <div class="barre-outils" style="margin:0;">
-            <a class="bouton bouton-secondaire" href="echange.html">Recevoir une battue</a>
+            <a class="bouton bouton-secondaire" href="echange.html" title="Récupère une battue ou des prélèvements notés sur un autre téléphone ou ordinateur">Importer d'un autre appareil</a>
             <button class="bouton bouton-secondaire" onclick="ouvrirCreationModele()">Nouveau modèle</button>
             <button class="bouton bouton-principal" onclick="ouvrirNouvelleBattue()">Nouvelle battue</button>
         </div>
@@ -30,19 +30,21 @@
 
     <div id="zone-prochaine"></div>
 
+    <div id="bloc-a-venir" style="display:none;">
+    <h2 style="font-size:16px; margin:24px 0 8px;">Battues suivantes</h2>
+    <div class="carte">
+        <table class="tableau-donnees">
+            <thead><tr><th>Date</th><th>Secteur</th><th>Responsable</th><th>Participants</th><th>Traques</th><th></th></tr></thead>
+            <tbody id="corps-tableau-a-venir"></tbody>
+        </table>
+    </div>
+    </div>
+
     <h2 style="font-size:16px; margin:24px 0 8px;">Modèles de battue</h2>
     <div class="carte">
         <table class="tableau-donnees">
             <thead><tr><th>Modèle</th><th>Secteur</th><th>Traques</th><th>Postes</th><th></th></tr></thead>
             <tbody id="corps-tableau-modeles"></tbody>
-        </table>
-    </div>
-
-    <h2 style="font-size:16px; margin:24px 0 8px;">Battues à venir</h2>
-    <div class="carte">
-        <table class="tableau-donnees">
-            <thead><tr><th>Date</th><th>Secteur</th><th>Responsable</th><th>Participants</th><th>Traques</th><th></th></tr></thead>
-            <tbody id="corps-tableau-a-venir"></tbody>
         </table>
     </div>
 

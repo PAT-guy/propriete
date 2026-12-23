@@ -24,7 +24,7 @@ const t=(n,c)=>{(c?ok++:ko++);console.log((c?'OK  ':'FAIL ')+n);};
    return {bt:bt.id, bt2:bt2.id, t1:t1.id};
  });
  await admin.goto(B+'pages/plan-battue.html?id='+graine.bt); await admin.waitForTimeout(1200);
- await admin.click('#bouton-lien-consultation'); await admin.waitForTimeout(500);
+ await admin.click('#menu-partager summary'); await admin.click('#bouton-lien-consultation'); await admin.waitForTimeout(500);
  const lien=await admin.inputValue('#champ-lien-consultation');
  t('lien généré, pointe vers pages/consultation.html', /\/pages\/consultation\.html\?battue=.+&jeton=.+$/.test(lien));
 

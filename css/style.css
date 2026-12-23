@@ -604,3 +604,76 @@ main.contenu.contenu-large { max-width: 1400px; }
 .barre-mise-en-forme small { color: #6b6b60; }
 .apercu-regles { margin: 6px 0 12px; font-size: 14px; }
 .apercu-regles summary { cursor: pointer; }
+
+/* ---------------------------------------------------------------------------
+   Menus d'actions (Imprimer, Partager, ⋯)
+   --------------------------------------------------------------------------- */
+
+.menu-actions { position: relative; display: inline-block; }
+.menu-actions > summary { list-style: none; }
+.menu-actions > summary::-webkit-details-marker { display: none; }
+.menu-actions[open] > summary { background: #eaf0e5; }
+.menu-actions > div {
+    position: absolute; left: 0; top: calc(100% + 4px); z-index: 1200; width: max-content; min-width: 210px; max-width: min(300px, calc(100vw - 32px));
+    padding: 4px; background: #fff; border: 1px solid var(--couleur-bordure); border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,0.22);
+}
+.menu-actions.vers-haut > div { top: auto; bottom: calc(100% + 4px); }
+.menu-actions > div > a, .menu-actions > div > button {
+    display: block; width: 100%; padding: 11px 12px; border: none; border-radius: 6px; background: none;
+    font: inherit; font-size: 14px; font-weight: 600; text-align: left; text-decoration: none; color: var(--couleur-texte); cursor: pointer;
+}
+.menu-actions > div > a:hover, .menu-actions > div > button:hover { background: #eaf0e5; }
+.menu-actions > div small { display: block; font-weight: 400; font-size: 12px; color: #6b6b60; }
+.menu-actions > div > .danger { color: var(--couleur-danger); border-top: 1px solid var(--couleur-bordure); border-radius: 0 0 6px 6px; margin-top: 4px; }
+.menu-actions > div > .danger:hover { background: #f7e9e6; }
+
+.actions-battue { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.actions-battue.compactes { gap: 6px; }
+.actions-battue.compactes .bouton { padding: 7px 11px; }
+
+/* Plan de battue : retour et enregistrement toujours sous la main */
+.barre-plan {
+    position: sticky; top: 0; z-index: 1100; display: flex; align-items: center; gap: 8px;
+    margin: -20px -16px 14px; padding: 10px 16px; background: var(--couleur-fond); border-bottom: 1px solid var(--couleur-bordure);
+}
+.barre-plan .espace { flex: 1; }
+.barre-plan .bouton { white-space: nowrap; }
+.groupe-historique { display: flex; gap: 6px; align-items: center; }
+.outils-dessin .controles-fond-carte { align-items: center; }
+
+@media (max-width: 680px) {
+    .grand-ecran { display: none; }
+    nav.navigation { padding: 0 4px 8px; gap: 0; justify-content: space-between; }
+    nav.navigation a { padding: 9px 6px; font-size: 12.5px; }
+    .actions-battue, .actions-battue.compactes { gap: 6px; }
+    .actions-battue .bouton, .actions-battue.compactes .bouton { padding: 10px 11px; }
+    .entete-page .barre-outils > .bouton-principal { order: -1; }
+    table.tableau-donnees td:empty { display: none; }
+
+    .barre-plan { gap: 6px; padding: 8px 10px; }
+    .barre-plan .bouton { padding: 10px 11px; }
+    .entete-plan { margin-bottom: 10px; }
+    .entete-plan h1 { font-size: 17px; }
+    #etapes { display: none; }
+    .outils-dessin { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .outils-dessin .outil { min-width: 0; padding: 6px 2px; }
+    .outils-dessin .outil small, .outils-dessin > .espace { display: none; }
+    .outils-dessin .groupe-historique { grid-column: span 2; }
+    .outils-dessin .groupe-historique .bouton { flex: 1; font-size: 16px; padding: 7px; }
+    .outils-dessin .controles-fond-carte { grid-column: span 2; gap: 6px; }
+    .outils-dessin .controles-fond-carte .bouton { flex: 1; padding: 10px 4px; white-space: nowrap; }
+    .carte-plan { height: 62vh; min-height: 340px; }
+
+    @media (max-width: 385px) {
+        nav.navigation a { padding: 9px 4px; font-size: 11.5px; }
+        .barre-plan { gap: 4px; padding: 8px 6px; }
+        .barre-plan .bouton { padding: 10px 8px; font-size: 12px; }
+        .actions-battue .bouton, .actions-battue.compactes .bouton { padding: 10px 8px; font-size: 12.5px; }
+    }
+
+    /* Parcelles : l'action principale d'abord, puis les autres, sans rien qui dépasse */
+    .controles-parcelles { flex-wrap: wrap; }
+    .controles-parcelles > .espace { display: none; }
+    .controles-parcelles > .bouton { flex: 1 1 40%; }
+    .controles-parcelles > #bouton-dessiner { order: -1; flex-basis: 100%; }
+}

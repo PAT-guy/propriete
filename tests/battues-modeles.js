@@ -45,9 +45,9 @@ const t=(n,c)=>{(c?ok++:ko++);console.log((c?'OK  ':'FAIL ')+n);};
  t('le modèle garde ses propres postes', modeleInchange===2);
  const carte=await p.locator('#zone-prochaine').innerText();
  t('carte « prochaine battue » : date, secteur, participants', /novembre 2099/.test(carte) && carte.includes('Nord') && carte.includes('2 participant') && carte.includes('Martin') && carte.includes('Parking mairie'));
- t('battue listée dans « à venir »', (await p.locator('#corps-tableau-a-venir').innerText()).includes('15/11/2099'));
+ t('une seule battue prévue : pas de liste en double', !(await p.locator('#bloc-a-venir').isVisible()));
  // enregistrer comme modèle
- await p.click('#corps-tableau-a-venir >> text=Enregistrer comme modèle'); await p.waitForTimeout(1200);
+ await p.locator('#zone-prochaine').locator('summary[title="Autres actions"]').click(); await p.click('#zone-prochaine >> text=Enregistrer comme modèle'); await p.waitForTimeout(1200);
  t('battue enregistrée comme modèle (sans date ni responsable)', await p.evaluate(async()=>{const m=(await clientSupabase.from('battues').select()).data.filter(b=>b.est_modele); const nouveau=m.find(x=>x.nom_modele==='Modèle depuis battue'); return m.length===2 && nouveau && nouveau.date_battue===null && nouveau.responsable_id===null;}));
  // battue passée
  await p.evaluate(async()=>{ await clientSupabase.from('battues').insert({date_battue:'2020-03-01',secteur:'Ancien'}); });
@@ -61,7 +61,7 @@ const t=(n,c)=>{(c?ok++:ko++);console.log((c?'OK  ':'FAIL ')+n);};
  t('page Chasse sans onglet Battues', (await p.locator('.onglets button').allInnerTexts()).join('|')==='Chasseurs|Plan de chasse|Prélèvements');
  // suppression d'un modèle
  await p.goto(B+'pages/battues.html'); await p.waitForTimeout(500);
- await p.locator('#corps-tableau-modeles tr',{hasText:'Modèle depuis battue'}).locator('text=Supprimer').click(); await p.waitForTimeout(800);
+ await p.locator('#corps-tableau-modeles tr',{hasText:'Modèle depuis battue'}).locator('summary[title="Autres actions"]').click(); await p.locator('#corps-tableau-modeles tr',{hasText:'Modèle depuis battue'}).locator('text=Supprimer').click(); await p.waitForTimeout(800);
  t('suppression d\'un modèle', await p.evaluate(async()=>(await clientSupabase.from('battues').select()).data.filter(b=>b.est_modele).length===1 && (await clientSupabase.from('traques').select()).data.length===2));
  t('redirection de l\'ancienne adresse', await (async()=>{await p.goto(B+'tableau-de-bord.html'); await p.waitForURL('**/pages/battues.html',{timeout:5000}).catch(()=>{}); return p.url().endsWith('/pages/battues.html');})());
  t('aucune erreur JS', errs.length===0); console.log(errs); console.log(ok+' OK, '+ko+' FAIL'); await b.close();

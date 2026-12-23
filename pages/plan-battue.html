@@ -17,17 +17,36 @@
 <div id="zone-navigation"></div>
 
 <main class="contenu contenu-large">
-    <div class="entete-page">
+    <div class="barre-plan sans-impression">
+        <a href="battues.html" class="bouton bouton-secondaire" aria-label="Retour aux battues">←<span class="grand-ecran"> Battues</span></a>
+        <span class="espace"></span>
+        <details class="menu-actions" id="menu-imprimer">
+            <summary class="bouton bouton-secondaire">Imprimer ▾</summary>
+            <div>
+                <a class="lien-impression" data-doc="livret" target="_blank" href="#">Livret A4 plié <small>à donner aux chasseurs</small></a>
+                <a class="lien-impression" data-doc="fiche" target="_blank" href="#">Fiche de gestion <small>pour l'organisateur</small></a>
+            </div>
+        </details>
+        <details class="menu-actions" id="menu-partager">
+            <summary class="bouton bouton-secondaire">Partager ▾</summary>
+            <div>
+                <button type="button" id="bouton-lien-consultation">Lien pour les chasseurs <small>ils consultent, sans rien modifier</small></button>
+                <button type="button" id="bouton-partager-plan">Envoyer à un autre appareil <small>téléphone ou ordinateur</small></button>
+            </div>
+        </details>
+        <details class="menu-actions" id="menu-autres">
+            <summary class="bouton bouton-secondaire" title="Autres actions" aria-label="Autres actions">⋯</summary>
+            <div>
+                <a id="lien-saisie" href="#">Saisie rapide <small>noter les animaux prélevés</small></a>
+                <button type="button" id="bouton-versions">Versions du plan <small>garder ou rouvrir une version</small></button>
+            </div>
+        </details>
+        <button class="bouton bouton-principal" id="bouton-enregistrer-plan">Enregistrer<span class="grand-ecran"> le plan</span></button>
+    </div>
+    <div class="entete-page entete-plan">
         <div>
             <h1 id="titre-page">Plan de battue</h1>
-            <p class="sous-titre">Choisis un outil, dessine sur la carte, puis décris ce que tu viens de tracer.</p>
-        </div>
-        <div class="barre-outils" style="margin:0;">
-            <a href="battues.html" class="bouton bouton-secondaire">← Retour aux battues</a>
-            <button class="bouton bouton-secondaire" id="bouton-versions">Versions</button>
-            <button class="bouton bouton-secondaire" id="bouton-partager-plan" title="Envoie cette battue et son plan à un autre appareil (téléphone, PC)">📤 Envoyer à un autre appareil</button>
-            <button class="bouton bouton-secondaire" id="bouton-lien-consultation" title="Un lien à partager qui ne permet que de consulter cette battue (plan, postes, consignes), sans connexion ni modification possible">🔗 Lien de consultation</button>
-            <button class="bouton bouton-principal" id="bouton-enregistrer-plan">Enregistrer le plan</button>
+            <p class="sous-titre grand-ecran">Choisis un outil, dessine sur la carte, puis décris ce que tu viens de tracer.</p>
         </div>
     </div>
 
@@ -52,9 +71,9 @@
                     <button type="button" class="outil" data-outil="polygone" title="Contour fermé : zone de battue, zone interdite">
                         <span class="icone">⬠</span><span>Polygone</span><small>zone fermée</small></button>
                     <span class="espace"></span>
-                    <div style="display:flex; gap:6px; align-items:center;">
-                        <button type="button" class="bouton bouton-secondaire" id="bouton-annuler-action" title="Annuler la dernière action (Ctrl+Z)" disabled>↶ Annuler</button>
-                        <button type="button" class="bouton bouton-secondaire" id="bouton-refaire-action" title="Rétablir (Ctrl+Y ou Ctrl+Maj+Z)" disabled>↷ Rétablir</button>
+                    <div class="groupe-historique">
+                        <button type="button" class="bouton bouton-secondaire" id="bouton-annuler-action" title="Annuler la dernière action (Ctrl+Z)" disabled aria-label="Annuler">↶<span class="grand-ecran"> Annuler</span></button>
+                        <button type="button" class="bouton bouton-secondaire" id="bouton-refaire-action" title="Rétablir (Ctrl+Y ou Ctrl+Maj+Z)" disabled aria-label="Rétablir">↷<span class="grand-ecran"> Rétablir</span></button>
                     </div>
                     <div class="controles-fond-carte" style="margin:0;">
                         <button type="button" id="bouton-fond-plan" class="bouton bouton-secondaire">Plan IGN</button>
@@ -167,7 +186,7 @@
 <div class="fond-modale" id="modale-partage-plan">
     <div class="boite-modale">
         <h2>Envoyer cette battue à un autre appareil</h2>
-        <p style="font-size:14px;">Le plan, les traques et les postes sont envoyés. Sur l'autre appareil, ouvre le lien (ou le fichier) : la page « Recevoir une battue » crée la battue. Après avoir pris tes points GPS, renvoie-la de la même façon dans l'autre sens.</p>
+        <p style="font-size:14px;">Le plan, les traques et les postes sont envoyés. Sur l'autre appareil, ouvre le lien (ou le fichier) : la page « Importer d'un autre appareil » crée la battue. Après avoir pris tes points GPS, renvoie-la de la même façon dans l'autre sens.</p>
         <div id="resume-partage-plan" style="font-size:14px; margin-bottom:8px;"></div>
         <textarea id="champ-lien-partage-plan" rows="3" readonly style="font-size:12px;" onclick="this.select()"></textarea>
         <div id="taille-partage-plan" style="font-size:12px; color:#6b6b60; margin:4px 0 8px 0;"></div>

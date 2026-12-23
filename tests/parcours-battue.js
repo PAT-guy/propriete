@@ -32,7 +32,7 @@ const t=(n,c)=>{ (c?ok++:ko++); console.log((c?'OK  ':'FAIL ')+n); };
  },DATE_BATTUE);
  t('seed chasseur/battue (espèces='+ids.nEsp+')', !!ids.b);
  await p.goto(B+'pages/battues.html'); await p.waitForTimeout(700);
- t('battue listée', (await p.locator('#corps-tableau-a-venir tr').count())>0 && !(await p.locator('#corps-tableau-a-venir').innerText()).includes('Aucune'));
+ t('battue listée', await p.locator('#zone-prochaine .actions-battue, #corps-tableau-passees .actions-battue').count()>0);
  await p.goto(B+'pages/plan-battue.html?id='+ids.b); await p.waitForTimeout(1000);
  t('carte leaflet rendue', await p.locator('.leaflet-container').count()>0);
  await p.click('[data-outil=ligne]'); const carte=p.locator('#carte-plan');

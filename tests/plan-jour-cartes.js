@@ -23,7 +23,7 @@ const t=(n,c)=>{(c?ok++:ko++);console.log((c?'OK  ':'FAIL ')+n);};
  const bt=await p.evaluate(async()=>(await clientSupabase.from('battues').select()).data.find(x=>!x.est_modele));
  t('plan du jour enregistré sur la battue', bt.plan_jour.filter(x=>x.autorise).length===3 && bt.plan_jour[0].nombre===3 && bt.plan_jour[0].choix.join()==='Chevrette');
  // gestion des catégories
- await p.locator('#corps-tableau-a-venir tr, #corps-tableau-passees tr').first().locator('text=Modifier').click(); await p.waitForTimeout(300);
+ await p.locator('.actions-battue summary[title="Autres actions"]').first().click(); await p.locator('text=Participants et infos').first().click(); await p.waitForTimeout(300);
  t('réouverture : cases et nombre conservés', await l(0).locator('.plan-autorise').isChecked() && await l(0).locator('.plan-nombre').inputValue()==='3' && await l(0).locator('.plan-precision[value=Chevrette]').isChecked() && !(await l(2).locator('.plan-autorise').isChecked()));
  await p.click('text=Gérer le gibier et les sonneries'); await p.waitForTimeout(300);
  await p.locator('#corps-categories tr').nth(4).locator('.cat-sonnerie').fill('5'); await p.locator('#corps-categories tr').nth(4).locator('.cat-sonnerie').dispatchEvent('change'); await p.waitForTimeout(300);
@@ -100,7 +100,7 @@ const t=(n,c)=>{(c?ok++:ko++);console.log((c?'OK  ':'FAIL ')+n);};
  t('plan du jour non renseigné : message clair dans le bloc', (await p.locator('#racine').innerText()).includes('non renseigné'));
  // modèle : le plan du jour se copie
  await p.goto(B+'pages/battues.html'); await p.waitForTimeout(600);
- await p.locator('#corps-tableau-a-venir tr', {hasText:'Marais'}).locator('text=Enregistrer comme modèle').click(); await p.waitForTimeout(1000);
+ { const l=p.locator('#zone-prochaine > .carte, #corps-tableau-a-venir tr', {hasText:'Marais'}).first(); await l.locator('summary[title="Autres actions"]').click(); await l.locator('text=Enregistrer comme modèle').click(); } await p.waitForTimeout(1000);
  t('enregistrer comme modèle : le plan de chasse du jour est copié', await p.evaluate(async()=>{const m=(await clientSupabase.from('battues').select()).data.find(x=>x.est_modele); return m && m.plan_jour && m.plan_jour.filter(x=>x.autorise).length===3;}));
  t('aucune erreur JS', errs.length===0); console.log(errs); console.log(ok+' OK, '+ko+' FAIL'); await b.close();
 })();

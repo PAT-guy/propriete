@@ -64,7 +64,7 @@ const t=(n,c)=>{(c?ok++:ko++);console.log((c?'OK  ':'FAIL ')+n);};
  t('remplacer : état identique au fichier (« En trop » effacé)', (await p.evaluate(async()=>(await clientSupabase.from('chasseurs').select()).data.map(c=>c.nom)))+''==='Martin');
  // --- versions du plan
  await p.goto(B+'pages/plan-battue.html?id='+s.bt); await p.waitForTimeout(1000);
- await p.click('#bouton-versions'); await p.fill('#champ-nom-version','Départ'); await p.click('#bouton-creer-version'); await p.waitForTimeout(400);
+ await p.click('#menu-autres summary'); await p.click('#bouton-versions'); await p.fill('#champ-nom-version','Départ'); await p.click('#bouton-creer-version'); await p.waitForTimeout(400);
  t('version enregistrée et listée', (await p.locator('#corps-versions').innerText()).includes('Départ') && (await p.locator('#corps-versions').innerText()).includes('1 traque'));
  await p.click('#modale-versions .actions-modale button');
  // on modifie : un point (parking) + une 2e traque, puis on enregistre
@@ -74,7 +74,7 @@ const t=(n,c)=>{(c?ok++:ko++);console.log((c?'OK  ':'FAIL ')+n);};
  const modif=await p.evaluate(async()=>(await clientSupabase.from('traques').select()).data);
  t('plan modifié enregistré (2 traques, 2 parkings sur la 1re)', modif.length===2 && modif.find(x=>x.numero===1).parkings.length===2);
  // on rouvre la version « Départ »
- await p.click('#bouton-versions'); await p.waitForTimeout(300);
+ await p.click('#menu-autres summary'); await p.click('#bouton-versions'); await p.waitForTimeout(300);
  await p.locator('#corps-versions tr',{hasText:'Départ'}).locator('text=Rouvrir').click(); await p.waitForTimeout(800);
  t('version rouverte dans l\'éditeur (1 traque, 1 parking) sans rien écrire en base', await p.evaluate(()=>traquesEtat.length===1 && traquesEtat[0].parkings.length===1) && (await p.evaluate(async()=>(await clientSupabase.from('traques').select()).data.length))===2);
  await p.click('#bouton-enregistrer-plan'); await p.waitForTimeout(900);
@@ -82,13 +82,13 @@ const t=(n,c)=>{(c?ok++:ko++);console.log((c?'OK  ':'FAIL ')+n);};
  t('enregistrement : la traque en trop est supprimée, l\'autre garde son identifiant', final.tr.length===1 && final.tr[0].id===s.tr && final.tr[0].parkings.length===1);
  t('les prélèvements de la traque conservée sont intacts', final.pr.length===1 && final.pr[0].traque_id===s.tr);
  t('le poste (et son chasseur) est restauré', final.po.length===1 && final.po[0].chasseur_id===s.c);
- await p.click('#bouton-versions'); await p.waitForTimeout(300);
+ await p.click('#menu-autres summary'); await p.click('#bouton-versions'); await p.waitForTimeout(300);
  t('version de secours « Avant réouverture » créée automatiquement', (await p.locator('#corps-versions').innerText()).includes('Avant réouverture de « Départ »'));
  await p.locator('#corps-versions tr',{hasText:'Avant réouverture'}).locator('text=Supprimer').click(); await p.waitForTimeout(400);
  t('suppression d\'une version', !(await p.locator('#corps-versions').innerText()).includes('Avant réouverture'));
  // suppression de la battue : versions supprimées aussi
  await p.goto(B+'pages/battues.html'); await p.waitForTimeout(500);
- await p.locator('#corps-tableau-a-venir tr').first().locator('text=Supprimer').click(); await p.waitForTimeout(800);
+ await p.locator('#zone-prochaine').locator('summary[title="Autres actions"]').click(); await p.locator('#zone-prochaine').locator('text=Supprimer').click(); await p.waitForTimeout(800);
  t('suppression de la battue : ses versions disparaissent', (await p.evaluate(async()=>(await clientSupabase.from('versions_plan').select()).data.length))===0);
  t('aucune erreur JS', errs.length===0); console.log(errs); console.log(ok+' OK, '+ko+' FAIL'); await b.close();
 })();

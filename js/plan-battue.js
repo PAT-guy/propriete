@@ -145,16 +145,16 @@ function prepareEntete(battue) {
     const titre = document.getElementById("titre-page");
     if (battue.est_modele) {
         titre.textContent = `Modèle de battue : ${battue.nom_modele || ""}`;
+        // un modèle ne s'imprime pas et n'a pas de saisie
+        document.getElementById("menu-imprimer").remove();
+        document.getElementById("lien-saisie").remove();
         return;
     }
     const dateFormatee = new Date(battue.date_battue + "T00:00:00").toLocaleDateString("fr-FR");
     titre.textContent = `Plan de battue, ${dateFormatee}${battue.secteur ? " · " + battue.secteur : ""}`;
-    const barre = document.querySelector(".entete-page .barre-outils");
-    const lien = (libelle, doc) =>
-        `<a class="bouton bouton-secondaire lien-impression" target="_blank" href="impression.html?id=${battue.id}&doc=${doc}">${libelle}</a>`;
-    barre.insertAdjacentHTML("afterbegin",
-        `<a class="bouton bouton-secondaire" href="saisie.html?id=${battue.id}">Saisie rapide</a>` + lien("Livret A4 plié", "livret") + lien("Fiche de gestion", "fiche"));
-    barre.querySelectorAll(".lien-impression").forEach((a) => {
+    document.getElementById("lien-saisie").href = `saisie.html?id=${battue.id}`;
+    document.querySelectorAll(".lien-impression").forEach((a) => {
+        a.href = `impression.html?id=${battue.id}&doc=${a.dataset.doc}`;
         a.addEventListener("click", (e) => {
             if (modifie && !confirm("Le plan a des modifications non enregistrées. Imprimer quand même la dernière version enregistrée ?")) e.preventDefault();
         });
@@ -516,7 +516,7 @@ async function ouvrirPartagePlan() {
         a.href = URL.createObjectURL(f); a.download = f.name;
         document.body.appendChild(a); a.click(); a.remove();
         setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-        message.textContent = "Fichier enregistré : envoie-le, puis ouvre-le dans « Recevoir une battue » sur l'autre appareil.";
+        message.textContent = "Fichier enregistré : envoie-le, puis ouvre-le dans « Importer d'un autre appareil » sur l'autre appareil.";
     };
 }
 

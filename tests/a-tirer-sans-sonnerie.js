@@ -20,7 +20,7 @@ const t=(n,c)=>{(c?ok++:ko++);console.log((c?'OK  ':'FAIL ')+n);};
   return {b1,b2,cats:cats.map(c=>c.id),sang,ren}; },[jour(40),jour(47)]);
  // ---------- formulaire de la battue
  await p.reload(); await p.waitForTimeout(500);
- await p.locator('#corps-tableau-a-venir tr', {hasText:'Mixte'}).locator('text=Modifier').click(); await p.waitForTimeout(300);
+ { const l=p.locator('#zone-prochaine > .carte, #corps-tableau-a-venir tr', {hasText:'Mixte'}).first(); await l.locator('summary[title="Autres actions"]').click(); await l.locator('text=Participants et infos').click(); } await p.waitForTimeout(300);
  const lignes=await p.locator('#liste-plan-jour .ligne-plan-jour').allInnerTexts();
  t('formulaire : « sans sonnerie » pour les animaux qui n\'en ont pas', lignes.some(l=>/Sanglier[\s\S]*sans sonnerie/.test(l)) && lignes.some(l=>/Renard[\s\S]*sans sonnerie/.test(l)) && lignes.some(l=>/Cerf -8[\s\S]*sonnerie 6/.test(l)));
  t('formulaire : le champ du nombre s\'appelle « à tirer »', (await p.locator('#liste-plan-jour .plan-nombre').first().getAttribute('placeholder'))==='À tirer');

@@ -258,3 +258,4 @@
 
 /* Plan de chasse par traque : noms des traques qui partagent la même liste */
 .ib-nom-traque { display: inline-flex; vertical-align: middle; align-items: center; gap: 1.5mm; margin-right: 4mm; }
+.nom-traque .ib-pastille { width: 0.95em; height: 0.95em; }   /* la pastille suit la taille du nom */

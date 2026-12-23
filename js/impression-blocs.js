@@ -371,6 +371,7 @@ const BLOCS = {
             { cle: "prelevement", type: "bool", libelle: "Colonne « prélevé » à remplir", defaut: false },
             { cle: "precisions", type: "zone", libelle: "Règles sous le tableau (une par ligne, ex : 1 cerf par chasseur)", defaut: "" },
             { cle: "tailleSonnerie", type: "nombre", libelle: "Taille de la sonnerie et du nombre (pt)", defaut: 14, min: 8, max: 30 },
+            { cle: "tailleTraque", type: "nombre", libelle: "Taille du nom des traques, dans les bandeaux (pt, vide = automatique)", defaut: 0, min: 0, max: 30, pas: 0.5, zeroVide: true },
             { cle: "hauteurLigne", type: "nombre", libelle: "Hauteur d'une ligne (mm)", defaut: 6, min: 4, max: 15 },
         ],
         rendre(ctx, o) {
@@ -410,7 +411,7 @@ const BLOCS = {
                 ? '<td class="num libre ib-pas-sonnerie">–</td>'
                 : `<td class="num libre ib-a-tirer" style="font-size:${taille}pt">${esc(x.l.nombre)}</td>`);
             const nbColonnes = 1 + (avecNombre ? 1 : 0) + (avecSonnerie ? 1 : 0) + (o.prelevement ? 1 : 0);
-            const intitule = (g) => (g.traques.length ? `<tr class="nom-traque"><td colspan="${nbColonnes}">${g.traques.map((t) =>
+            const intitule = (g) => (g.traques.length ? `<tr class="nom-traque"${styleBandeau(o)}><td colspan="${nbColonnes}">${g.traques.map((t) =>
                 `<span class="ib-nom-traque"><i class="ib-pastille" style="background:${couleurTraque(t.numero)}"></i>${esc(libelleTraqueImpression(t))}</span>`).join("")}</td></tr>` : "");
             const aucun = `<tr><td class="libre" colspan="${nbColonnes}"><span class="ib-precisions">Aucun animal autorisé</span></td></tr>`;
             return `${titreDuBloc(o, "Plan de chasse du jour")}
@@ -501,6 +502,7 @@ const BLOCS = {
             { cle: "telephone", type: "bool", libelle: "Téléphone", defaut: false },
             { cle: "emmene", type: "bool", libelle: "Colonne « Emmené par » (d'après les postes déposés par chaque véhicule)", defaut: true },
             { cle: "lignesVides", type: "nombre", libelle: "Lignes vides en plus", defaut: 1, min: 0, max: 10 },
+            { cle: "tailleTraque", type: "nombre", libelle: "Taille du nom des traques, dans les bandeaux (pt, vide = automatique)", defaut: 0, min: 0, max: 30, pas: 0.5, zeroVide: true },
             { cle: "hauteurLigne", type: "nombre", libelle: "Hauteur d'une ligne (mm)", defaut: 6, min: 4, max: 15 },
         ],
         rendre(ctx, o) {
@@ -516,7 +518,7 @@ const BLOCS = {
             ${ctx.traques.map((t) => {
                 const parcelle = ctx.parcelles.find((p) => p.id === t.parcelle_id);
                 return `<table class="ib-table"><thead>
-                    <tr class="nom-traque"><td colspan="${colonnesTable}"><i class="ib-pastille" style="background:${couleurTraque(t.numero)}; margin-right:1.5mm; vertical-align:middle"></i>${esc(libelleTraqueImpression(t))}${parcelle && parcelle.nom !== libelleTraqueImpression(t) ? " · " + esc(parcelle.nom) : ""}</td></tr>
+                    <tr class="nom-traque"${styleBandeau(o)}><td colspan="${colonnesTable}"><i class="ib-pastille" style="background:${couleurTraque(t.numero)}; margin-right:1.5mm; vertical-align:middle"></i>${esc(libelleTraqueImpression(t))}${parcelle && parcelle.nom !== libelleTraqueImpression(t) ? " · " + esc(parcelle.nom) : ""}</td></tr>
                     <tr><th class="num">N°</th><th>Poste</th><th>Chasseur</th>${ctx.traques.some(avecEmmene) ? '<th style="white-space:nowrap">Emmené par</th>' : ""}${o.permis ? "<th>Permis</th>" : ""}${o.telephone ? "<th>Téléphone</th>" : ""}</tr></thead><tbody>
                     ${postesEtMouvants(ctx, t).map((p) => {
                         const c = chasseurDeCtx(ctx, p.chasseur_id);
@@ -704,6 +706,12 @@ const BLOCS = {
         rendre(ctx, o) { return o.filet ? '<div class="ib-filet"></div>' : ""; },
     },
 };
+
+/** Taille choisie pour le nom des traques dans les bandeaux des tableaux (vide = celle du tableau). */
+function styleBandeau(o) {
+    const taille = Number(o.tailleTraque);
+    return taille >= 5 ? ` style="font-size:${Math.min(taille, 30)}pt"` : "";
+}
 
 /** Une liste d'animaux par traque ; les traques qui ont exactement les mêmes animaux partagent la leur (regrouper). */
 function grouperTraquesParPlan(traques, lignesDe, regrouper) {

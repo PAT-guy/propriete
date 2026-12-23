@@ -26,5 +26,19 @@ const B='http://localhost:8123/'; let ok=0,ko=0; const errs=[]; const t=(n,c)=>{
  t('taille conservée après rechargement', Math.abs((await px(0,'.ib-face-contenu[data-face=recto] .ib-table td'))-ap.table)<0.1);
  await champ('plan_chasse_jour','');
  t('champ vidé : retour à la taille du document', Math.abs((await px(0,'.ib-face-contenu[data-face=recto] .ib-table td'))-av.table)<0.1);
+ // nom des traques dans les bandeaux : plan de chasse et postes, réglés séparément
+ const bandeaux=()=>p.evaluate(()=>[...document.querySelectorAll('.ib-face-contenu[data-face=recto] tr.nom-traque td')].map(e=>parseFloat(getComputedStyle(e).fontSize)));
+ const regler=async(cle,opt,v)=>{ const uid=await p.evaluate(c=>['recto','verso'].flatMap(f=>config.faces[f]).find(b=>b.bloc===c).uid,cle); const e=p.locator(`#panneau .ib-bloc-edit[data-uid="${uid}"]`); if(!(await e.getAttribute('class')).includes('ouvert')) await e.locator('.nom').click(); const c=p.locator(`#panneau [data-uid="${uid}"][data-opt=${opt}]`); if(opt==='presentation') await c.selectOption(v); else await c.fill(v); await p.waitForTimeout(400); };
+ await regler('plan_chasse_jour','presentation','traque');
+ const b0=await bandeaux(), ligne0=await px(0,'.ib-face-contenu[data-face=recto] .ib-table td.libre');
+ await regler('plan_chasse_jour','tailleTraque','18');
+ const b1=await bandeaux();
+ t('bandeau du plan de chasse à 18 pt, celui des postes inchangé', b0.length===2 && Math.abs(b1[0]-24)<0.1 && b1[1]===b0[1]);
+ t('les lignes des animaux ne changent pas', (await px(0,'.ib-face-contenu[data-face=recto] .ib-table td.libre'))===ligne0);
+ await p.locator('.ib-face-contenu[data-face=recto]').screenshot({path:process.argv[3]+'/bandeau.png'});
+ await regler('postes_chasseurs','tailleTraque','15');
+ t('bandeau des postes à 15 pt', Math.abs((await bandeaux())[1]-20)<0.1);
+ await regler('plan_chasse_jour','tailleTraque','');
+ t('champ vidé : taille automatique', (await bandeaux())[0]===b0[0]);
  t('aucune erreur JS', errs.length===0); console.log(errs); console.log(ok+' OK, '+ko+' FAIL'); await b.close();
 })();

@@ -275,7 +275,7 @@ function genererChampOption(def, valeur, uid) {
     const etiquette = `<label class="etiquette" for="${id}">${echapper(def.libelle)}</label>`;
     if (def.type === "texte") return `${etiquette}<input type="text" id="${id}" data-uid="${uid}" data-opt="${def.cle}" value="${echapper(valeur)}">`;
     if (def.type === "zone") return `${etiquette}<textarea id="${id}" rows="3" data-uid="${uid}" data-opt="${def.cle}">${echapper(valeur)}</textarea>`;
-    if (def.type === "nombre") return `${etiquette}<input type="number" id="${id}" data-uid="${uid}" data-opt="${def.cle}" value="${echapper(valeur)}" min="${def.min ?? ""}" max="${def.max ?? ""}" step="${def.pas ?? 1}">`;
+    if (def.type === "nombre") return `${etiquette}<input type="number" id="${id}" data-uid="${uid}" data-opt="${def.cle}" value="${def.zeroVide && !Number(valeur) ? "" : echapper(valeur)}" min="${def.min ?? ""}" max="${def.max ?? ""}" step="${def.pas ?? 1}">`;
     return `${etiquette}<select id="${id}" data-uid="${uid}" data-opt="${def.cle}">${def.choix.map(([v, l]) => `<option value="${echapper(v)}" ${String(valeur) === String(v) ? "selected" : ""}>${echapper(l)}</option>`).join("")}</select>`;
 }
 

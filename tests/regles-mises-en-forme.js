@@ -33,5 +33,6 @@ const B='http://localhost:8123/'; let ok=0,ko=0; const errs=[]; const t=(n,c)=>{
  const h=await p.locator('.ib-angle-tir-svg').evaluate(e=>e.getBoundingClientRect().height/document.querySelector('.ib-demi').getBoundingClientRect().height*210);
  await p2.screenshot({path:process.argv[3]+'/regles-angle.png'});
  t('schéma sous les règles : rétrécit au lieu d\'être coupé ('+h.toFixed(0)+' mm)', h>=30 && !(await p.locator('#alerte-debordement').isVisible()));
+ t('constructions ou routes : texte type et battues déjà enregistrées', await p.evaluate((a)=>MODELE_REGLES_SECURITE.includes('constructions ou des routes.') && reglesAJour('- À moi\n'+a+'\n- Fin')==='- À moi\n- !!Tirer en direction des constructions ou des routes.!!\n- Fin' && reglesAJour(MODELE_REGLES_SECURITE)===MODELE_REGLES_SECURITE && reglesAJour(null)===null,'- !!Tirer en direction des constructions.!!'));
  t('aucune erreur JS', errs.length===0); console.log(errs); console.log(ok+' OK, '+ko+' FAIL'); await b.close();
 })();

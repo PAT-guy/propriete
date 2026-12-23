@@ -152,7 +152,7 @@ const MODELE_REGLES_SECURITE = `# Avant la battue
 # Interdictions
 - !!Viser ou tirer dans la traque!!, balayer la ligne des chasseurs postés.
 - !!Tirer un animal qui rentre dans la traque.!!
-- !!Tirer en direction des constructions.!!
+- !!Tirer en direction des constructions ou des routes.!!
 - Tirer assis ou à genoux, près de son voisin ou au-delà de son poste.
 # Fin de battue
 - **3 coups longs** : décharger l'arme immédiatement, __avant de descendre de la chaise__.
@@ -178,10 +178,12 @@ const ANCIEN_MODELE_REGLES =
     + "- Chaque tir est vérifié : attendre impérativement le chef de ligne.\n"
     + "- La sécurité est l'affaire de tous : dans le doute, on ne tire pas.";
 
-/** Une battue qui porte l'ancien texte type, jamais retouché, affiche le nouveau ; un texte personnel n'est pas modifié. */
+/** Une battue qui porte l'ancien texte type, jamais retouché, affiche le nouveau ; un texte personnel est conservé. */
 function reglesAJour(texte) {
     const net = (t) => String(t || "").replace(/\s+/g, " ").trim();
-    return net(texte) === net(ANCIEN_MODELE_REGLES) ? MODELE_REGLES_SECURITE : texte;
+    if (net(texte) === net(ANCIEN_MODELE_REGLES)) return MODELE_REGLES_SECURITE;
+    // phrase du texte type complétée depuis : corrigée aussi dans les battues déjà enregistrées
+    return texte && String(texte).replace("- !!Tirer en direction des constructions.!!", "- !!Tirer en direction des constructions ou des routes.!!");
 }
 
 /**

@@ -33,13 +33,14 @@ function formaterDate(date) {
         return;
     }
 
-    let battue, traques, postes, categories;
+    let battue, traques, postes, categories, contours;
     try {
-        [{ data: battue }, { data: traques }, { data: postes }, { data: categories }] = await Promise.all([
+        [{ data: battue }, { data: traques }, { data: postes }, { data: categories }, { data: contours }] = await Promise.all([
             clientLecture.rpc("battue_par_jeton", { p_jeton: jeton }),
             clientLecture.rpc("traques_par_jeton", { p_jeton: jeton }),
             clientLecture.rpc("postes_par_jeton", { p_jeton: jeton }),
             clientLecture.rpc("categories_par_jeton", { p_jeton: jeton }),
+            clientLecture.rpc("contours_par_jeton", { p_jeton: jeton }),   // absente si schema.sql n'a pas été relancé : pas de zone calculée
         ]);
     } catch (erreur) {
         afficherErreur("Impossible de charger cette battue : " + (erreur.message || erreur) + ". Vérifie ta connexion et réessaie.");
@@ -136,7 +137,7 @@ function formaterDate(date) {
                 mouvants.push(m);
                 if (!m.chasseur_nom) return;
                 let repere = null;
-                affectations.push({ nom: m.chasseur_nom, num: m.num, poste: m.nom, traque: t, couleur: "#c2410c", mouvant: true, position: element.points[0], carte, indice: i,
+                affectations.push({ zone: { secteurs: [], raison: "mouvant" }, nom: m.chasseur_nom, num: m.num, poste: m.nom, traque: t, couleur: "#c2410c", mouvant: true, position: element.points[0], carte, indice: i,
                     surligner: (oui) => {
                         if (repere) { repere.remove(); repere = null; }
                         if (oui) repere = L.circleMarker(element.points[0], { radius: 24, color: "#ffb300", weight: 5, fill: false, interactive: false }).addTo(carte);
@@ -151,12 +152,23 @@ function formaterDate(date) {
                 couche.addLayer(L.marker([a.lat, a.lng], { icon: iconePointCarte("➜", "#8a6d3a") }).bindTooltip(echapper(a.nom || "Accès"), { sticky: true }));
             });
             const postesTraque = trierPostesParNom(postes.filter((p) => p.traque_id === t.id));
+            const contoursTraque = [
+                ...(contours || []).filter((c) => c.traque_id === t.id).map((c) => c.contour),
+                ...elements.filter((e) => e.type === "zone").map((e) => e.points),
+            ];
+            const parkings = (t.parkings || []).filter((p) => p.lat != null && p.lng != null).map((p) => [[p.lat, p.lng]]);
+            const lignesMouvantes = elements.filter((e) => e.type === "poste_mouvant" && (e.points || []).length).map(pointsAffiches);
             postesTraque.forEach((p, k) => {
                 const marqueur = L.marker([p.lat, p.lng], { icon: iconePosteCouleur(k + 1, couleur, 26) });
                 if (p.chasseur_nom) {
                     const vehicule = vehiculePourPoste(t.vehicules, k + 1);
-                    affectations.push({ nom: p.chasseur_nom, num: String(k + 1), poste: p.nom, traque: t, couleur, vehicule, position: [p.lat, p.lng], carte, indice: i,
+                    const autres = postesTraque.filter((x) => x !== p).map((x) => [[x.lat, x.lng]]);
+                    const zone = calculerZoneTir([p.lat, p.lng], contoursTraque, [...autres, ...lignesMouvantes, ...parkings]);
+                    let coucheTir = null;
+                    affectations.push({ zone, nom: p.chasseur_nom, num: String(k + 1), poste: p.nom, traque: t, couleur, vehicule, position: [p.lat, p.lng], carte, indice: i,
                         surligner: (oui) => {
+                            if (coucheTir) { coucheTir.remove(); coucheTir = null; }
+                            if (oui && zone.secteurs.length) coucheTir = dessinerZoneTir(carte, [p.lat, p.lng], zone);
                             const icone = iconePosteCouleur(k + 1, couleur, oui ? 38 : 26);
                             if (oui) icone.options.className += " mon-poste";
                             marqueur.setIcon(icone).setZIndexOffset(oui ? 1000 : 0);
@@ -207,6 +219,18 @@ function formaterDate(date) {
         });
     }
 
+    function htmlZoneTir(zone) {
+        const sans = {
+            contour: "Zone de tir non calculée : le contour de la traque n'est pas disponible.",
+            interieur: "Zone de tir non calculée : ce poste est à l'intérieur de la traque.",
+            mouvant: "Zone de tir non calculée : tu te déplaces pendant la traque.",
+            aucune: "Aucune direction ne respecte les 30° d'après le plan.",
+        }[zone.raison];
+        if (sans) return `<div class="mon-poste-tir sans"><strong style="font-size:14px;">${sans}</strong><small>Demande ton angle de tir au chef de ligne avant de charger.</small></div>`;
+        return `<div class="mon-poste-tir"><strong style="font-size:14px;">Zone de tir en vert sur la carte, interdit en rouge</strong>
+            <small>Calcul indicatif, à 30° des autres postes, des parkings et de la traque. <strong style="font-size:inherit;">Il ne voit ni les maisons, ni les routes, ni le relief.</strong> Au poste, vérifie tes 30° (5 pas, 3 pas) et suis le chef de ligne.</small></div>`;
+    }
+
     function montrer(nom) {
         recadrer();
         const zone = document.getElementById("mes-postes");
@@ -223,7 +247,7 @@ function formaterDate(date) {
                 <div class="mon-poste-actions">
                     <button type="button" class="bouton bouton-principal" data-carte="${affectations.indexOf(a)}">Voir sur la carte</button>
                     <a class="bouton bouton-secondaire" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/dir/?api=1&destination=${Number(a.position[0]).toFixed(6)},${Number(a.position[1]).toFixed(6)}">Itinéraire</a>
-                </div></div>`).join("");
+                </div>${htmlZoneTir(a.zone)}</div>`).join("");
         }).join("") : "";
         miens.forEach((a) => { a.surligner(true); a.carte.setView(a.position, 16, { animate: false }); });
         zone.querySelectorAll("[data-carte]").forEach((b) => b.addEventListener("click", () => {

@@ -259,6 +259,15 @@ class ClientSupabaseDemo {
                     chasseur_nom: nomCourt(p.chasseur_id ? (donnees.chasseurs || []).find((c) => c.id === p.chasseur_id) : null),
                 })), error: null };
             }
+            if (nom === "contours_par_jeton") {
+                if (!battue) return { data: [], error: null };
+                const traques = (donnees.traques || []).filter((t) => t.battue_id === battue.id);
+                return { data: traques.map((t) => {
+                    const id = t.parcelle_id || (traques.length === 1 ? battue.parcelle_id : null);
+                    const parcelle = (donnees.parcelles || []).find((p) => p.id === id);
+                    return { traque_id: t.id, contour: parcelle && parcelle.contour };
+                }).filter((x) => x.contour), error: null };
+            }
             if (nom === "categories_par_jeton") {
                 if (!battue) return { data: [], error: null };
                 return { data: [...(donnees.categories_chasse || [])].sort((a, b) => (a.ordre || 0) - (b.ordre || 0)), error: null };

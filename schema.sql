@@ -411,6 +411,21 @@ language sql security definer set search_path = public stable as $$
     order by c.ordre;
 $$;
 
+-- Contour de la traque (parcelle), pour calculer la zone de tir de chaque poste sur le lien des chasseurs.
+-- La parcelle de la battue ne sert que s'il n'y a qu'une traque.
+create or replace function contours_par_jeton(p_jeton uuid)
+returns table (traque_id uuid, contour jsonb)
+language sql security definer set search_path = public stable as $$
+    select t.id, p.contour
+    from traques t
+    join battues b on b.id = t.battue_id
+    join parcelles p on p.id = coalesce(t.parcelle_id,
+        case when (select count(*) from traques x where x.battue_id = b.id) = 1 then b.parcelle_id end)
+    where b.jeton_lecture = p_jeton and p.contour is not null;
+$$;
+revoke all on function contours_par_jeton(uuid) from public;
+grant execute on function contours_par_jeton(uuid) to anon;
+
 revoke all on function battue_par_jeton(uuid) from public;
 revoke all on function traques_par_jeton(uuid) from public;
 revoke all on function postes_par_jeton(uuid) from public;

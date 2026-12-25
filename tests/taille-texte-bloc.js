@@ -30,6 +30,7 @@ const B='http://localhost:8123/'; let ok=0,ko=0; const errs=[]; const t=(n,c)=>{
  const bandeaux=()=>p.evaluate(()=>[...document.querySelectorAll('.ib-face-contenu[data-face=recto] tr.nom-traque td')].map(e=>parseFloat(getComputedStyle(e).fontSize)));
  const regler=async(cle,opt,v)=>{ const uid=await p.evaluate(c=>['recto','verso'].flatMap(f=>config.faces[f]).find(b=>b.bloc===c).uid,cle); const e=p.locator(`#panneau .ib-bloc-edit[data-uid="${uid}"]`); if(!(await e.getAttribute('class')).includes('ouvert')) await e.locator('.nom').click(); const c=p.locator(`#panneau [data-uid="${uid}"][data-opt=${opt}]`); if(opt==='presentation') await c.selectOption(v); else await c.fill(v); await p.waitForTimeout(400); };
  await regler('plan_chasse_jour','presentation','traque');
+ await regler('postes_chasseurs','presentation','traque');
  const b0=await bandeaux(), ligne0=await px(0,'.ib-face-contenu[data-face=recto] .ib-table td.libre');
  await regler('plan_chasse_jour','tailleTraque','18');
  const b1=await bandeaux();

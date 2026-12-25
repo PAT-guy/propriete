@@ -493,20 +493,22 @@ const BLOCS = {
     },
 
     postes_chasseurs: {
-        libelle: "Postes et chasseurs, par traque",
-        description: "Pour chaque traque : numéro, nom du poste, chasseur affecté. Les postes mouvants suivent les postes fixes (M1, M2…).",
+        libelle: "Postes et chasseurs",
+        description: "Un seul tableau : une ligne par chasseur, une colonne par traque avec son numéro de poste. Ou un tableau par traque.",
         options: [
             { cle: "titre", type: "texte", libelle: "Titre", defaut: "Postes et chasseurs" },
-            { cle: "colonnes", type: "choix", libelle: "Traques côte à côte", defaut: "auto", choix: [["auto", "Automatique (selon le nombre de traques)"], ["1", "1 colonne"], ["2", "2 colonnes"], ["3", "3 colonnes"]] },
+            { cle: "presentation", type: "choix", libelle: "Présentation", defaut: "unique", choix: [["unique", "Un seul tableau (chasseur, puis ses postes)"], ["traque", "Un tableau par traque (poste, puis son chasseur)"]] },
+            { cle: "colonnes", type: "choix", libelle: "Traques côte à côte (un tableau par traque)", defaut: "auto", choix: [["auto", "Automatique (selon le nombre de traques)"], ["1", "1 colonne"], ["2", "2 colonnes"], ["3", "3 colonnes"]] },
             { cle: "permis", type: "bool", libelle: "N° de permis", defaut: false },
             { cle: "telephone", type: "bool", libelle: "Téléphone", defaut: false },
-            { cle: "emmene", type: "bool", libelle: "Colonne « Emmené par » (d'après les postes déposés par chaque véhicule)", defaut: true },
+            { cle: "emmene", type: "bool", libelle: "« Emmené par » (d'après les postes déposés par chaque véhicule)", defaut: true },
             { cle: "lignesVides", type: "nombre", libelle: "Lignes vides en plus", defaut: 1, min: 0, max: 10 },
             { cle: "tailleTraque", type: "nombre", libelle: "Nom des traques (pt)", defaut: 0, min: 0, max: 30, pas: 0.5, zeroVide: true },
             { cle: "hauteurLigne", type: "nombre", libelle: "Hauteur d'une ligne (mm)", defaut: 6, min: 4, max: 15 },
         ],
         rendre(ctx, o) {
             if (ctx.traques.length === 0) return titreDuBloc(o, "Postes et chasseurs") + aucuneTraque();
+            if (o.presentation !== "traque") return titreDuBloc(o, "Postes et chasseurs") + tableauChasseurs(ctx, o);
             // la colonne n'apparaît que si au moins un véhicule de la traque dit quels postes il dépose
             const avecEmmene = (t) => o.emmene !== false && vehiculesDepuisTexte(t.vehicules).some((v) => v.postes);
             const colonnesTable = 3 + (o.permis ? 1 : 0) + (o.telephone ? 1 : 0) + (ctx.traques.some(avecEmmene) ? 1 : 0);
@@ -711,6 +713,33 @@ const BLOCS = {
 function styleBandeau(o) {
     const taille = Number(o.tailleTraque);
     return taille >= 5 ? ` style="font-size:${Math.min(taille, 30)}pt"` : "";
+}
+
+/**
+ * Tableau unique : une ligne par chasseur (participants et chasseurs placés), une colonne par traque avec ses postes.
+ * Assez de lignes vides suivent pour inscrire à la main un chasseur à chaque poste.
+ */
+function tableauChasseurs(ctx, o) {
+    const colonnes = ctx.traques.map((t) => ({ t, postes: postesEtMouvants(ctx, t) }));
+    const ids = new Set([...ctx.participants.map((p) => p.chasseur_id), ...colonnes.flatMap((c) => c.postes.map((p) => p.chasseur_id))]);
+    const chasseurs = [...ids].map((id) => chasseurDeCtx(ctx, id)).filter(Boolean)
+        .sort((a, b) => nomChasseurImpression(a).localeCompare(nomChasseurImpression(b), "fr", { sensitivity: "base" }));
+    const lignes = Math.max(chasseurs.length + (Number(o.lignesVides) || 0), ...colonnes.map((c) => c.postes.length));
+    // au-delà de 18 lignes, elles se resserrent un peu pour que le tableau tienne dans la page
+    const demande = Number(o.hauteurLigne) || 6;
+    const hauteur = lignes > 18 ? Math.min(demande, Math.max(4.2, demande * 18 / lignes)) : demande;
+    const casePostes = ({ t, postes }, c) => postes.filter((p) => p.chasseur_id === c.id).map((p) => {
+        const v = o.emmene === false || p.mouvant ? null : vehiculePourPoste(t.vehicules, Number(p.num));
+        return `<strong>${esc(p.num)}</strong>${v ? ` <small>(${esc(v.conducteur || v.nom)})</small>` : ""}`;
+    }).join(", ");
+    // postes sans chasseur, signalés dès que l'attribution a commencé dans la traque
+    const libres = colonnes.filter((c) => c.postes.some((p) => p.chasseur_id)).map((c) => ({ t: c.t, nums: c.postes.filter((p) => !p.chasseur_id).map((p) => p.num) })).filter((c) => c.nums.length);
+    return `<table class="ib-table ib-table-chasseurs" style="--ib-h-ligne:${Math.round(hauteur * 100) / 100}mm"><thead>
+        <tr class="nom-traque"${styleBandeau(o)}><td>Chasseur</td>${o.permis ? "<td>Permis</td>" : ""}${o.telephone ? "<td>Téléphone</td>" : ""}
+        ${colonnes.map(({ t }) => `<td class="poste"><i class="ib-pastille" style="background:${couleurTraque(t.numero)}; margin-right:1.5mm; vertical-align:middle"></i>${esc(libelleTraqueImpression(t))}</td>`).join("")}</tr></thead><tbody>
+        ${chasseurs.map((c) => `<tr><td class="libre">${esc(nomChasseurImpression(c))}</td>${o.permis ? `<td class="libre">${esc(c.numero_permis)}</td>` : ""}${o.telephone ? `<td class="libre">${esc(c.telephone)}</td>` : ""}${colonnes.map((col) => `<td class="libre poste">${casePostes(col, c)}</td>`).join("")}</tr>`).join("")}
+        ${lignesVidesTable(lignes - chasseurs.length, 1 + (o.permis ? 1 : 0) + (o.telephone ? 1 : 0) + colonnes.length)}
+        </tbody></table>${libres.length ? `<div class="ib-postes-libres">Postes sans chasseur : ${libres.map((c) => `${esc(libelleTraqueImpression(c.t))} ${c.nums.map(esc).join(", ")}`).join(" ; ")}</div>` : ""}`;
 }
 
 /** Une liste d'animaux par traque ; les traques qui ont exactement les mêmes animaux partagent la leur (regrouper). */

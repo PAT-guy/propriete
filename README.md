@@ -42,7 +42,7 @@ La courbe est une courbe lissée qui passe par les points cliqués (pas de poign
 Deux boutons dans le plan de battue (et sur la page Battues) : **Livret A4 plié** et **Fiche de gestion**. Les cartons A5 ont été retirés : les anciens liens ouvrent le livret.
 
 - **Livret A4 plié** : une feuille A4 en paysage, pliée en deux, pour les invités (voir plus bas).
-- **Fiche de gestion** : A4 recto-verso. Par défaut, le recto porte le conducteur, le chef ou la cheffe de ligne et les véhicules de chaque traque (à saisir dans le plan, rubrique « Équipe de la traque »), puis le nom du chasseur à chaque poste, traque par traque. Le verso porte la grande carte et les cases à remplir (prélèvements par poste, heures des traques, incidents, signatures).
+- **Fiche de gestion** : A4 recto-verso. Par défaut, le recto porte le conducteur, le chef ou la cheffe de ligne et les véhicules de chaque traque (à saisir dans le plan, rubrique « Équipe de la traque »), puis un tableau unique « Postes et chasseurs » : une ligne par chasseur, une colonne par traque avec son numéro de poste (l'ancienne présentation, un tableau par traque, reste au choix). Le verso porte la grande carte et les cases à remplir (prélèvements par poste, heures des traques, incidents, signatures).
 
 Pour imprimer : bouton « Imprimer », format A4, recto-verso, échelle 100 %, sans marges ni mise à l'échelle. Retournement sur le **bord long** pour les deux documents : l'intérieur du livret est tourné de 180° à l'impression pour sortir à l'endroit. Si l'imprimante retourne sur le bord court, le choisir au-dessus de l'aperçu du livret (réglage retenu sur l'appareil).
 

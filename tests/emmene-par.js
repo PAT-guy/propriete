@@ -16,6 +16,7 @@ let ok=0,ko=0; const t=(n,c)=>{c?ok++:(ko++,console.log('FAIL',n));};
  t('spec « 1 à 2 »', await p.evaluate(()=>[...numerosDepuisSpec('1 à 2')].join()==='1,2'));
  t('spec « 3, 5-6 et 9 »', await p.evaluate(()=>[...numerosDepuisSpec('3, 5-6 et 9')].join()==='3,5,6,9'));
  await p.goto('http://localhost:8123/pages/impression.html?id='+id+'&doc=fiche'); await p.waitForTimeout(2000);
+ await p.evaluate(()=>{config.faces.recto.find(b=>b.bloc==='postes_chasseurs').options.presentation='traque'; rendreApercu();});
  const lignes=await p.locator('.ib-feuille[data-face=recto] .ib-sous-tableaux tbody tr').allInnerTexts();
  const clean=lignes.map(l=>l.replace(/\s+/g,' ').trim());
  t('poste 1 emmené par Paul', /^1 Poste 1.*Paul/.test(clean[0]));

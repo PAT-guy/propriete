@@ -323,3 +323,9 @@
 /* Plan de chasse par traque : noms des traques qui partagent la même liste */
 .ib-nom-traque { display: inline-flex; vertical-align: middle; align-items: center; gap: 1.5mm; margin-right: 4mm; }
 .nom-traque .ib-pastille { width: 0.95em; height: 0.95em; }   /* la pastille suit la taille du nom */
+
+/* Postes et chasseurs en un seul tableau */
+.ib-table-chasseurs { table-layout: fixed; }
+.ib-table-chasseurs td.libre { padding-top: 0; padding-bottom: 0; line-height: 1.1; }
+.ib-table-chasseurs .poste { text-align: center; }
+.ib-postes-libres { font-size: 0.85em; margin-top: 1mm; }

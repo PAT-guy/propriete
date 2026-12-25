@@ -41,7 +41,7 @@ let edition = null;           // élément ouvert dans la fenêtre de descriptio
 let editionForme = null;      // élément dont on déplace les points
 
 const AIDES_OUTIL = {
-    point: "Outil Point : clique sur la carte pour placer un poste, un parking ou un accès. Échap pour arrêter.",
+    point: "Outil Point : clique sur la carte pour placer un poste, un parking, un accès ou un autre repère. Échap pour arrêter.",
     ligne: "Outil Ligne : clique chaque angle du tracé. Double-clic ou « Terminer » pour finir.",
     courbe: "Outil Courbe : clique quelques points, la courbe lissée passe par chacun. Double-clic ou « Terminer » pour finir.",
     polygone: "Outil Polygone : clique chaque sommet. Clique sur le premier point, double-clic ou « Terminer » pour fermer la zone.",
@@ -51,6 +51,7 @@ const TYPES_POINT = {
     poste:   { libelle: "Poste", emoji: "🎯" },
     parking: { libelle: "Parking", emoji: "🅿️" },
     acces:   { libelle: "Accès", emoji: "🚪" },
+    autre:   { libelle: "Autre", emoji: "⭐" },   // enregistré avec les accès, marqué « autre »
 };
 
 (async () => {
@@ -616,7 +617,7 @@ function ouvrirDescriptionItem(cle) {
     if (!trouve) return;
     const { traque, categorie, item } = trouve;
     const forme = categorie === "element" ? item.forme : "point";
-    const type = categorie === "element" ? item.type : categorie;
+    const type = categorie === "element" ? item.type : categorie === "acces" && item.autre ? "autre" : categorie;
     const points = categorie === "element" ? item.points.map((p) => [...p]) : [[item.lat, item.lng]];
     ouvrirDescription({ nouveau: false, item, categorie, forme, type, points, traque, ancienneTraque: traque });
 }
@@ -679,8 +680,8 @@ function majChampsSelonType(initial) {
     }
     if (estPoint) {
         const traque = traquesEtat.find((t) => t.cle === document.getElementById("champ-traque-element").value) || traqueActive();
-        const nombre = type === "poste" ? traque.postes.length : type === "parking" ? traque.parkings.length : traque.acces.length;
-        champNom.placeholder = `${TYPES_POINT[type].libelle} ${nombre + (edition.nouveau ? 1 : 0)}`;
+        const nombre = type === "poste" ? traque.postes.length : type === "parking" ? traque.parkings.length : traque.acces.filter((a) => !!a.autre === (type === "autre")).length;
+        champNom.placeholder = type === "autre" ? "ex : Mirador, point d'eau, maison" : `${TYPES_POINT[type].libelle} ${nombre + (edition.nouveau ? 1 : 0)}`;
     } else {
         champNom.placeholder = "ex : battue du matin, zone sud (facultatif)";
     }
@@ -723,7 +724,8 @@ function validerElement(evenement) {
             if (edition.nouveau && document.getElementById("champ-bibliotheque-element").checked) enregistrerNouveauPosteBibliotheque(poste);
         } else {
             const liste = type === "parking" ? traqueCible.parkings : traqueCible.acces;
-            liste.push({ cle: ancien.cle || nouvelleCle(), nom: nomSaisi || `${TYPES_POINT[type].libelle} ${liste.length + 1}`, lat, lng });
+            const rang = liste.filter((a) => !!a.autre === (type === "autre")).length + 1;
+            liste.push({ cle: ancien.cle || nouvelleCle(), nom: nomSaisi || `${TYPES_POINT[type].libelle} ${rang}`, lat, lng, ...(type === "autre" ? { autre: true } : {}) });
         }
     } else {
         traqueCible.elements.push({
@@ -876,7 +878,10 @@ function redessinerElements() {
             groupe.on("click", () => { if (!outil && !editionForme) ouvrirDescriptionItem(element.cle); });
         });
         t.parkings.forEach((p) => coucheElements.addLayer(marqueurPoint(p, iconePointCarte("🅿️", "#3a6b8a"), p.nom, "parking")));
-        t.acces.forEach((a) => coucheElements.addLayer(marqueurPoint(a, iconePointCarte("🚪", "#8a6d3a"), a.nom, "acces")));
+        t.acces.forEach((a) => {
+            const m = marqueurPoint(a, iconeAcces(a), a.nom, "acces");
+            coucheElements.addLayer(a.autre ? nomSurCarte(m.unbindTooltip(), a) : m);
+        });
         t.postes.forEach((poste, index) => {
             const chasseur = chasseursCache.find((c) => c.id === poste.chasseur_id);
             const texte = chasseur ? `${poste.nom} · ${nomAffichePersonne(chasseur)}` : poste.nom;
@@ -903,13 +908,13 @@ function redessinerLegende() {
         (types.has("poste_mouvant") ? '<span><i style="border-color:#c2410c; border-top-width:5px; border-top-style:dotted"></i>Poste mouvant (M1, M2…)</span>' : "") +
         (types.has("rapproche") ? '<span><i style="border-color:#d97706; border-top-style:dashed"></i>Zone de rapproché</span>' : "") +
         (types.has("interdite") ? '<span><span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:#b00020;vertical-align:middle;margin-right:3px;"></span>Zone interdite de tir</span>' : "") +
-        symbolesLegendeHtml();
+        symbolesLegendeHtml(traquesEtat.some((t) => t.acces.some((a) => a.autre)));
 }
 
 function libelleItem(categorie, item) {
     if (categorie === "poste") return `🎯 ${item.nom}`;
     if (categorie === "parking") return `🅿️ ${item.nom}`;
-    if (categorie === "acces") return `🚪 ${item.nom}`;
+    if (categorie === "acces") return `${item.autre ? "⭐" : "🚪"} ${item.nom}`;
     if (item.type === "poste_mouvant") return `🚶 Poste mouvant${item.nom ? " : " + item.nom : ""}`;
     return `${(TYPES_ELEMENT[item.type] || {}).libelle || "Tracé"}${item.nom ? " : " + item.nom : ""}`;
 }

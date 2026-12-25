@@ -38,7 +38,7 @@ const t=(n,c)=>{(c?ok++:ko++);console.log((c?'OK  ':'FAIL ')+n);};
  await p.click('#formulaire-element button[type=submit]'); await p.waitForTimeout(200);
  // 4. points : poste, puis parking, outil reste actif
  await p.click('[data-outil=point]'); await clic(600,150);
- t('types proposés pour un point', (await p.locator('#choix-type label').allInnerTexts()).map(s=>s.replace(/^\S+\s/,'')).join('|')==='Poste|Parking|Accès');
+ t('types proposés pour un point', (await p.locator('#choix-type label').allInnerTexts()).map(s=>s.replace(/^\S+\s/,'')).join('|')==='Poste|Parking|Accès|Autre');
  await p.fill('#champ-nom-element','Poste Chêne'); await p.selectOption('#champ-chasseur-element',seed.c); await p.click('#formulaire-element button[type=submit]'); await p.waitForTimeout(200);
  t('l\'outil Point reste actif pour enchaîner', await p.locator('[data-outil=point].actif').count()===1);
  await clic(650,500); await p.click('#choix-type label:has(input[value=parking])'); await p.click('#formulaire-element button[type=submit]'); await p.waitForTimeout(200);

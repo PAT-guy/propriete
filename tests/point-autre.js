@@ -1,0 +1,37 @@
+const { chromium } = require('playwright');
+const L = process.argv[2] + '/node_modules';
+const map = {'leaflet@1.9.4/dist/leaflet.js':L+'/leaflet/dist/leaflet.js','leaflet@1.9.4/dist/leaflet.css':L+'/leaflet/dist/leaflet.css','leaflet-draw@1.0.4/dist/leaflet.draw.js':L+'/leaflet-draw/dist/leaflet.draw.js','leaflet-draw@1.0.4/dist/leaflet.draw.css':L+'/leaflet-draw/dist/leaflet.draw.css','@supabase/supabase-js@2':L+'/@supabase/supabase-js/dist/umd/supabase.js'};
+const B='http://localhost:8123/'; let ok=0,ko=0; const errs=[]; const t=(n,c)=>{(c?ok++:ko++);console.log((c?'OK  ':'FAIL ')+n);};
+(async()=>{
+ const b=await chromium.launch(); const ctx=await b.newContext({viewport:{width:1600,height:1200},deviceScaleFactor:2}); const p=await ctx.newPage();
+ p.on('pageerror',e=>errs.push(e.message)); p.on('dialog',d=>d.accept());
+ await ctx.route(/unpkg\.com/, r=>{const u=r.request().url();const k=Object.keys(map).find(k=>u.includes(k));k?r.fulfill({path:map[k]}):r.abort();});
+ await ctx.route(/geopf\.fr/, r=>r.abort());
+ await p.goto(B+'index.html'); await p.click('button[type=submit]'); await p.waitForURL('**/pages/battues.html'); await p.waitForTimeout(500);
+ const S=process.argv[3];
+ const g=await p.evaluate(async()=>{ const ins=async(n,o)=>(await clientSupabase.from(n).insert(o).select().single()).data; const c=await ins('chasseurs',{nom:'Paul',actif:true}); const b=await ins('battues',{date_battue:'2099-12-27'});
+  const t=await ins('traques',{battue_id:b.id,numero:1,nom:'Le Tertre',acces:[{nom:'Barrière',lat:47.352,lng:1.902}],parkings:[],elements:[{id:'z',type:'zone',forme:'polygone',points:[[47.35,1.89],[47.35,1.91],[47.36,1.91],[47.36,1.89]]}]});
+  await ins('postes_traque',{traque_id:t.id,nom:'Poste 1',lat:47.35,lng:1.9,chasseur_id:c.id}); return {b:b.id,j:(await clientSupabase.from('battues').select('jeton_lecture').eq('id',b.id).single()).data.jeton_lecture}; });
+ const plan=async()=>{ await p.goto(B+'pages/plan-battue.html?id='+g.b); await p.waitForTimeout(900); };
+ await plan();
+ await p.click('[data-outil=point]'); await p.locator('#carte-plan').click({position:{x:200,y:250}});
+ t('quatre types de point', (await p.locator('#choix-type input').evaluateAll(l=>l.map(x=>x.value))).join()==='poste,parking,acces,autre');
+ await p.click('#choix-type label:has(input[value=autre])'); t('exemple de nom proposé', /Mirador/.test(await p.getAttribute('#champ-nom-element','placeholder')));
+ await p.fill('#champ-nom-element','Mirador <b>nord</b>'); await p.locator('#modale-element button[type=submit]').click(); await p.waitForTimeout(200);
+ await p.keyboard.press('Escape');
+ t('nom écrit sur la carte, tel quel', (await p.innerText('.etiquette-autre'))==='Mirador <b>nord</b>' && await p.locator('.forme-autre').count()===1);
+ t('l\'accès existant ne change pas', await p.locator('.forme-acces').count()===1 && /🚪 Barrière/.test(await p.innerText('#fiche-traque')) && /⭐ Mirador/.test(await p.innerText('#fiche-traque')));
+ t('légende', /Autre/.test(await p.innerText('#legende-plan')));
+ await p.screenshot({path:S+'/a-plan.png'});
+ await p.click('#bouton-enregistrer-plan'); await p.waitForTimeout(600); await plan();
+ t('conservé après enregistrement', await p.locator('.forme-autre').count()===1);
+ await p.locator('.ligne-element',{hasText:'Mirador'}).click(); t('rouvert comme « Autre »', await p.isChecked('#choix-type input[value=autre]'));
+ await p.click('#choix-type label:has(input[value=acces])'); await p.locator('#modale-element button[type=submit]').click(); await p.waitForTimeout(150); t('changé en accès', await p.locator('.forme-autre').count()===0 && await p.locator('.forme-acces').count()===2);
+ await plan();   // sans enregistrer
+ await p.goto(B+'pages/impression.html?id='+g.b+'&doc=fiche'); await p.waitForTimeout(1300);
+ t('carte imprimée : figuré, nom et légende', await p.locator('.ib-carte-leaflet .forme-autre').count()===1 && /Mirador/.test(await p.innerText('.ib-carte-leaflet .etiquette-autre')) && /Autre/.test(await p.innerText('.ib-legende')));
+ await p.locator('.ib-carte-zone').first().screenshot({path:S+'/a-imprime.png'});
+ await p.goto(B+`pages/consultation.html?battue=${g.b}&jeton=${g.j}`); await p.waitForTimeout(800);
+ t('lien des chasseurs : figuré et nom', await p.locator('.forme-autre').count()===1 && /Mirador/.test(await p.innerText('.etiquette-autre')));
+ t('aucune erreur JS', errs.length===0); console.log(errs); console.log(ok+' OK, '+ko+' FAIL'); await b.close();
+})();

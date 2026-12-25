@@ -149,14 +149,16 @@ function formaterDate(date) {
             });
             (t.acces || []).forEach((a) => {
                 if (a.lat == null || a.lng == null) return;
-                couche.addLayer(L.marker([a.lat, a.lng], { icon: iconePointCarte("➜", "#8a6d3a") }).bindTooltip(echapper(a.nom || "Accès"), { sticky: true }));
+                const m = L.marker([a.lat, a.lng], { icon: iconeAcces(a) });
+                couche.addLayer(a.autre ? nomSurCarte(m, a) : m.bindTooltip(echapper(a.nom || "Accès"), { sticky: true }));
             });
             const postesTraque = trierPostesParNom(postes.filter((p) => p.traque_id === t.id));
             const contoursTraque = [
                 ...(contours || []).filter((c) => c.traque_id === t.id).map((c) => c.contour),
                 ...elements.filter((e) => e.type === "zone").map((e) => e.points),
             ];
-            const parkings = (t.parkings || []).filter((p) => p.lat != null && p.lng != null).map((p) => [[p.lat, p.lng]]);
+            // un repère « Autre » peut être une maison ou des gens : par prudence, on l'évite comme un parking
+            const parkings = [...(t.parkings || []), ...(t.acces || []).filter((a) => a.autre)].filter((p) => p.lat != null && p.lng != null).map((p) => [[p.lat, p.lng]]);
             const lignesMouvantes = elements.filter((e) => e.type === "poste_mouvant" && (e.points || []).length).map(pointsAffiches);
             postesTraque.forEach((p, k) => {
                 const marqueur = L.marker([p.lat, p.lng], { icon: iconePosteCouleur(k + 1, couleur, 26) });
@@ -228,7 +230,7 @@ function formaterDate(date) {
         }[zone.raison];
         if (sans) return `<div class="mon-poste-tir sans"><strong style="font-size:14px;">${sans}</strong><small>Demande ton angle de tir au chef de ligne avant de charger.</small></div>`;
         return `<div class="mon-poste-tir"><strong style="font-size:14px;">Zone de tir en vert sur la carte, interdit en rouge</strong>
-            <small>Calcul indicatif, à 30° des autres postes, des parkings et de la traque. <strong style="font-size:inherit;">Il ne voit ni les maisons, ni les routes, ni le relief.</strong> Au poste, vérifie tes 30° (5 pas, 3 pas) et suis le chef de ligne.</small></div>`;
+            <small>Calcul indicatif, à 30° des autres postes, des parkings, des repères « Autre » et de la traque. <strong style="font-size:inherit;">Il ne voit ni les maisons, ni les routes, ni le relief.</strong> Au poste, vérifie tes 30° (5 pas, 3 pas) et suis le chef de ligne.</small></div>`;
     }
 
     function montrer(nom) {

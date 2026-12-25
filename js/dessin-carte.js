@@ -16,6 +16,19 @@ function iconePointCarte(emoji, couleurFond) {
     });
 }
 
+/**
+ * Accès, ou point « Autre » (mirador, point d'eau, maison…) : rangé avec les accès et marqué « autre: true ».
+ * Un point « Autre » n'a de sens que par son nom : il est écrit à côté du figuré.
+ */
+function iconeAcces(a) {
+    if (!a.autre) return iconePointCarte("➜", "#8a6d3a");
+    return L.divIcon({ className: "icone-point-carte forme-autre", html: "<span>★</span>", iconSize: [26, 26], iconAnchor: [13, 13] });
+}
+
+function nomSurCarte(marqueur, a) {
+    return marqueur.bindTooltip(echapper(a.nom), { permanent: true, direction: "right", offset: [12, 0], className: "etiquette-autre" });
+}
+
 function iconePosteAssigne(numero, assigne) {
     return L.divIcon({
         className: "icone-point-carte",
@@ -225,11 +238,12 @@ function iconeInterdit() {
 }
 
 /** Symboles de légende (mêmes formes que sur la carte), en HTML en ligne pour l'écran comme pour l'impression. */
-function symbolesLegendeHtml() {
+function symbolesLegendeHtml(avecAutre) {
     const base = "display:inline-block; width:12px; height:12px; box-sizing:border-box; vertical-align:middle; margin-right:3px;";
     return `<span><span style="${base} border-radius:50%; background:#5a7d4a;"></span>Poste</span>` +
         `<span><span style="${base} border-radius:2px; background:#3a6b8a;"></span>Parking</span>` +
-        `<span><span style="${base} width:10px; height:10px; transform:rotate(45deg); background:#8a6d3a; margin:0 5px 0 2px;"></span>Accès</span>`;
+        `<span><span style="${base} width:10px; height:10px; transform:rotate(45deg); background:#8a6d3a; margin:0 5px 0 2px;"></span>Accès</span>` +
+        (avecAutre ? `<span><span style="${base} border-radius:50%; background:#fff; border:1.5px solid #5b3a7a; color:#5b3a7a; font-size:8px; line-height:9px; text-align:center;">★</span>Autre</span>` : "");
 }
 
 

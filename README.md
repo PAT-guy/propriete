@@ -29,9 +29,9 @@ La page Battues est le point central du site. Elle affiche en haut la prochaine 
 
 Le bouton "Plan de battue" ouvre une grande carte pour toute la journée.
 
-1. **Choisir un outil** : Point (poste, parking, accès), Ligne (point par point), Courbe (lissée, elle passe par chaque point cliqué) ou Polygone (zone fermée).
+1. **Choisir un outil** : Point (poste, parking, accès, autre), Ligne (point par point), Courbe (lissée, elle passe par chaque point cliqué) ou Polygone (zone fermée).
 2. **Dessiner** sur la carte. Double-clic, Entrée ou "Terminer" pour finir un tracé, Échap pour abandonner, "Annuler le dernier point" pour corriger. Pour un polygone, un clic sur le premier point ferme la zone.
-3. **Décrire** ce qui vient d'être tracé : poste (avec le chasseur affecté), parking, accès, mouvement de la traque, ligne des rabatteurs, **sens de la battue** (flèche), autre tracé, zone de battue ou zone interdite de tir. Chaque élément est rattaché à une traque, colorée différemment sur la carte.
+3. **Décrire** ce qui vient d'être tracé : poste (avec le chasseur affecté), parking, accès, autre repère (mirador, point d'eau, maison… : son nom est écrit sur la carte), mouvement de la traque, ligne des rabatteurs, **sens de la battue** (flèche), autre tracé, zone de battue ou zone interdite de tir. Chaque élément est rattaché à une traque, colorée différemment sur la carte.
 
 Un clic sur un élément déjà dessiné rouvre sa description, avec "Modifier la forme" (déplacer, ajouter ou retirer des points) et "Inverser le sens". Les points se déplacent aussi en les faisant glisser. "Enregistrer le plan" sauvegarde toutes les traques ; le site prévient si tu quittes la page avec des modifications non enregistrées. Les postes habituels du territoire se réutilisent grâce à la bibliothèque de postes, et les prélèvements se notent par traque dans le panneau de droite.
 

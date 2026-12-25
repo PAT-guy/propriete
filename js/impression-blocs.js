@@ -777,7 +777,7 @@ function legendeCarte(ctx, traques) {
         ${utilises.has("poste_mouvant") ? '<span><i style="border-color:#c2410c; border-top-width:1.4mm; border-top-style:dotted"></i>Poste mouvant (M1, M2…)</span>' : ""}
         ${utilises.has("rapproche") ? '<span><i style="border-color:#d97706; border-top-style:dashed"></i>Zone de rapproché</span>' : ""}
         ${utilises.has("interdite") ? '<span><span style="display:inline-block;width:3mm;height:3mm;border-radius:50%;background:#b00020;vertical-align:middle;margin-right:1mm;"></span>Zone interdite de tir</span>' : ""}
-        ${symbolesLegendeHtml()}</div>`;
+        ${symbolesLegendeHtml(traques.some((t) => (t.acces || []).some((a) => a.autre)))}</div>`;
 }
 
 // ----------------------------------------------------------------------------
@@ -1033,7 +1033,8 @@ function dessinerCarteImpression(zone, spec, ctx) {
             groupe.addLayer(L.marker([p.lat, p.lng], { icon: iconeEchelle(iconePointCarte("🅿️", "#3a6b8a"), k) }));
         });
         (t.acces || []).forEach((a) => {
-            groupe.addLayer(L.marker([a.lat, a.lng], { icon: iconeEchelle(iconePointCarte("🚪", "#8a6d3a"), k) }));
+            const m = L.marker([a.lat, a.lng], { icon: iconeEchelle(iconeAcces(a), k) });
+            groupe.addLayer(a.autre ? nomSurCarte(m, a) : m);
         });
         const nbPostes = postesDeTraque(ctx, t).length;
         postesDeTraque(ctx, t).forEach((poste, index) => {

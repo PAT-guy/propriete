@@ -681,7 +681,7 @@ function majChampsSelonType(initial) {
     if (estPoint) {
         const traque = traquesEtat.find((t) => t.cle === document.getElementById("champ-traque-element").value) || traqueActive();
         const nombre = type === "poste" ? traque.postes.length : type === "parking" ? traque.parkings.length : traque.acces.filter((a) => !!a.autre === (type === "autre")).length;
-        champNom.placeholder = type === "autre" ? "ex : Mirador, point d'eau, maison" : `${TYPES_POINT[type].libelle} ${nombre + (edition.nouveau ? 1 : 0)}`;
+        champNom.placeholder = type === "autre" ? "ex : Mirador, point d'eau, maison (facultatif)" : `${TYPES_POINT[type].libelle} ${nombre + (edition.nouveau ? 1 : 0)}`;
     } else {
         champNom.placeholder = "ex : battue du matin, zone sud (facultatif)";
     }
@@ -725,7 +725,7 @@ function validerElement(evenement) {
         } else {
             const liste = type === "parking" ? traqueCible.parkings : traqueCible.acces;
             const rang = liste.filter((a) => !!a.autre === (type === "autre")).length + 1;
-            liste.push({ cle: ancien.cle || nouvelleCle(), nom: nomSaisi || `${TYPES_POINT[type].libelle} ${rang}`, lat, lng, ...(type === "autre" ? { autre: true } : {}) });
+            liste.push({ cle: ancien.cle || nouvelleCle(), nom: nomSaisi || (type === "autre" ? null : `${TYPES_POINT[type].libelle} ${rang}`), lat, lng, ...(type === "autre" ? { autre: true } : {}) });
         }
     } else {
         traqueCible.elements.push({
@@ -914,7 +914,7 @@ function redessinerLegende() {
 function libelleItem(categorie, item) {
     if (categorie === "poste") return `🎯 ${item.nom}`;
     if (categorie === "parking") return `🅿️ ${item.nom}`;
-    if (categorie === "acces") return `${item.autre ? "⭐" : "🚪"} ${item.nom}`;
+    if (categorie === "acces") return `${item.autre ? "⭐" : "🚪"} ${item.nom || "Autre"}`;
     if (item.type === "poste_mouvant") return `🚶 Poste mouvant${item.nom ? " : " + item.nom : ""}`;
     return `${(TYPES_ELEMENT[item.type] || {}).libelle || "Tracé"}${item.nom ? " : " + item.nom : ""}`;
 }

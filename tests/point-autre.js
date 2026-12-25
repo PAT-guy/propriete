@@ -22,16 +22,18 @@ const B='http://localhost:8123/'; let ok=0,ko=0; const errs=[]; const t=(n,c)=>{
  t('nom écrit sur la carte, tel quel', (await p.innerText('.etiquette-autre'))==='Mirador <b>nord</b>' && await p.locator('.forme-autre').count()===1);
  t('l\'accès existant ne change pas', await p.locator('.forme-acces').count()===1 && /🚪 Barrière/.test(await p.innerText('#fiche-traque')) && /⭐ Mirador/.test(await p.innerText('#fiche-traque')));
  t('légende', /Autre/.test(await p.innerText('#legende-plan')));
+ await p.click('[data-outil=point]'); await p.locator('#carte-plan').click({position:{x:420,y:330}}); await p.click('#choix-type label:has(input[value=autre])'); await p.locator('#modale-element button[type=submit]').click(); await p.waitForTimeout(200); await p.keyboard.press('Escape');
+ t('sans nom : figuré seul, « Autre » dans la liste', await p.locator('.forme-autre').count()===2 && await p.locator('.etiquette-autre').count()===1 && /⭐ Autre\s/.test(await p.innerText('#fiche-traque')) && !/null|Autre 1/.test(await p.innerText('#fiche-traque')));
  await p.screenshot({path:S+'/a-plan.png'});
  await p.click('#bouton-enregistrer-plan'); await p.waitForTimeout(600); await plan();
- t('conservé après enregistrement', await p.locator('.forme-autre').count()===1);
+ t('conservés après enregistrement', await p.locator('.forme-autre').count()===2 && await p.locator('.etiquette-autre').count()===1);
  await p.locator('.ligne-element',{hasText:'Mirador'}).click(); t('rouvert comme « Autre »', await p.isChecked('#choix-type input[value=autre]'));
- await p.click('#choix-type label:has(input[value=acces])'); await p.locator('#modale-element button[type=submit]').click(); await p.waitForTimeout(150); t('changé en accès', await p.locator('.forme-autre').count()===0 && await p.locator('.forme-acces').count()===2);
+ await p.click('#choix-type label:has(input[value=acces])'); await p.locator('#modale-element button[type=submit]').click(); await p.waitForTimeout(150); t('changé en accès', await p.locator('.forme-autre').count()===1 && await p.locator('.forme-acces').count()===2);
  await plan();   // sans enregistrer
  await p.goto(B+'pages/impression.html?id='+g.b+'&doc=fiche'); await p.waitForTimeout(1300);
- t('carte imprimée : figuré, nom et légende', await p.locator('.ib-carte-leaflet .forme-autre').count()===1 && /Mirador/.test(await p.innerText('.ib-carte-leaflet .etiquette-autre')) && /Autre/.test(await p.innerText('.ib-legende')));
+ t('carte imprimée : figuré, nom et légende', await p.locator('.ib-carte-leaflet .forme-autre').count()===2 && await p.locator('.ib-carte-leaflet .etiquette-autre').count()===1 && /Mirador/.test(await p.innerText('.ib-carte-leaflet .etiquette-autre')) && /Autre/.test(await p.innerText('.ib-legende')));
  await p.locator('.ib-carte-zone').first().screenshot({path:S+'/a-imprime.png'});
  await p.goto(B+`pages/consultation.html?battue=${g.b}&jeton=${g.j}`); await p.waitForTimeout(800);
- t('lien des chasseurs : figuré et nom', await p.locator('.forme-autre').count()===1 && /Mirador/.test(await p.innerText('.etiquette-autre')));
+ t('lien des chasseurs : figurés, un seul nom', await p.locator('.forme-autre').count()===2 && await p.locator('.etiquette-autre').count()===1 && /Mirador/.test(await p.innerText('.etiquette-autre')));
  t('aucune erreur JS', errs.length===0); console.log(errs); console.log(ok+' OK, '+ko+' FAIL'); await b.close();
 })();

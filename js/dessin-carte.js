@@ -18,7 +18,7 @@ function iconePointCarte(emoji, couleurFond) {
 
 /**
  * Accès, ou point « Autre » (mirador, point d'eau, maison…) : rangé avec les accès et marqué « autre: true ».
- * Un point « Autre » n'a de sens que par son nom : il est écrit à côté du figuré.
+ * Le nom d'un point « Autre » est facultatif ; s'il existe, il est écrit à côté du figuré.
  */
 function iconeAcces(a) {
     if (!a.autre) return iconePointCarte("➜", "#8a6d3a");
@@ -26,6 +26,7 @@ function iconeAcces(a) {
 }
 
 function nomSurCarte(marqueur, a) {
+    if (!a.nom) return marqueur;
     return marqueur.bindTooltip(echapper(a.nom), { permanent: true, direction: "right", offset: [12, 0], className: "etiquette-autre" });
 }
 

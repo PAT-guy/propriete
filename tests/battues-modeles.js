@@ -58,7 +58,7 @@ const t=(n,c)=>{(c?ok++:ko++);console.log((c?'OK  ':'FAIL ')+n);};
  await p.evaluate(()=>ouvrirCreationPrelevement());
  const opts=await p.locator('#champ-battue-prelevement option').allInnerTexts();
  t('prélèvements : battues datées seulement (pas de modèle)', opts.length===3 && !opts.some(o=>/undefined|Invalid/.test(o)));
- t('page Chasse sans onglet Battues', (await p.locator('.onglets button').allInnerTexts()).join('|')==='Chasseurs|Plan de chasse|Prélèvements');
+ t('page Chasse sans onglet Battues', (await p.locator('.onglets button').allInnerTexts()).join('|')==='Chasseurs|Plan de chasse|Prélèvements|Bilan de saison');
  // suppression d'un modèle
  await p.goto(B+'pages/battues.html'); await p.waitForTimeout(500);
  await p.locator('#corps-tableau-modeles tr',{hasText:'Modèle depuis battue'}).locator('summary[title="Autres actions"]').click(); await p.locator('#corps-tableau-modeles tr',{hasText:'Modèle depuis battue'}).locator('text=Supprimer').click(); await p.waitForTimeout(800);

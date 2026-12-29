@@ -31,6 +31,7 @@ let planEnEditionId = null;
 function onChangementOnglet(idOnglet) {
     if (idOnglet === "onglet-plan") chargerPlan();
     if (idOnglet === "onglet-prelevements") chargerPrelevements();
+    if (idOnglet === "onglet-bilan") chargerBilan();
 }
 
 function nomAffichePersonne(personne) {

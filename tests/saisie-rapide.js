@@ -87,10 +87,12 @@ const t=(n,c)=>{(c?ok++:ko++);console.log((c?'OK  ':'FAIL ')+n);};
  t('hors ligne : visibles dans la liste, marqués « en attente », compteur à jour', (await p.locator('#saisie-derniers .saisie-attente').count())===2 && (await p.locator('.saisie-animal:has-text("Biche") .compte').innerText()).startsWith('3'));
  t('hors ligne : rien n\'est encore en base', (await prelevements()).length===5);
  // rechargement de la page sans réseau (mode démo : données locales, page servie par le cache)
+ // l'émulation hors ligne ne vaut pas dès les premiers instants d'une page rechargée : on le force
+ await p.addInitScript(()=>{ if(sessionStorage.getItem('test_hors')) Object.defineProperty(Navigator.prototype,'onLine',{configurable:true,get:()=>!sessionStorage.getItem('test_hors')}); }); await p.evaluate(()=>sessionStorage.setItem('test_hors','1')); await p.evaluate(()=>Object.defineProperty(Navigator.prototype,'onLine',{configurable:true,get:()=>false}));
  await p.reload(); await p.waitForTimeout(1500);
  t('hors ligne : la page se rouvre avec la file d\'attente', (await p.locator('#saisie-derniers .saisie-attente').count())===2 && (await p.locator('#saisie-etat').innerText()).includes('2 en attente'));
  // retour du réseau
- await ctx.setOffline(false); await p.evaluate(()=>window.dispatchEvent(new Event('online'))); await p.waitForTimeout(1500);
+ await ctx.setOffline(false); await p.evaluate(()=>sessionStorage.removeItem('test_hors')); await p.evaluate(()=>window.dispatchEvent(new Event('online'))); await p.waitForTimeout(1500);
  const enBase=await prelevements();
  t('retour du réseau : les 2 prélèvements sont envoyés', enBase.length===7 && (await p.evaluate(()=>JSON.parse(localStorage.getItem('foret_file_prelevements')||'[]').length))===0);
  t('envoyés avec leur poste et leur chasseur', enBase.filter(x=>x.poste==='Poste 2' && x.chasseur_id===s.c2).length===2);

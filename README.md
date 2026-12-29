@@ -117,6 +117,10 @@ La suppression d'une traque n'est effective en base qu'à « Enregistrer le plan
 
 La page `demo.html` (https://pat-guy.github.io/propriete/demo.html) présente un domaine fictif complet : deux traques, douze postes, chasseurs inventés, livret, fiche et lien invité. Elle ne lit ni n'écrit rien dans la vraie base, et ce qu'elle garde sur l'appareil est rangé à part. « Quitter » revient au vrai site. Les données sont dans `donneesVitrine()` (js/mode-demo.js) ; la date de la battue se renouvelle toute seule.
 
+## Bilan de saison
+
+Page Chasse, onglet « Bilan de saison » : plan de chasse (attribution, prélevé, reste), journées passées et participation de chaque chasseur. « Imprimer » sort le bilan seul. « Exporter pour Excel » télécharge un fichier CSV, une ligne par animal prélevé.
+
 ## Sauvegarde et versions
 
 **Sauvegarde complète** (page Sauvegarde) : un bouton télécharge un fichier avec toutes les données (parcelles, chasseurs, battues, modèles, plans, prélèvements, chantiers...). Les documents déposés ne sont pas inclus. Le site rappelle de sauvegarder si la dernière date de plus de 30 jours. Pour rouvrir un fichier :

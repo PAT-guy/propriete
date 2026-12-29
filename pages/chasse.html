@@ -23,10 +23,11 @@
         </div>
     </div>
 
-    <div class="onglets">
+    <div class="onglets sans-impression">
         <button class="actif" data-onglet="onglet-chasseurs">Chasseurs</button>
         <button data-onglet="onglet-plan">Plan de chasse</button>
         <button data-onglet="onglet-prelevements">Prélèvements</button>
+        <button data-onglet="onglet-bilan">Bilan de saison</button>
     </div>
 
     <!-- Onglet Chasseurs -->
@@ -67,6 +68,18 @@
                 <tbody id="corps-tableau-prelevements"></tbody>
             </table>
         </div>
+    </div>
+
+    <!-- Onglet Bilan de saison -->
+    <div class="panneau-onglet" id="onglet-bilan">
+        <div class="barre-outils">
+            <label class="etiquette" for="champ-saison-bilan" style="margin:0;">Saison</label>
+            <select id="champ-saison-bilan" style="width:auto;"></select>
+            <span class="espace"></span>
+            <button class="bouton bouton-secondaire" id="bouton-export-bilan">Exporter pour Excel</button>
+            <button class="bouton bouton-principal" onclick="window.print()">Imprimer</button>
+        </div>
+        <div id="zone-bilan"></div>
     </div>
 </main>
 
@@ -153,5 +166,6 @@
 <script src="../js/onglets.js"></script>
 <script src="../js/categories.js"></script>
 <script src="../js/chasse.js"></script>
+<script src="../js/bilan.js"></script>
 </body>
 </html>

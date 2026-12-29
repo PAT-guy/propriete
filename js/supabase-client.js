@@ -18,9 +18,16 @@ function fetchSansEcritureHorsLigne(url, options) {
         alert("Pas de réseau : cette modification n'a pas été enregistrée. Réessaie quand la connexion est revenue.");
         return Promise.reject(new TypeError("Hors ligne"));
     }
+    const ecriture = methode !== "GET" && methode !== "HEAD";
     return fetch(url, options).then(async (reponse) => {
-        if (!reponse.ok && methode !== "GET" && methode !== "HEAD") await signalerEchecEcriture(reponse);
+        if (!reponse.ok && ecriture) await signalerEchecEcriture(reponse);
         return reponse;
+    }, (erreur) => {
+        // Réseau perdu alors que l'appareil se croit connecté. La saisie rapide met elle-même en attente.
+        if (ecriture && String(url).includes("/rest/v1/") && !window.location.pathname.endsWith("saisie.html")) {
+            alert("Le réseau a lâché : cette modification n'a peut-être pas été enregistrée. Vérifie et recommence.");
+        }
+        throw erreur;
     });
 }
 

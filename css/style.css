@@ -420,6 +420,7 @@ table.tableau-donnees tr:hover td { background-color: #f8f6ef; }
     body { background: white; padding: 0; }
     main.contenu { max-width: none; padding: 0; }
     .carte { border: none; padding: 0; }
+    .bilan-bloc { break-inside: avoid-page; }
 }
 
 /* ---------------------------------------------------------------------------

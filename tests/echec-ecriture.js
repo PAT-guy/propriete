@@ -16,5 +16,8 @@ const B='http://localhost:8123/'; let ok=0,ko=0; const t=(n,c)=>{(c?ok++:ko++);c
  await p.evaluate(()=>{ window.fetch=async()=>new Response('{}',{status:404}); });
  await p.evaluate(()=>fetchSansEcritureHorsLigne('https://x.supabase.co/rest/v1/chasseurs',{method:'GET'}));
  t('lecture, même en erreur : aucun message', messages.length===1);
+ messages.length=0;
+ await p.evaluate(async()=>{ window.fetch=()=>Promise.reject(new TypeError('Failed to fetch')); for(const [u,m] of [['rest/v1/chasseurs','POST'],['rest/v1/chasseurs','GET'],['auth/v1/token','POST']]) await fetchSansEcritureHorsLigne('https://x.supabase.co/'+u,{method:m}).catch(()=>{}); });
+ t('réseau perdu en pleine écriture : un seul message, rien pour une lecture ni la connexion', messages.length===1 && /réseau a lâché/.test(messages[0]));
  console.log(ok+' OK, '+ko+' FAIL'); await b.close();
 })();

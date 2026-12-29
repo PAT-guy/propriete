@@ -31,6 +31,8 @@ function cheminRacine() {
 }
 
 async function deconnexion() {
+    // Quitter la démonstration de vente ne doit ni déconnecter ni vider le vrai site.
+    if (DEMO_VITRINE) { window.location.href = cheminRacine() + "index.html?demo=0"; return; }
     // Les données mises en cache pour le hors ligne ne doivent pas survivre à la session.
     if (window.caches) await caches.delete("foret-donnees-v1");
     await clientSupabase.auth.signOut();

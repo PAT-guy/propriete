@@ -54,7 +54,7 @@ function afficherBandeauHorsLigne() {
 
 function afficherBandeauDemoSiBesoin() {
     afficherBandeauHorsLigne();
-    if (!modeDemonstrationActif()) return;
+    if (!modeDemonstrationActif() || DEMO_VITRINE) return;   // la démonstration de vente a son propre bandeau
     const bandeau = document.createElement("div");
     bandeau.className = "sans-impression";
     bandeau.style.cssText =

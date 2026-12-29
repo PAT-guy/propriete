@@ -1,0 +1,50 @@
+// La démonstration de vente : complète, et étanche vis-à-vis du vrai site.
+const { chromium } = require('playwright');
+const L = process.argv[2] + '/node_modules'; const S = process.argv[3];
+const map = {'leaflet@1.9.4/dist/leaflet.js':L+'/leaflet/dist/leaflet.js','leaflet@1.9.4/dist/leaflet.css':L+'/leaflet/dist/leaflet.css','leaflet-draw@1.0.4/dist/leaflet.draw.js':L+'/leaflet-draw/dist/leaflet.draw.js','leaflet-draw@1.0.4/dist/leaflet.draw.css':L+'/leaflet-draw/dist/leaflet.draw.css','@supabase/supabase-js@2':L+'/@supabase/supabase-js/dist/umd/supabase.js'};
+const B='http://localhost:8123/'; let ok=0,ko=0; const t=(n,c)=>{(c?ok++:ko++);console.log((c?'OK  ':'FAIL ')+n);};
+(async()=>{
+ const b=await chromium.launch(); const errs=[];
+ const ctx=await b.newContext({viewport:{width:1366,height:900},serviceWorkers:'block'});
+ await ctx.route(/unpkg\.com/, r=>{const u=r.request().url();const k=Object.keys(map).find(k=>u.includes(k));k?r.fulfill({path:map[k]}):r.abort();});
+ await ctx.route(/geopf\.fr/, r=>r.abort());
+ const p=await ctx.newPage(); p.on('pageerror',e=>errs.push(e.message)); p.on('dialog',d=>d.accept());
+ await p.goto(B+'index.html');   // des données « vraies » sur l'appareil, à ne pas toucher
+ await p.evaluate(()=>{ localStorage.setItem('foret_file_prelevements','VRAI'); localStorage.setItem('foret_impression_modele_livret','VRAI'); });
+ const aller=async(sel)=>{ await p.goto(B+'demo.html'); await p.click(sel); await p.waitForTimeout(1200); };
+ await p.goto(B+'demo.html'); await p.screenshot({path:S+'/v-accueil.png',fullPage:true});
+ await aller('a[href*="consultation"]');
+ const noms=await p.locator('#champ-mon-nom option').allInnerTexts();
+ t('lien invité : douze chasseurs à choisir', noms.length===13);
+ await p.selectOption('#champ-mon-nom','Claire Vasseur'); await p.waitForTimeout(400);
+ const poste=await p.innerText('#mes-postes');
+ t('poste, véhicule et zone de tir pour les deux traques', /Poste 2/.test(poste) && /Land Rover/.test(poste) && /Zone de tir en vert/.test(poste));
+ t('bandeau de démonstration', await p.locator('#bandeau-vitrine').count()===1);
+ await p.screenshot({path:S+'/v-invite.png',fullPage:true});
+ await aller('a[href*="doc=livret"]'); t('livret rempli', /Trois Étangs/.test(await p.innerText('body')) && await p.locator('.ib-carte-leaflet').count()>0);
+ const deb=await p.evaluate(()=>[...document.querySelectorAll('.ib-face-contenu.deborde')].length); t('livret : aucune face qui dépasse', deb===0);
+ await p.screenshot({path:S+'/v-livret.png',fullPage:true});
+ await aller('a[href*="doc=fiche"]'); t('fiche remplie', /Vasseur/.test(await p.innerText('body')));
+ t('fiche : aucune face qui dépasse', await p.locator('.ib-face-contenu.deborde').count()===0);
+ await p.screenshot({path:S+'/v-fiche.png',fullPage:true});
+ await aller('a[href*="plan-battue"]'); t('plan : deux traques, six postes affichés', await p.evaluate(()=>traquesEtat.length===2 && traquesEtat.every(x=>x.postes.length===6)));
+ await p.screenshot({path:S+'/v-plan.png'});
+ await aller('a[href*="chasse.html"]'); t('chasseurs', await p.locator('#corps-tableau-chasseurs tr').count()===14);
+ await aller('.tout'); t('battue à venir et modèle', /Chênes et Pinède/.test(await p.innerText('body')) && /Trois Étangs/.test(await p.innerText('body')));
+ await p.screenshot({path:S+'/v-battues.png'});
+ // nouvel onglet depuis le menu d'impression : reste dans la démonstration
+ await p.locator('details.menu-actions summary',{hasText:'Imprimer'}).first().click(); await p.waitForTimeout(150);
+ const [n]=await Promise.all([ctx.waitForEvent('page'), p.locator('a[href*="doc=livret"]:visible').first().click()]); await n.waitForTimeout(1200);
+ t('nouvel onglet : toujours la démonstration', /Trois Étangs/.test(await n.innerText('body')) && await n.locator('#bandeau-vitrine').count()===1); await n.close();
+ const cles=await p.evaluate(()=>{ const l=[]; for(let i=0;i<localStorage.length;i++) l.push(localStorage.key(i)); return l; });
+ t('rangé à part', cles.includes('vitrine:foret_demo_donnees_v1') && !cles.includes('foret_demo_donnees_v1'));
+ await p.click('#bandeau-vitrine a[href*="demo=0"]'); await p.waitForTimeout(800);
+ t('Quitter : retour au site, sans bandeau, données intactes', await p.locator('#bandeau-vitrine').count()===0 && await p.evaluate(()=>localStorage.getItem('foret_file_prelevements')==='VRAI' && localStorage.getItem('foret_impression_modele_livret')==='VRAI'));
+ const tel=await b.newContext({viewport:{width:390,height:844},serviceWorkers:'block'});
+ await tel.route(/unpkg\.com/, r=>{const u=r.request().url();const k=Object.keys(map).find(k=>u.includes(k));k?r.fulfill({path:map[k]}):r.abort();}); await tel.route(/geopf\.fr/, r=>r.abort());
+ const m=await tel.newPage(); m.on('pageerror',e=>errs.push(e.message)); await m.goto(B+'demo.html');
+ t('téléphone : la page de découverte ne déborde pas', await m.evaluate(()=>document.documentElement.scrollWidth<=390));
+ await m.screenshot({path:S+'/v-tel.png'});
+ t('aucune erreur JS', errs.length===0); if(errs.length) console.log(errs);
+ console.log(ok+' OK, '+ko+' FAIL'); await b.close();
+})().catch(e=>{console.log('FAIL '+e.message);process.exit(1)});

@@ -12,6 +12,30 @@
  * minimal (fichiers encodés en base64 dans localStorage).
  */
 
+/**
+ * Démonstration de vente : « ?demo=1 » dans l'adresse ouvre, dans cet onglet seulement, un domaine fictif
+ * complet, sans toucher au vrai site. « ?demo=0 » en sort. Tout ce qui est gardé sur l'appareil
+ * (clés « foret_… ») est rangé à part, pour ne rien mélanger avec les vraies données.
+ */
+const DEMO_VITRINE = (() => {
+    try {
+        const choix = new URLSearchParams(window.location.search).get("demo");
+        if (choix === "0") sessionStorage.removeItem("foret_vitrine");
+        else if (choix !== null) sessionStorage.setItem("foret_vitrine", "1");
+        return sessionStorage.getItem("foret_vitrine") === "1";
+    } catch (e) { return false; }
+})();
+
+if (DEMO_VITRINE) {
+    ["getItem", "setItem", "removeItem"].forEach((nom) => {
+        const origine = Storage.prototype[nom];
+        Storage.prototype[nom] = function (cle, ...reste) {
+            const aPart = this === window.localStorage && String(cle).startsWith("foret_");
+            return origine.call(this, aPart ? `vitrine:${cle}` : cle, ...reste);
+        };
+    });
+}
+
 const CLE_STOCKAGE_DEMO = "foret_demo_donnees_v1";
 const CLE_SESSION_DEMO = "foret_demo_session_v1";
 const COMPTE_DEMO = { email: "demo@foret.local", motDePasse: "demo" };
@@ -26,7 +50,16 @@ function genererIdentifiant() {
 
 function chargerDonneesDemo() {
     const brut = localStorage.getItem(CLE_STOCKAGE_DEMO);
-    if (brut) return JSON.parse(brut);
+    if (brut) {
+        const gardees = JSON.parse(brut);
+        // la démonstration de vente se renouvelle quand sa prochaine battue est passée
+        if (!DEMO_VITRINE || gardees.vitrine_jusquau >= new Date().toISOString().slice(0, 10)) return gardees;
+    }
+    if (DEMO_VITRINE) {
+        const vitrine = donneesVitrine();
+        sauvegarderDonneesDemo(vitrine);
+        return vitrine;
+    }
 
     const especesDepart = ["Chevreuil", "Sanglier", "Cerf", "Daim", "Renard", "Lièvre", "Faisan"]
         .map((nom) => ({ id: genererIdentifiant(), nom }));
@@ -279,5 +312,134 @@ class ClientSupabaseDemo {
 }
 
 function modeDemonstrationActif() {
-    return CONFIG_SUPABASE_URL.includes("VOTRE-PROJET") || CONFIG_SUPABASE_ANON_KEY.includes("VOTRE_CLE");
+    return DEMO_VITRINE || CONFIG_SUPABASE_URL.includes("VOTRE-PROJET") || CONFIG_SUPABASE_ANON_KEY.includes("VOTRE_CLE");
+}
+
+// ----------------------------------------------------------------------------
+// Démonstration de vente : domaine, chasseurs et téléphones sont inventés
+// (les numéros 06 39 98 … sont réservés à la fiction).
+// ----------------------------------------------------------------------------
+
+const JETON_VITRINE = "de300000-0000-4000-8000-000000000001";
+
+function donneesVitrine() {
+    const jour = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
+    let prochain = 10;
+    while (new Date(jour(prochain)).getDay() !== 6) prochain++;   // un samedi
+    const saison = (() => { const d = new Date(jour(prochain)); const a = d.getFullYear(); return d.getMonth() >= 6 ? `${a}-${a + 1}` : `${a - 1}-${a}`; })();
+    const cree = new Date().toISOString();
+    const avec = (id, o) => ({ id, created_at: cree, ...o });
+
+    const chasseurs = [["Delorme", "Antoine"], ["Vasseur", "Claire"], ["Morel", "Julien"], ["Lancelot", "Hubert"],
+        ["Perrin", "Sophie"], ["Garnier", "Marc"], ["Roussel", "Élise"], ["Chevalier", "Paul"], ["Marchand", "Louis"],
+        ["Fontaine", "Camille"], ["Aubert", "Nicolas"], ["Besson", "Henri"], ["Carpentier", "Jeanne"], ["Dumas", "Olivier"]]
+        .map(([nom, prenom], i) => avec(`vit-ch${i + 1}`, { nom, prenom, actif: true, telephone: `06 39 98 ${String(10 + i)} ${String(40 + i)}`,
+            numero_permis: `DEMO-${1001 + i}`, assurance_assureur: "Assureur (exemple)", assurance_numero_contrat: `EX-${500 + i}`,
+            assurance_validite: jour(i === 12 ? -20 : 200) }));
+
+    const categories = [["Chevreuil", "2", ["Chevreuil", "Chevrette", "Chevrillard"]], ["Cerf -8", "6"], ["Cerf +8", "6"],
+        ["Biche", "4"], ["Jeune", "3"], ["Sanglier", ""], ["Renard", ""]]
+        .map(([nom, sonnerie, precisions], i) => avec(`vit-cat${i + 1}`, { nom, sonnerie, precisions: precisions || null, ordre: i + 1 }));
+    const planJour = [["vit-cat1", 3], ["vit-cat4", 2], ["vit-cat5", 2], ["vit-cat6", null], ["vit-cat7", null]]
+        .map(([id, nombre]) => ({ id, autorise: true, nombre, choix: [] }));
+
+    const rectangle = (lat, lng) => [[lat + 0.0018, lng - 0.0033], [lat + 0.0021, lng + 0.0030], [lat - 0.0017, lng + 0.0034], [lat - 0.0019, lng - 0.0030]];
+    const zoneA = rectangle(47.5600, 1.5050), zoneB = rectangle(47.5600, 1.5160);
+    const parcelles = [["vit-p1", "Les Grands Chênes", zoneA, 47.5600, 1.5050, 24.6, "Chênaie"], ["vit-p2", "La Pinède", zoneB, 47.5600, 1.5160, 23.1, "Pins sylvestres"]]
+        .map(([id, nom, contour, lat, lng, surface_ha, type_peuplement]) => avec(id, { nom, contour, centre: { lat, lng }, surface_ha, type_peuplement, commune: "Sologne (exemple)", proprietaire_id: null }));
+
+    const element = (id, type, forme, points, nom) => ({ id, type, forme, points, nom: nom || null, notes: null, fleche: type === "sens" || type === "rabatteurs" });
+    const traques = [], postes = [];
+    const traque = (battue, numero, prefixe, o, positions, chasseursDe) => {
+        const id = `${prefixe}-t${numero}`;
+        traques.push(avec(id, { battue_id: battue, numero, notes: null, plan_jour: null, mouvement: null, ligne_rabatteurs: null, ...o }));
+        positions.forEach(([lat, lng], i) => postes.push(avec(`${id}-p${i + 1}`, { traque_id: id, poste_id: null, nom: `Poste ${i + 1}`, lat, lng,
+            chasseur_id: chasseursDe ? chasseursDe[i] : null })));
+    };
+    const journee = (battue, prefixe, attribuer) => {
+        traque(battue, 1, prefixe, {
+            nom: "Les Grands Chênes", parcelle_id: "vit-p1", conducteur: "Marc Garnier", chef_de_ligne: "Hubert Lancelot",
+            vehicules: "Land Rover|1 à 3|Marc Garnier\nPick-up|4 à 6|Paul Chevalier",
+            elements: [element("a-zone", "zone", "polygone", zoneA), element("a-rab", "rabatteurs", "ligne", [[47.5615, 1.5024], [47.5585, 1.5025]]),
+                element("a-sens", "sens", "ligne", [[47.5600, 1.5030], [47.5601, 1.5066]])],
+            parkings: [{ nom: "Pavillon de chasse", lat: 47.5568, lng: 1.5052 }],
+            acces: [{ nom: "Barrière sud", lat: 47.5576, lng: 1.5082 }, { nom: "Mirador", lat: 47.5628, lng: 1.5035, autre: true }],
+        }, [[47.5617, 1.5084], [47.5608, 1.5085], [47.5598, 1.5086], [47.5588, 1.5087], [47.56225, 1.5055], [47.56215, 1.5038]],
+        attribuer && ["vit-ch1", "vit-ch2", "vit-ch3", "vit-ch5", "vit-ch6", "vit-ch7"]);
+        traque(battue, 2, prefixe, {
+            nom: "La Pinède", parcelle_id: "vit-p2", conducteur: "Paul Chevalier", chef_de_ligne: "Antoine Delorme",
+            vehicules: "Land Rover|1 à 3|Marc Garnier\nPick-up|4 à 6|Paul Chevalier",
+            elements: [element("b-zone", "zone", "polygone", zoneB), element("b-rab", "rabatteurs", "ligne", [[47.5615, 1.5187], [47.5586, 1.5188]]),
+                element("b-sens", "sens", "ligne", [[47.5601, 1.5183], [47.5600, 1.5144]])],
+            parkings: [{ nom: "Carrefour de la Pinède", lat: 47.5568, lng: 1.5150 }], acces: [],
+        }, [[47.5616, 1.5124], [47.5607, 1.5125], [47.5597, 1.5126], [47.5587, 1.5127], [47.5578, 1.5148], [47.5579, 1.5170]],
+        attribuer && ["vit-ch8", "vit-ch9", "vit-ch10", "vit-ch11", "vit-ch12", "vit-ch14"]);
+    };
+    journee("vit-battue", "vit-a", true);
+    journee("vit-passee", "vit-b", true);
+    journee("vit-modele", "vit-c", false);
+
+    const battue = (id, o) => avec(id, { est_modele: false, nom_modele: null, secteur: "Domaine des Trois Étangs", parcelle_id: null,
+        responsable_id: "vit-ch4", lieu_rdv: "Pavillon de chasse", heure_rdv: "08:30", plan_jour: planJour,
+        regles_securite: typeof MODELE_REGLES_SECURITE === "string" ? MODELE_REGLES_SECURITE : null,
+        instructions: "- Café au pavillon à partir de 8 h.\n- Rond à 8 h 30, départ des véhicules à 9 h.\n- Déjeuner au pavillon entre les deux traques.",
+        notes: null, parkings: null, postes: null, contour: null, jeton_lecture: `${id}-jeton`, ...o });
+    const invites = ["1", "2", "3", "5", "6", "7", "8", "9", "10", "11", "12", "14"].map((n) => `vit-ch${n}`);
+
+    return {
+        vitrine_jusquau: jour(prochain),
+        proprietaires: [], essences_parcelle: [], cotisations: [], factures: [], baux_chasse: [], documents: [],
+        postes_chasse: [], versions_plan: [], modeles_impression: [],
+        especes_gibier: ["Chevreuil", "Sanglier", "Cerf", "Daim", "Renard", "Lièvre", "Faisan"].map((nom, i) => avec(`vit-e${i}`, { nom })),
+        chasseurs, categories_chasse: categories, parcelles, traques, postes_traque: postes,
+        battues: [battue("vit-battue", { date_battue: jour(prochain), jeton_lecture: JETON_VITRINE }),
+            battue("vit-passee", { date_battue: jour(-21) }),
+            battue("vit-modele", { date_battue: null, est_modele: true, nom_modele: "Chênes et Pinède", responsable_id: null })],
+        participants_battue: ["vit-battue", "vit-passee"].flatMap((b) => invites.map((c, i) => avec(`${b}-part${i}`, { battue_id: b, chasseur_id: c, poste: null }))),
+        plans_chasse: [["vit-cat1", 14], ["vit-cat2", 2], ["vit-cat3", 1], ["vit-cat4", 6], ["vit-cat5", 6]]
+            .map(([categorie_id, attribution], i) => avec(`vit-plan${i}`, { saison, categorie_id, espece_id: null, attribution, notes: null })),
+        prelevements: [["vit-cat1", 1, "vit-ch2", "Femelle"], ["vit-cat6", 1, "vit-ch3", "Mâle"], ["vit-cat6", 1, "vit-ch5", "Femelle"],
+            ["vit-cat4", 2, "vit-ch9", "Femelle"], ["vit-cat1", 2, "vit-ch11", "Mâle"]]
+            .map(([categorie_id, t, chasseur_id, sexe], i) => avec(`vit-prel${i}`, { date_prelevement: jour(-21), saison, categorie_id, espece_id: null,
+                chasseur_id, battue_id: "vit-passee", traque_id: `vit-b-t${t}`, sexe, poids_kg: null, poste: null, commentaire: null })),
+        prestataires: [avec("vit-presta", { nom: "Entreprise forestière (exemple)", specialite: "Débardage", contact: null, telephone: "06 39 98 70 70", email: null, notes: null })],
+        chantiers: [avec("vit-chantier1", { titre: "Éclaircie de la Pinède", type_travaux: "Éclaircie", statut: "Planifié", parcelle_id: "vit-p2",
+                prestataire_id: "vit-presta", date_debut: jour(75), date_fin_prevue: jour(105), cout_estime: 4200 }),
+            avec("vit-chantier2", { titre: "Entretien des layons", type_travaux: "Entretien", statut: "Terminé", parcelle_id: "vit-p1",
+                prestataire_id: "vit-presta", date_debut: jour(-90), date_fin_reelle: jour(-80), cout_reel: 950 })],
+    };
+}
+
+if (DEMO_VITRINE) {
+    try {
+        localStorage.setItem(CLE_SESSION_DEMO, JSON.stringify({ user: { email: COMPTE_DEMO.email } }));
+        if (!localStorage.getItem("foret_derniere_sauvegarde")) localStorage.setItem("foret_derniere_sauvegarde", new Date().toISOString());
+    } catch (e) { /* stockage indisponible */ }
+
+    // Un document ouvert dans un nouvel onglet reste dans la démonstration.
+    document.addEventListener("click", (e) => {
+        const a = e.target.closest && e.target.closest('a[target="_blank"]');
+        if (!a || new URL(a.href).origin !== window.location.origin) return;
+        const adresse = new URL(a.href);
+        adresse.searchParams.set("demo", "1");
+        a.href = adresse.href;
+    }, true);
+
+    document.addEventListener("DOMContentLoaded", () => {
+        const racine = window.location.pathname.includes("/pages/") ? "../" : "";
+        const bandeau = document.createElement("div");
+        bandeau.id = "bandeau-vitrine";
+        bandeau.className = "sans-impression";
+        bandeau.style.cssText = "background:#b8892f; color:#1f2a1c; text-align:center; padding:8px; font-size:13px; font-weight:600;";
+        bandeau.innerHTML = `Démonstration, domaine fictif. Vos essais restent sur cet appareil.
+            <a href="${racine}demo.html" style="color:inherit; margin-left:10px;">Visite guidée</a>
+            <a href="#" data-recommencer style="color:inherit; margin-left:10px;">Recommencer</a>
+            <a href="${racine}index.html?demo=0" style="color:inherit; margin-left:10px;">Quitter</a>`;
+        bandeau.querySelector("[data-recommencer]").addEventListener("click", (e) => {
+            e.preventDefault();
+            localStorage.removeItem(CLE_STOCKAGE_DEMO);
+            window.location.href = `${racine}demo.html`;
+        });
+        document.body.prepend(bandeau);
+    });
 }

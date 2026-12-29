@@ -113,6 +113,10 @@ La suppression d'une traque n'est effective en base qu'à « Enregistrer le plan
 - **Deux appareils** : si le plan a été modifié ailleurs depuis son ouverture, le site prévient avant d'écraser. L'autre version est gardée dans « Versions ».
 - **Lien des chasseurs en forêt** : après une première ouverture avec du réseau, le lien s'ouvre sans réseau, avec la date de la copie affichée. Seules les parties de carte déjà regardées sont disponibles.
 
+## Démonstration pour les futurs clients
+
+La page `demo.html` (https://pat-guy.github.io/propriete/demo.html) présente un domaine fictif complet : deux traques, douze postes, chasseurs inventés, livret, fiche et lien invité. Elle ne lit ni n'écrit rien dans la vraie base, et ce qu'elle garde sur l'appareil est rangé à part. « Quitter » revient au vrai site. Les données sont dans `donneesVitrine()` (js/mode-demo.js) ; la date de la battue se renouvelle toute seule.
+
 ## Sauvegarde et versions
 
 **Sauvegarde complète** (page Sauvegarde) : un bouton télécharge un fichier avec toutes les données (parcelles, chasseurs, battues, modèles, plans, prélèvements, chantiers...). Les documents déposés ne sont pas inclus. Le site rappelle de sauvegarder si la dernière date de plus de 30 jours. Pour rouvrir un fichier :

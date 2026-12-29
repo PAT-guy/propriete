@@ -436,7 +436,7 @@ function nouvelIdentifiant() {
 
 function adresseConsultation() {
     const base = new URL("consultation.html", window.location.href);
-    return `${base.origin}${base.pathname}?battue=${battueCourante.id}&jeton=${battueCourante.jeton_lecture}`;
+    return `${base.origin}${base.pathname}?${DEMO_VITRINE ? "demo=1&" : ""}battue=${battueCourante.id}&jeton=${battueCourante.jeton_lecture}`;
 }
 
 async function ouvrirLienConsultation() {

@@ -78,12 +78,12 @@ function injecterModaleCategories() {
             </table>
             <div style="display:flex; gap:6px; margin-top:12px; flex-wrap:wrap; align-items:center;">
                 <select id="select-espece-courante" style="flex:1; min-width:160px;"></select>
-                <button type="button" class="bouton bouton-secondaire" onclick="ajouterEspeceCourante()">Ajouter cette espèce</button>
-                <button type="button" class="bouton bouton-secondaire" onclick="ajouterCategorie()">Ajouter une catégorie</button>
+                <button type="button" class="bouton bouton-secondaire" data-clic="ajouterEspeceCourante()">Ajouter cette espèce</button>
+                <button type="button" class="bouton bouton-secondaire" data-clic="ajouterCategorie()">Ajouter une catégorie</button>
             </div>
             <div class="actions-modale">
                 <span class="espace"></span>
-                <button type="button" class="bouton bouton-principal" onclick="fermerCategories()">Terminer</button>
+                <button type="button" class="bouton bouton-principal" data-clic="fermerCategories()">Terminer</button>
             </div>
         </div>
     </div>`);
@@ -106,13 +106,13 @@ function afficherCategories() {
         ? '<tr><td colspan="4" style="text-align:center; color:#888;">Aucune catégorie.</td></tr>'
         : categoriesCache.map((c, i) => `
         <tr data-id="${c.id}">
-            <td><input type="text" class="cat-nom" value="${echapper(c.nom)}" onchange="majCategorie('${c.id}')" style="padding:4px 6px;"></td>
-            <td><input type="text" class="cat-sonnerie" value="${echapper(c.sonnerie)}" onchange="majCategorie('${c.id}')" style="padding:4px 6px;"></td>
-            <td><input type="text" class="cat-precisions" value="${echapper((c.precisions || []).join(", "))}" placeholder="facultatif" onchange="majCategorie('${c.id}')" style="padding:4px 6px;"></td>
+            <td><input type="text" class="cat-nom" value="${echapper(c.nom)}" data-change="majCategorie('${c.id}')" style="padding:4px 6px;"></td>
+            <td><input type="text" class="cat-sonnerie" value="${echapper(c.sonnerie)}" data-change="majCategorie('${c.id}')" style="padding:4px 6px;"></td>
+            <td><input type="text" class="cat-precisions" value="${echapper((c.precisions || []).join(", "))}" placeholder="facultatif" data-change="majCategorie('${c.id}')" style="padding:4px 6px;"></td>
             <td style="white-space:nowrap; text-align:right;">
-                <button type="button" class="bouton bouton-secondaire" style="padding:2px 6px;" onclick="deplacerCategorie('${c.id}', -1)" ${i === 0 ? "disabled" : ""}>▲</button>
-                <button type="button" class="bouton bouton-secondaire" style="padding:2px 6px;" onclick="deplacerCategorie('${c.id}', 1)" ${i === categoriesCache.length - 1 ? "disabled" : ""}>▼</button>
-                <button type="button" class="bouton bouton-danger" style="padding:2px 6px;" onclick="supprimerCategorie('${c.id}')" title="Supprimer cette ligne" aria-label="Supprimer">×</button>
+                <button type="button" class="bouton bouton-secondaire" style="padding:2px 6px;" data-clic="deplacerCategorie('${c.id}', -1)" ${i === 0 ? "disabled" : ""}>▲</button>
+                <button type="button" class="bouton bouton-secondaire" style="padding:2px 6px;" data-clic="deplacerCategorie('${c.id}', 1)" ${i === categoriesCache.length - 1 ? "disabled" : ""}>▼</button>
+                <button type="button" class="bouton bouton-danger" style="padding:2px 6px;" data-clic="supprimerCategorie('${c.id}')" title="Supprimer cette ligne" aria-label="Supprimer">×</button>
             </td>
         </tr>`).join("");
 }

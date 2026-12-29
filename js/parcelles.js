@@ -309,7 +309,7 @@ function filtrerTableauParcelles() {
 
     corps.innerHTML = visibles.map((p) => {
         return `
-            <tr style="cursor:pointer;" onclick="selectionnerParcelle('${p.id}')">
+            <tr style="cursor:pointer;" data-clic="selectionnerParcelle('${p.id}')">
                 <td data-etiquette="Nom"><strong>${echapper(p.nom)}</strong></td>
                 <td data-etiquette="Commune">${echapper(p.commune)}</td>
                 <td data-etiquette="Surface">${p.surface_ha ? hectares(p.surface_ha) : ""}</td>
@@ -401,7 +401,7 @@ async function chargerEssences(parcelleId) {
             <td data-etiquette="Essence">${echapper(e.essence)}</td>
             <td data-etiquette="Surface">${e.surface_ha ? hectares(e.surface_ha) : ""}</td>
             <td data-etiquette="Âge">${e.age_moyen ? e.age_moyen + " ans" : ""}</td>
-            <td data-etiquette=""><button class="bouton bouton-danger" style="padding:4px 8px;" onclick="supprimerEssence('${e.id}')">Retirer</button></td>
+            <td data-etiquette=""><button class="bouton bouton-danger" style="padding:4px 8px;" data-clic="supprimerEssence('${e.id}')">Retirer</button></td>
         </tr>
     `).join("");
 }

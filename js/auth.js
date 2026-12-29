@@ -36,6 +36,8 @@ async function deconnexion() {
     // Les données mises en cache pour le hors ligne ne doivent pas survivre à la session.
     if (window.caches) await caches.delete("foret-donnees-v1");
     localStorage.removeItem(CLE_IDENTITE);
+    // La saisie rapide garde une copie des chasseurs. Les animaux en attente d'envoi, eux, restent.
+    Object.keys(localStorage).filter((k) => k.startsWith("foret_saisie_donnees_")).forEach((k) => localStorage.removeItem(k));
     await clientSupabase.auth.signOut();
     window.location.href = cheminRacine() + "index.html";
 }
@@ -55,7 +57,7 @@ function injecterNavigation(pageActiveFichier) {
         <header class="barre-haut">
             <span class="titre"></span>
             <span class="actions-haut"><a class="bouton-deconnexion" href="${racine}pages/domaine.html">Mon domaine</a>
-            <button class="bouton-deconnexion" onclick="deconnexion()">Déconnexion</button></span>
+            <button class="bouton-deconnexion" data-clic="deconnexion()">Déconnexion</button></span>
         </header>
         <nav class="navigation">${liensNav}</nav>
     `;

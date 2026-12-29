@@ -1,0 +1,6 @@
+# Règles envoyées par l'hébergeur (Cloudflare Pages). GitHub Pages ignore ce fichier.
+/*
+  Content-Security-Policy: frame-ancestors 'none'
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: geolocation=(self), camera=(), microphone=(), payment=()

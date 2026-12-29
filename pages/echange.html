@@ -2,6 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://data.geopf.fr; font-src 'self'; connect-src 'self' https://hckivtxhybuwgowvkosz.supabase.co https://data.geopf.fr https://geo.api.gouv.fr https://apicarto.ign.fr; manifest-src 'self'; worker-src 'self'; form-action 'self'; base-uri 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Échange de battue, Forêt &amp; Chasse</title>
 <link rel="stylesheet" href="../css/style.css">
@@ -50,7 +51,8 @@
     <div id="resultat-echange"></div>
 </main>
 
-<script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+<script src="../bibliotheques/supabase/supabase.js"></script>
+<script src="../js/actions.js"></script>
 <script src="../js/config.js"></script>
 <script src="../js/mode-demo.js"></script>
 <script src="../js/supabase-client.js"></script>

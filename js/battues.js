@@ -162,9 +162,9 @@ function actionsBattue(b, jourJ) {
             <a href="impression.html?id=${b.id}&doc=livret" target="_blank">Livret A4 plié <small>à donner aux chasseurs</small></a>
             <a href="impression.html?id=${b.id}&doc=fiche" target="_blank">Fiche de gestion <small>pour l'organisateur</small></a>`)}
         ${menuActions("⋯", `
-            <button type="button" onclick="ouvrirModificationBattue('${b.id}')">Participants et infos</button>
-            <button type="button" onclick="enregistrerCommeModele('${b.id}')">Enregistrer comme modèle</button>
-            <button type="button" class="danger" onclick="supprimerBattue('${b.id}')">Supprimer</button>`, { titre: "Autres actions" })}`;
+            <button type="button" data-clic="ouvrirModificationBattue('${b.id}')">Participants et infos</button>
+            <button type="button" data-clic="enregistrerCommeModele('${b.id}')">Enregistrer comme modèle</button>
+            <button type="button" class="danger" data-clic="supprimerBattue('${b.id}')">Supprimer</button>`, { titre: "Autres actions" })}`;
 }
 
 function afficherProchaine() {
@@ -213,11 +213,11 @@ function afficherModeles() {
             <td data-etiquette="Postes">${nbPostesDe(m.id)}</td>
             <td data-etiquette="">
                 <div class="actions-battue compactes">
-                    <button class="bouton bouton-principal" onclick="ouvrirNouvelleBattue('${m.id}')">Créer une battue</button>
+                    <button class="bouton bouton-principal" data-clic="ouvrirNouvelleBattue('${m.id}')">Créer une battue</button>
                     <a class="bouton bouton-secondaire" href="plan-battue.html?id=${m.id}">Plan</a>
                     ${menuActions("⋯", `
-                        <button type="button" onclick="ouvrirModificationBattue('${m.id}')">Modifier les informations</button>
-                        <button type="button" class="danger" onclick="supprimerBattue('${m.id}')">Supprimer</button>`, { titre: "Autres actions" })}
+                        <button type="button" data-clic="ouvrirModificationBattue('${m.id}')">Modifier les informations</button>
+                        <button type="button" class="danger" data-clic="supprimerBattue('${m.id}')">Supprimer</button>`, { titre: "Autres actions" })}
                 </div>
             </td>
         </tr>
@@ -362,6 +362,11 @@ function remplirListeParticipantsCochables(idsCoches) {
             ${echapper(nomAffichePersonne(c))}
         </label>
     `).join("");
+}
+
+function reprendreTextesTypes() {
+    document.getElementById("champ-securite-battue").value = MODELE_REGLES_SECURITE;
+    document.getElementById("champ-instructions-battue").value = MODELE_INSTRUCTIONS;
 }
 
 function ouvrirCreationBattue(date) {

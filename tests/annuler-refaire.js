@@ -48,7 +48,7 @@ const t=(n,c)=>{(c?ok++:ko++);console.log((c?'OK  ':'FAIL ')+n);};
  await p.keyboard.press('Control+z'); await p.waitForTimeout(200);
  t('Ctrl+Z : le poste revient à sa place', Math.abs((await etat()).lat-avant)<1e-9);
  // 4. saisie dans un champ : regroupée en une action, et Ctrl+Z dans le champ ne déclenche pas l'annulation de l'application
- const champNom=p.locator('#fiche-traque input[oninput*="\'nom\'"]');
+ const champNom=p.locator('#fiche-traque input[data-saisie*="\'nom\'"]');
  await champNom.fill('Premier'); await champNom.pressSequentially(' puis suite',{delay:20}); await p.waitForTimeout(200);
  t('nom de traque modifié', (await etat()).nom==='Premier puis suite');
  const tailleAvant=await p.evaluate(()=>pileAnnuler.length);

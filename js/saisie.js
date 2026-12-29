@@ -279,7 +279,7 @@ function majEtat() {
     if (!navigator.onLine) {
         zone.innerHTML = `<span class="saisie-pastille-etat hors">Hors ligne</span>${enAttente ? `<div class="saisie-attente">${enAttente} en attente</div>` : ""}`;
     } else if (enAttente) {
-        zone.innerHTML = `<span class="saisie-pastille-etat attente">${enAttente} à envoyer</span><div><button class="bouton bouton-secondaire" style="padding:4px 10px; margin-top:4px;" onclick="envoyerFile()">Envoyer maintenant</button></div>`;
+        zone.innerHTML = `<span class="saisie-pastille-etat attente">${enAttente} à envoyer</span><div><button class="bouton bouton-secondaire" style="padding:4px 10px; margin-top:4px;" data-clic="envoyerFile()">Envoyer maintenant</button></div>`;
     } else {
         zone.innerHTML = '<span class="saisie-pastille-etat ok">Connecté, tout est envoyé</span>';
     }

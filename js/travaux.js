@@ -68,8 +68,8 @@ function remplirTableauPrestataires() {
             <td data-etiquette="Contact">${echapper(p.contact)}</td>
             <td data-etiquette="Téléphone">${echapper(p.telephone)}</td>
             <td data-etiquette="">
-                <button class="bouton bouton-secondaire" style="padding:4px 8px;" onclick="ouvrirModificationPrestataire('${p.id}')">Modifier</button>
-                <button class="bouton bouton-danger" style="padding:4px 8px;" onclick="supprimerPrestataire('${p.id}')">Supprimer</button>
+                <button class="bouton bouton-secondaire" style="padding:4px 8px;" data-clic="ouvrirModificationPrestataire('${p.id}')">Modifier</button>
+                <button class="bouton bouton-danger" style="padding:4px 8px;" data-clic="supprimerPrestataire('${p.id}')">Supprimer</button>
             </td>
         </tr>
     `).join("");
@@ -164,7 +164,7 @@ function redessinerPointsInteret() {
         liste.innerHTML = '<em style="color:#888;">Aucun point placé. Clique sur la carte pour en ajouter.</em>';
     } else {
         liste.innerHTML = pointsInteretEnAttente.map((p, i) =>
-            `${echapper(p.nom)} <button type="button" class="bouton bouton-danger" style="padding:2px 6px; margin-left:6px;" onclick="retirerPointInteret(${i})">×</button>`
+            `${echapper(p.nom)} <button type="button" class="bouton bouton-danger" style="padding:2px 6px; margin-left:6px;" data-clic="retirerPointInteret(${i})">×</button>`
         ).join("<br>");
     }
 }
@@ -259,8 +259,8 @@ function afficherChantiers() {
                 <td data-etiquette="Coût">${cout}</td>
                 <td data-etiquette="">
                     <a class="bouton bouton-secondaire" style="padding:4px 8px;" href="../chantier-impression.html?id=${chantier.id}" target="_blank">Carte à imprimer</a>
-                    <button class="bouton bouton-secondaire" style="padding:4px 8px;" onclick="ouvrirModificationChantier('${chantier.id}')">Modifier</button>
-                    <button class="bouton bouton-danger" style="padding:4px 8px;" onclick="supprimerChantier('${chantier.id}')">Supprimer</button>
+                    <button class="bouton bouton-secondaire" style="padding:4px 8px;" data-clic="ouvrirModificationChantier('${chantier.id}')">Modifier</button>
+                    <button class="bouton bouton-danger" style="padding:4px 8px;" data-clic="supprimerChantier('${chantier.id}')">Supprimer</button>
                 </td>
             </tr>
         `;

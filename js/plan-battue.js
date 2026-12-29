@@ -928,7 +928,7 @@ function libelleItem(categorie, item) {
 function redessinerPanneau() {
     // Liste des traques
     document.getElementById("liste-traques").innerHTML = traquesEtat.map((t) =>
-        `<button type="button" class="pastille-traque ${t.cle === traqueActiveCle ? "actif" : ""}" onclick="choisirTraque('${t.cle}')">
+        `<button type="button" class="pastille-traque ${t.cle === traqueActiveCle ? "actif" : ""}" data-clic="choisirTraque('${t.cle}')">
             <i style="background:${couleurTraque(t.numero)}"></i>${echapper(libelleTraque(t))}</button>`).join("");
 
     const t = traqueActive();
@@ -946,15 +946,15 @@ function redessinerPanneau() {
     document.getElementById("fiche-traque").innerHTML = `
         <div class="titre-bloc">${echapper(libelleTraque(t))}</div>
         <label class="etiquette" style="margin-top:0;">Nom de la traque</label>
-        <input type="text" value="${echapper(t.nom)}" placeholder="Traque ${t.numero}" oninput="majChampTraque('nom', this.value)">
+        <input type="text" value="${echapper(t.nom)}" placeholder="Traque ${t.numero}" data-saisie="majChampTraque('nom', this.value)">
         <label class="etiquette">Parcelle / secteur</label>
-        <select onchange="majChampTraque('parcelle_id', this.value)">${optionsParcelles}</select>
+        <select data-change="majChampTraque('parcelle_id', this.value)">${optionsParcelles}</select>
 
         <div class="titre-bloc" style="margin-top:14px;">Équipe de la traque</div>
         <label class="etiquette" style="margin-top:0;">Conducteurs</label>
         ${champMulti("conducteur", t.conducteur, "Nom du conducteur", true, "Ajouter un conducteur")}
         <label class="etiquette">Chef ou cheffe de ligne</label>
-        <input type="text" list="liste-noms-chasseurs" value="${echapper(t.chef_de_ligne)}" oninput="majChampTraque('chef_de_ligne', this.value)">
+        <input type="text" list="liste-noms-chasseurs" value="${echapper(t.chef_de_ligne)}" data-saisie="majChampTraque('chef_de_ligne', this.value)">
         <label class="etiquette">Véhicules</label>
         ${champVehicules(t)}
         ${pastillesVehicules(t)}
@@ -962,7 +962,7 @@ function redessinerPanneau() {
 
         <div class="titre-bloc" style="margin-top:14px;">Plan de chasse de cette traque</div>
         <label style="display:flex; align-items:center; gap:8px; font-weight:400; margin:0;">
-            <input type="checkbox" class="case-plan-traque" ${t.plan_jour ? "checked" : ""} onchange="basculerPlanJourTraque(this.checked)">
+            <input type="checkbox" class="case-plan-traque" ${t.plan_jour ? "checked" : ""} data-change="basculerPlanJourTraque(this.checked)">
             Plan différent de celui de la battue
         </label>
         <div id="zone-plan-jour-traque" style="margin-top:6px; ${t.plan_jour ? "" : "display:none;"}">
@@ -973,9 +973,9 @@ function redessinerPanneau() {
         <div class="titre-bloc" style="margin-top:14px;">Contenu de cette traque</div>
         <div class="liste-elements">
             ${lignes.length === 0 ? '<em style="color:#888;">Rien de dessiné pour l\'instant.</em>' : lignes.map(([categorie, item]) => `
-                <div class="ligne-element" onclick="ouvrirDescriptionItem('${item.cle}')">
+                <div class="ligne-element" data-clic="ouvrirDescriptionItem('${item.cle}')">
                     <span class="libelle">${echapper(libelleItem(categorie, item))}</span>
-                    ${categorie === "poste" || item.type === "poste_mouvant" ? `<select onclick="event.stopPropagation()" onchange="affecterChasseur('${item.cle}', this.value)">
+                    ${categorie === "poste" || item.type === "poste_mouvant" ? `<select data-clic="" data-change="affecterChasseur('${item.cle}', this.value)">
                         <option value="">Chasseur</option>
                         ${chasseursCache.filter((c) => c.actif || c.id === item.chasseur_id).map((c) => `<option value="${c.id}" ${item.chasseur_id === c.id ? "selected" : ""}>${echapper(nomAffichePersonne(c))}</option>`).join("")}
                     </select>` : ""}
@@ -988,13 +988,13 @@ function redessinerPanneau() {
                 <option value="">Choisir</option>
                 ${postesChasseCache.map((p) => `<option value="${p.id}">${echapper(p.nom)}</option>`).join("")}
             </select>
-            <button type="button" class="bouton bouton-secondaire" onclick="ajouterPosteDepuisBibliotheque()">Placer</button>
+            <button type="button" class="bouton bouton-secondaire" data-clic="ajouterPosteDepuisBibliotheque()">Placer</button>
         </div>
-        <button type="button" class="bouton bouton-secondaire" style="margin-top:6px;" onclick="ouvrirBibliothequePostes()">Gérer la bibliothèque</button>
+        <button type="button" class="bouton bouton-secondaire" style="margin-top:6px;" data-clic="ouvrirBibliothequePostes()">Gérer la bibliothèque</button>
 
         <label class="etiquette">Notes pour cette traque</label>
-        <textarea rows="2" oninput="majChampTraque('notes', this.value)">${echapper(t.notes)}</textarea>
-        <button type="button" class="bouton bouton-danger" style="margin-top:8px;" onclick="supprimerTraque()">Supprimer cette traque</button>
+        <textarea rows="2" data-saisie="majChampTraque('notes', this.value)">${echapper(t.notes)}</textarea>
+        <button type="button" class="bouton bouton-danger" style="margin-top:8px;" data-clic="supprimerTraque()">Supprimer cette traque</button>
 
         ${estModele ? "" : `
         <div class="titre-bloc" style="margin-top:16px;">Prélèvements de cette traque</div>
@@ -1006,7 +1006,7 @@ function redessinerPanneau() {
             <select id="champ-sexe-traque"><option>Indéterminé</option><option>Mâle</option><option>Femelle</option></select>
             <input type="number" step="0.1" min="0" placeholder="Poids (kg)" id="champ-poids-traque">
         </div>
-        <button type="button" class="bouton bouton-secondaire" style="margin-top:6px;" onclick="ajouterPrelevementTraque()">Enregistrer un prélèvement</button>
+        <button type="button" class="bouton bouton-secondaire" style="margin-top:6px;" data-clic="ajouterPrelevementTraque()">Enregistrer un prélèvement</button>
         <div id="tally-prelevements" style="margin-top:8px; font-size:13px;"></div>`}
     `;
     if (!estModele) rafraichirTallyPrelevements(t);
@@ -1053,13 +1053,13 @@ function rendrePlanJourTraque(planJour) {
         const precisions = c.precisions || [];
         return `<div class="ligne-plan-jour-traque" data-id="${c.id}" style="padding:4px 0; border-bottom:1px solid #eee;">
             <label style="display:flex; align-items:center; gap:8px; font-weight:600; margin:0;">
-                <input type="checkbox" class="plan-traque-autorise" ${ligne.autorise ? "checked" : ""} onchange="majPlanJourTraqueDepuisFormulaire()">
+                <input type="checkbox" class="plan-traque-autorise" ${ligne.autorise ? "checked" : ""} data-change="majPlanJourTraqueDepuisFormulaire()">
                 <span style="flex:1;">${echapper(c.nom)}</span>
                 <span style="font-weight:400; color:#666;">${c.sonnerie ? "sonnerie " + echapper(c.sonnerie) : "sans sonnerie"}</span>
-                <input type="number" class="plan-traque-nombre" min="0" placeholder="À tirer" value="${echapper(ligne.nombre)}" style="width:80px; padding:3px 6px;" title="Nombre d'animaux à tirer (facultatif)" oninput="majPlanJourTraqueDepuisFormulaire()">
+                <input type="number" class="plan-traque-nombre" min="0" placeholder="À tirer" value="${echapper(ligne.nombre)}" style="width:80px; padding:3px 6px;" title="Nombre d'animaux à tirer (facultatif)" data-saisie="majPlanJourTraqueDepuisFormulaire()">
             </label>
             ${precisions.length ? `<div style="margin:3px 0 0 26px; font-size:12px;">${precisions.map((p) =>
-                `<label style="margin-right:12px; font-weight:400;"><input type="checkbox" class="plan-traque-precision" value="${echapper(p)}" ${choix.includes(p) ? "checked" : ""} onchange="majPlanJourTraqueDepuisFormulaire()"> ${echapper(p)}</label>`).join("")}</div>` : ""}
+                `<label style="margin-right:12px; font-weight:400;"><input type="checkbox" class="plan-traque-precision" value="${echapper(p)}" ${choix.includes(p) ? "checked" : ""} data-change="majPlanJourTraqueDepuisFormulaire()"> ${echapper(p)}</label>`).join("")}</div>` : ""}
         </div>`;
     }).join("");
 }
@@ -1140,7 +1140,7 @@ function rendreTableauBibliotheque() {
     corps.innerHTML = postesChasseCache.map((p) => `
         <tr>
             <td>${echapper(p.nom)}</td>
-            <td style="text-align:right;"><button class="bouton bouton-danger" style="padding:4px 8px;" onclick="supprimerPosteBibliotheque('${p.id}')">Supprimer</button></td>
+            <td style="text-align:right;"><button class="bouton bouton-danger" style="padding:4px 8px;" data-clic="supprimerPosteBibliotheque('${p.id}')">Supprimer</button></td>
         </tr>
     `).join("");
 }
@@ -1410,8 +1410,8 @@ async function rafraichirVersions() {
         <tr>
             <td><strong>${echapper(v.nom)}</strong><br><small style="color:#888;">${echapper(new Date(v.created_at).toLocaleString("fr-FR"))}, ${echapper(resumeVersion(v.contenu))}</small></td>
             <td style="text-align:right; white-space:nowrap;">
-                <button class="bouton bouton-secondaire" style="padding:4px 8px;" onclick="restaurerVersion('${v.id}')">Rouvrir</button>
-                <button class="bouton bouton-danger" style="padding:4px 8px;" onclick="supprimerVersion('${v.id}')">Supprimer</button>
+                <button class="bouton bouton-secondaire" style="padding:4px 8px;" data-clic="restaurerVersion('${v.id}')">Rouvrir</button>
+                <button class="bouton bouton-danger" style="padding:4px 8px;" data-clic="supprimerVersion('${v.id}')">Supprimer</button>
             </td>
         </tr>`).join("");
 }
@@ -1659,10 +1659,10 @@ function champMulti(champ, valeur, indication, avecNoms, libelleAjout) {
     if (valeurs.length === 0) valeurs.push("");
     return `<div class="liste-multi">
         ${valeurs.map((v, i) => `<div class="ligne-multi">
-            <input type="text" ${avecNoms ? 'list="liste-noms-chasseurs"' : ""} value="${echapper(v)}" placeholder="${echapper(indication)}" oninput="majListeMulti('${champ}', ${i}, this.value)">
-            ${valeurs.length > 1 ? `<button type="button" class="bouton bouton-danger" title="Retirer" onclick="retirerListeMulti('${champ}', ${i})">×</button>` : ""}
+            <input type="text" ${avecNoms ? 'list="liste-noms-chasseurs"' : ""} value="${echapper(v)}" placeholder="${echapper(indication)}" data-saisie="majListeMulti('${champ}', ${i}, this.value)">
+            ${valeurs.length > 1 ? `<button type="button" class="bouton bouton-danger" title="Retirer" data-clic="retirerListeMulti('${champ}', ${i})">×</button>` : ""}
         </div>`).join("")}
-        <button type="button" class="bouton bouton-secondaire" style="padding:3px 8px; font-size:12px;" onclick="ajouterListeMulti('${champ}')">${echapper(libelleAjout)}</button>
+        <button type="button" class="bouton bouton-secondaire" style="padding:3px 8px; font-size:12px;" data-clic="ajouterListeMulti('${champ}')">${echapper(libelleAjout)}</button>
     </div>`;
 }
 
@@ -1672,12 +1672,12 @@ function champVehicules(t) {
     const liste = vehiculesDepuisTexte(t.vehicules, true);
     return `<div class="liste-multi">
         ${liste.map((v, i) => `<div class="ligne-multi">
-            <input type="text" value="${echapper(v.nom)}" placeholder="Véhicule (ex : Hilux blanche)" oninput="majVehicule(${i}, 'designation', this.value)">
-            <input type="text" value="${echapper(v.postes)}" placeholder="Postes (ex : 1 à 8)" style="max-width:24%;" oninput="majVehicule(${i}, 'postes', this.value)">
-            <input type="text" list="liste-noms-chasseurs" value="${echapper(v.conducteur)}" placeholder="Qui conduit" style="max-width:24%;" oninput="majVehicule(${i}, 'chauffeur', this.value)">
-            ${liste.length > 1 ? `<button type="button" class="bouton bouton-danger" title="Retirer" onclick="retirerListeMulti('vehicules', ${i})">×</button>` : ""}
+            <input type="text" value="${echapper(v.nom)}" placeholder="Véhicule (ex : Hilux blanche)" data-saisie="majVehicule(${i}, 'designation', this.value)">
+            <input type="text" value="${echapper(v.postes)}" placeholder="Postes (ex : 1 à 8)" style="max-width:24%;" data-saisie="majVehicule(${i}, 'postes', this.value)">
+            <input type="text" list="liste-noms-chasseurs" value="${echapper(v.conducteur)}" placeholder="Qui conduit" style="max-width:24%;" data-saisie="majVehicule(${i}, 'chauffeur', this.value)">
+            ${liste.length > 1 ? `<button type="button" class="bouton bouton-danger" title="Retirer" data-clic="retirerListeMulti('vehicules', ${i})">×</button>` : ""}
         </div>`).join("")}
-        <button type="button" class="bouton bouton-secondaire" style="padding:3px 8px; font-size:12px;" onclick="ajouterListeMulti('vehicules')">Ajouter un véhicule</button>
+        <button type="button" class="bouton bouton-secondaire" style="padding:3px 8px; font-size:12px;" data-clic="ajouterListeMulti('vehicules')">Ajouter un véhicule</button>
     </div>`;
 }
 
@@ -1697,14 +1697,15 @@ function pastillesVehicules(t) {
     const proposes = [...vehiculesConnus].filter((v) => !actuels.has(v)).sort((a, b) => a.localeCompare(b, "fr"));
     if (proposes.length === 0) return "";
     return `<div style="margin:6px 0 10px; display:flex; flex-wrap:wrap; gap:5px; align-items:center;"><small style="color:#6b6b60;">Habituels :</small>
-        ${proposes.map((v) => `<button type="button" class="bouton bouton-secondaire" style="padding:2px 9px; font-size:12px;" data-vehicule="${echapper(v)}" onclick="ajouterVehiculeHabituel(this.dataset.vehicule)">+ ${echapper(v)}</button>`).join("")}</div>`;
+        ${proposes.map((v) => `<button type="button" class="bouton bouton-secondaire" style="padding:2px 9px; font-size:12px;" data-vehicule="${echapper(v)}" data-clic="ajouterVehiculeHabituel(this)">+ ${echapper(v)}</button>`).join("")}</div>`;
 }
 
 function vehiculesDeLaBattue() {
     return traquesEtat.flatMap((t) => vehiculesDepuisTexte(t.vehicules).map((v) => v.nom));
 }
 
-function ajouterVehiculeHabituel(nom) {
+function ajouterVehiculeHabituel(bouton) {
+    const nom = bouton.dataset.vehicule;
     const t = traqueActive();
     memoriser();
     const v = vehiculesDepuisTexte(t.vehicules);
@@ -1737,7 +1738,7 @@ function ajouterListeMulti(champ) {
     redessinerPanneau();
     const champs = document.querySelectorAll(`#fiche-traque .liste-multi input`);
     // met le curseur dans la nouvelle ligne
-    const dernieres = [...document.querySelectorAll("#fiche-traque .liste-multi")].find((bloc) => bloc.querySelector(`[oninput*="'${champ}'"]`));
+    const dernieres = [...document.querySelectorAll("#fiche-traque .liste-multi")].find((bloc) => bloc.querySelector(`[data-saisie*="'${champ}'"]`));
     if (dernieres) { const inputs = dernieres.querySelectorAll("input"); inputs[inputs.length - 1].focus(); }
 }
 

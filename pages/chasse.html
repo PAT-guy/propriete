@@ -2,6 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://data.geopf.fr; font-src 'self'; connect-src 'self' https://hckivtxhybuwgowvkosz.supabase.co https://data.geopf.fr https://geo.api.gouv.fr https://apicarto.ign.fr; manifest-src 'self'; worker-src 'self'; form-action 'self'; base-uri 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Chasse, Forêt &amp; Chasse</title>
 <link rel="stylesheet" href="../css/style.css">
@@ -33,7 +34,7 @@
     <!-- Onglet Chasseurs -->
     <div class="panneau-onglet actif" id="onglet-chasseurs">
         <div class="barre-outils"><span class="espace"></span>
-            <button class="bouton bouton-principal" onclick="ouvrirCreationChasseur()">Nouveau chasseur</button>
+            <button class="bouton bouton-principal" data-clic="ouvrirCreationChasseur()">Nouveau chasseur</button>
         </div>
         <div class="carte">
             <table class="tableau-donnees">
@@ -45,10 +46,10 @@
 
     <!-- Onglet Plan de chasse -->
     <div class="panneau-onglet" id="onglet-plan">
-        <div class="barre-outils"><select class="choix-saison" aria-label="Saison" onchange="changerSaison(this.value)"></select>
+        <div class="barre-outils"><select class="choix-saison" aria-label="Saison" data-change="changerSaison(this.value)"></select>
             <span class="espace"></span>
-            <button class="bouton bouton-secondaire" onclick="ouvrirCategories(rechargerGibier)">Gérer le gibier et les sonneries</button>
-            <button class="bouton bouton-principal" onclick="ouvrirCreationPlan()">Nouvelle attribution</button>
+            <button class="bouton bouton-secondaire" data-clic="ouvrirCategories(rechargerGibier)">Gérer le gibier et les sonneries</button>
+            <button class="bouton bouton-principal" data-clic="ouvrirCreationPlan()">Nouvelle attribution</button>
         </div>
         <div class="carte">
             <table class="tableau-donnees">
@@ -60,9 +61,9 @@
 
     <!-- Onglet Prélèvements -->
     <div class="panneau-onglet" id="onglet-prelevements">
-        <div class="barre-outils"><select class="choix-saison" aria-label="Saison" onchange="changerSaison(this.value)"></select>
+        <div class="barre-outils"><select class="choix-saison" aria-label="Saison" data-change="changerSaison(this.value)"></select>
             <span class="espace"></span>
-            <button class="bouton bouton-principal" onclick="ouvrirCreationPrelevement()">Nouveau prélèvement</button>
+            <button class="bouton bouton-principal" data-clic="ouvrirCreationPrelevement()">Nouveau prélèvement</button>
         </div>
         <div class="carte">
             <table class="tableau-donnees">
@@ -79,7 +80,7 @@
             <select id="champ-saison-bilan" style="width:auto;"></select>
             <span class="espace"></span>
             <button class="bouton bouton-secondaire" id="bouton-export-bilan">Exporter pour Excel</button>
-            <button class="bouton bouton-principal" onclick="window.print()">Imprimer</button>
+            <button class="bouton bouton-principal" data-clic="imprimerPage()">Imprimer</button>
         </div>
         <div id="zone-bilan"></div>
     </div>
@@ -106,7 +107,7 @@
             <label class="etiquette">Assurance valable jusqu'au</label><input type="date" id="champ-validite-assurance-chasseur">
             <label class="etiquette"><input type="checkbox" id="champ-actif-chasseur" checked> Membre actif</label>
             <div class="actions-modale">
-                <button type="button" class="bouton bouton-secondaire" onclick="fermerModale('modale-chasseur')">Annuler</button>
+                <button type="button" class="bouton bouton-secondaire" data-clic="fermerModale('modale-chasseur')">Annuler</button>
                 <button type="submit" class="bouton bouton-principal">Enregistrer</button>
             </div>
         </form>
@@ -123,7 +124,7 @@
             <label class="etiquette">Gibier *</label><select id="champ-espece-plan" required></select>
             <label class="etiquette">Attribution</label><input type="number" min="0" id="champ-attribution-plan">
             <div class="actions-modale">
-                <button type="button" class="bouton bouton-secondaire" onclick="fermerModale('modale-plan')">Annuler</button>
+                <button type="button" class="bouton bouton-secondaire" data-clic="fermerModale('modale-plan')">Annuler</button>
                 <button type="submit" class="bouton bouton-principal">Enregistrer</button>
             </div>
         </form>
@@ -158,14 +159,15 @@
             <div data-complement hidden><label class="etiquette">N° de bracelet</label><input type="text" id="champ-bracelet-prelevement"></div>
             <label class="etiquette">Précision, commentaire</label><input type="text" id="champ-commentaire-prelevement">
             <div class="actions-modale">
-                <button type="button" class="bouton bouton-secondaire" onclick="fermerModale('modale-prelevement')">Annuler</button>
+                <button type="button" class="bouton bouton-secondaire" data-clic="fermerModale('modale-prelevement')">Annuler</button>
                 <button type="submit" class="bouton bouton-principal">Enregistrer</button>
             </div>
         </form>
     </div>
 </div>
 
-<script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+<script src="../bibliotheques/supabase/supabase.js"></script>
+<script src="../js/actions.js"></script>
 <script src="../js/config.js"></script>
 <script src="../js/mode-demo.js"></script>
 <script src="../js/supabase-client.js"></script>

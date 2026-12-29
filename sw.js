@@ -2,9 +2,8 @@
  * Service worker : permet d'ouvrir le site et de consulter les données déjà
  * chargées sans réseau (en forêt, par exemple).
  *
- * - Fichiers du site : réseau d'abord (toujours la dernière version, pages et scripts
+ * - Fichiers du site, bibliothèques comprises : réseau d'abord (toujours la dernière version, pages et scripts
  *   cohérents entre eux), cache en secours hors ligne ou si le réseau met plus de 4 s.
- * - Bibliothèques (Leaflet, Supabase) : cache d'abord, elles ne changent pas.
  * - Tuiles de carte IGN : cache d'abord. Elles y arrivent quand on les a
  *   affichées, ou via le bouton « Télécharger la zone hors ligne ».
  * - Lectures Supabase (GET /rest/v1/) : réseau d'abord, dernière réponse
@@ -13,7 +12,7 @@
  * Incrémenter VERSION_SITE à chaque déploiement qui doit forcer un rafraîchissement.
  */
 
-const VERSION_SITE = "v4";
+const VERSION_SITE = "v5";
 const CACHE_SITE = `foret-site-${VERSION_SITE}`;
 const CACHE_TUILES = "foret-tuiles-v1";
 const CACHE_DONNEES = "foret-donnees-v1";
@@ -52,23 +51,10 @@ self.addEventListener("fetch", (evenement) => {
         evenement.respondWith(tuileCacheDAbord(requete));
     } else if (url.hostname.endsWith(".supabase.co")) {
         if (url.pathname.startsWith("/rest/v1/")) evenement.respondWith(donneesReseauDAbord(requete));
-    } else if (url.hostname === "unpkg.com") {
-        evenement.respondWith(cacheDAbord(requete));
     } else if (url.origin === self.location.origin) {
         evenement.respondWith(siteReseauDAbord(requete));
     }
 });
-
-async function cacheDAbord(requete) {
-    const cache = await caches.open(CACHE_SITE);
-    const enCache = await cache.match(requete.url, { ignoreVary: true });
-    if (enCache) return enCache;
-    // Demande en mode « cors » : sans cela la réponse est opaque et ne peut pas être gardée.
-    let reponse;
-    try { reponse = await fetch(requete.url, { mode: "cors" }); } catch (erreur) { return fetch(requete); }
-    if (reponse.ok) cache.put(requete.url, reponse.clone());
-    return reponse;
-}
 
 async function siteReseauDAbord(requete) {
     const cache = await caches.open(CACHE_SITE);

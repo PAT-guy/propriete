@@ -2,12 +2,9 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://data.geopf.fr; font-src 'self'; connect-src 'self' https://hckivtxhybuwgowvkosz.supabase.co https://data.geopf.fr https://geo.api.gouv.fr https://apicarto.ign.fr; manifest-src 'self'; worker-src 'self'; form-action 'self'; base-uri 'none'; object-src 'none'">
 <title>Redirection, Forêt &amp; Chasse</title>
-<script>
-    // Ancienne adresse de la fiche de battue : remplacée par le livret A4 plié et la fiche de gestion A4.
-    const id = new URLSearchParams(window.location.search).get("id");
-    window.location.replace(id ? "pages/impression.html?doc=livret&id=" + encodeURIComponent(id) : "pages/battues.html");
-</script>
+<script src="js/redirection.js"></script>
 <link rel="icon" type="image/svg+xml" href="img/logo-chene.svg">
 <link rel="icon" type="image/png" sizes="48x48" href="img/favicon-48.png">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">

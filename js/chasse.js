@@ -75,8 +75,8 @@ function remplirTableauChasseurs() {
             <td data-etiquette="Assurance">${etatAssuranceChasseur(c)}</td>
             <td data-etiquette="Statut">${c.actif ? "Actif" : "Inactif"}</td>
             <td data-etiquette="">
-                <button class="bouton bouton-secondaire" style="padding:4px 8px;" onclick="ouvrirModificationChasseur('${c.id}')">Modifier</button>
-                <button class="bouton bouton-danger" style="padding:4px 8px;" onclick="supprimerChasseur('${c.id}')">Supprimer</button>
+                <button class="bouton bouton-secondaire" style="padding:4px 8px;" data-clic="ouvrirModificationChasseur('${c.id}')">Modifier</button>
+                <button class="bouton bouton-danger" style="padding:4px 8px;" data-clic="supprimerChasseur('${c.id}')">Supprimer</button>
             </td>
         </tr>
     `).join("");
@@ -258,8 +258,8 @@ function afficherPlan() {
                 <td data-etiquette="Réalisé" style="${depasse ? "color:#a3442f; font-weight:600;" : ""}">${realise} / ${plan.attribution}</td>
                 <td data-etiquette="">
                     ${boutonConvertir(plan)}
-                    <button class="bouton bouton-secondaire" style="padding:4px 8px;" onclick="ouvrirModificationPlan('${plan.id}')">Modifier</button>
-                    <button class="bouton bouton-danger" style="padding:4px 8px;" onclick="supprimerPlan('${plan.id}')">Supprimer</button>
+                    <button class="bouton bouton-secondaire" style="padding:4px 8px;" data-clic="ouvrirModificationPlan('${plan.id}')">Modifier</button>
+                    <button class="bouton bouton-danger" style="padding:4px 8px;" data-clic="supprimerPlan('${plan.id}')">Supprimer</button>
                 </td>
             </tr>
         `;
@@ -373,8 +373,8 @@ function afficherPrelevements() {
                 <td data-etiquette="Sexe">${echapper(p.sexe)}</td>
                 <td data-etiquette="Poids">${p.poids_kg ? p.poids_kg.toFixed(1) + " kg" : ""}</td>
                 <td data-etiquette="">
-                    <button class="bouton bouton-secondaire" style="padding:4px 8px;" onclick="ouvrirModificationPrelevement('${p.id}')">Modifier</button>
-                    <button class="bouton bouton-danger" style="padding:4px 8px;" onclick="supprimerPrelevement('${p.id}')">Supprimer</button>
+                    <button class="bouton bouton-secondaire" style="padding:4px 8px;" data-clic="ouvrirModificationPrelevement('${p.id}')">Modifier</button>
+                    <button class="bouton bouton-danger" style="padding:4px 8px;" data-clic="supprimerPrelevement('${p.id}')">Supprimer</button>
                 </td>
             </tr>
         `;
@@ -461,6 +461,6 @@ function boutonConvertir(plan) {
     const espece = especesCache.find((e) => e.id === plan.espece_id);
     const categorie = espece && categoriesCache.find((c) => c.nom.toLowerCase() === espece.nom.toLowerCase());
     return categorie
-        ? `<button class="bouton bouton-secondaire" style="padding:4px 8px;" onclick="convertirPlan('${plan.id}')" title="Compter les prélèvements de la catégorie ${echapper(categorie.nom)}">Passer à « ${echapper(categorie.nom)} »</button>`
+        ? `<button class="bouton bouton-secondaire" style="padding:4px 8px;" data-clic="convertirPlan('${plan.id}')" title="Compter les prélèvements de la catégorie ${echapper(categorie.nom)}">Passer à « ${echapper(categorie.nom)} »</button>`
         : "";
 }

@@ -2,9 +2,10 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://data.geopf.fr; font-src 'self'; connect-src 'self' https://hckivtxhybuwgowvkosz.supabase.co https://data.geopf.fr https://geo.api.gouv.fr https://apicarto.ign.fr; manifest-src 'self'; worker-src 'self'; form-action 'self'; base-uri 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Plan de battue, Forêt &amp; Chasse</title>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="../bibliotheques/leaflet/leaflet.css">
 <link rel="stylesheet" href="../css/style.css">
 <link rel="icon" type="image/svg+xml" href="../img/logo-chene.svg">
 <link rel="icon" type="image/png" sizes="48x48" href="../img/favicon-48.png">
@@ -160,7 +161,7 @@
         <input type="text" id="recherche-traques" placeholder="Rechercher (nom de traque, modèle, secteur)…" style="margin-bottom:8px;">
         <div id="liste-traques-existantes" style="max-height:50vh; overflow-y:auto;"></div>
         <div class="actions-modale">
-            <button type="button" class="bouton bouton-secondaire" onclick="fermerModale('modale-traques-existantes')">Annuler</button>
+            <button type="button" class="bouton bouton-secondaire" data-clic="fermerModale('modale-traques-existantes')">Annuler</button>
             <button type="button" class="bouton bouton-principal" id="bouton-reprendre-traques" disabled>Ajouter à ce plan</button>
         </div>
     </div>
@@ -171,14 +172,14 @@
     <div class="boite-modale">
         <h2>Lien de consultation (lecture seule)</h2>
         <p style="font-size:14px;">Ce lien montre le plan, les postes et les consignes de sécurité de cette battue, sans connexion et sans rien pouvoir modifier. Il ne donne accès à aucune autre battue. Partage-le aux chasseurs concernés.</p>
-        <textarea id="champ-lien-consultation" rows="3" readonly style="font-size:12px;" onclick="this.select()"></textarea>
+        <textarea id="champ-lien-consultation" rows="3" readonly style="font-size:12px;" data-clic="selectionnerTexte(this)"></textarea>
         <div class="saisie-grille" style="grid-template-columns:1fr 1fr;">
             <button type="button" class="bouton bouton-principal" id="bouton-copier-lien-consultation" style="min-height:48px;">Copier le lien</button>
             <button type="button" class="bouton bouton-danger" id="bouton-regenerer-lien-consultation" style="min-height:48px;">Générer un nouveau lien</button>
         </div>
         <div id="message-lien-consultation" style="margin-top:8px; font-size:13px;"></div>
         <div class="actions-modale">
-            <button type="button" class="bouton bouton-secondaire" onclick="fermerModale('modale-lien-consultation')">Fermer</button>
+            <button type="button" class="bouton bouton-secondaire" data-clic="fermerModale('modale-lien-consultation')">Fermer</button>
         </div>
     </div>
 </div>
@@ -188,7 +189,7 @@
         <h2>Envoyer cette battue à un autre appareil</h2>
         <p style="font-size:14px;">Le plan, les traques et les postes sont envoyés. Sur l'autre appareil, ouvre le lien (ou le fichier) : la page « Importer d'un autre appareil » crée la battue. Après avoir pris tes points GPS, renvoie-la de la même façon dans l'autre sens.</p>
         <div id="resume-partage-plan" style="font-size:14px; margin-bottom:8px;"></div>
-        <textarea id="champ-lien-partage-plan" rows="3" readonly style="font-size:12px;" onclick="this.select()"></textarea>
+        <textarea id="champ-lien-partage-plan" rows="3" readonly style="font-size:12px;" data-clic="selectionnerTexte(this)"></textarea>
         <div id="taille-partage-plan" style="font-size:12px; color:#6b6b60; margin:4px 0 8px 0;"></div>
         <div class="saisie-grille" style="grid-template-columns:1fr 1fr;">
             <button type="button" class="bouton bouton-principal" id="bouton-partager-fichier-plan" style="min-height:48px;">Partager le fichier…</button>
@@ -197,7 +198,7 @@
         </div>
         <div id="message-partage-plan" style="margin-top:8px; font-size:13px;"></div>
         <div class="actions-modale">
-            <button type="button" class="bouton bouton-secondaire" onclick="fermerModale('modale-partage-plan')">Fermer</button>
+            <button type="button" class="bouton bouton-secondaire" data-clic="fermerModale('modale-partage-plan')">Fermer</button>
         </div>
     </div>
 </div>
@@ -213,7 +214,7 @@
         </div>
         <table class="tableau-donnees"><tbody id="corps-versions"></tbody></table>
         <div class="actions-modale">
-            <button type="button" class="bouton bouton-secondaire" onclick="fermerModale('modale-versions')">Fermer</button>
+            <button type="button" class="bouton bouton-secondaire" data-clic="fermerModale('modale-versions')">Fermer</button>
         </div>
     </div>
 </div>
@@ -231,18 +232,19 @@
             <tbody id="corps-tableau-bibliotheque"></tbody>
         </table>
         <div class="actions-modale">
-            <button type="button" class="bouton bouton-secondaire" onclick="fermerModale('modale-bibliotheque')">Fermer</button>
+            <button type="button" class="bouton bouton-secondaire" data-clic="fermerModale('modale-bibliotheque')">Fermer</button>
         </div>
     </div>
 </div>
 
-<script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+<script src="../bibliotheques/supabase/supabase.js"></script>
+<script src="../js/actions.js"></script>
 <script src="../js/config.js"></script>
 <script src="../js/mode-demo.js"></script>
 <script src="../js/supabase-client.js"></script>
 <script src="../js/auth.js"></script>
 <script src="../js/modales.js"></script>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="../bibliotheques/leaflet/leaflet.js"></script>
 <script src="../js/fonds-carte.js"></script>
 <script src="../js/dessin-carte.js"></script>
 <script src="../js/categories.js"></script>

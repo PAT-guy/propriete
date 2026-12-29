@@ -2,9 +2,10 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://data.geopf.fr; font-src 'self'; connect-src 'self' https://hckivtxhybuwgowvkosz.supabase.co https://data.geopf.fr https://geo.api.gouv.fr https://apicarto.ign.fr; manifest-src 'self'; worker-src 'self'; form-action 'self'; base-uri 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Carte de chantier, Forêt &amp; Chasse</title>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="bibliotheques/leaflet/leaflet.css">
 <link rel="stylesheet" href="css/style.css">
 <style>
     body { background: white; }
@@ -33,7 +34,7 @@
     <div class="barre-outils sans-impression">
         <a href="pages/travaux.html" class="bouton bouton-secondaire">Retour</a>
         <span class="espace"></span>
-        <button class="bouton bouton-principal" onclick="window.print()">Imprimer cette carte</button>
+        <button class="bouton bouton-principal" data-clic="imprimerPage()">Imprimer cette carte</button>
     </div>
 
     <div id="zone-chargement" class="message-chargement">Chargement…</div>
@@ -58,12 +59,13 @@
     </div>
 </main>
 
-<script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+<script src="bibliotheques/supabase/supabase.js"></script>
+<script src="js/actions.js"></script>
 <script src="js/config.js"></script>
 <script src="js/mode-demo.js"></script>
 <script src="js/supabase-client.js"></script>
 <script src="js/auth.js"></script>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="bibliotheques/leaflet/leaflet.js"></script>
 <script src="js/fonds-carte.js"></script>
 <script src="js/chantier-impression.js"></script>
 </body>

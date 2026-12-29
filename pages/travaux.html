@@ -2,9 +2,10 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://data.geopf.fr; font-src 'self'; connect-src 'self' https://hckivtxhybuwgowvkosz.supabase.co https://data.geopf.fr https://geo.api.gouv.fr https://apicarto.ign.fr; manifest-src 'self'; worker-src 'self'; form-action 'self'; base-uri 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Travaux, Forêt &amp; Chasse</title>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="../bibliotheques/leaflet/leaflet.css">
 <link rel="stylesheet" href="../css/style.css">
 <link rel="icon" type="image/svg+xml" href="../img/logo-chene.svg">
 <link rel="icon" type="image/png" sizes="48x48" href="../img/favicon-48.png">
@@ -36,7 +37,7 @@
                 <option>Planifié</option><option>En cours</option><option>Terminé</option><option>Annulé</option>
             </select>
             <span class="espace"></span>
-            <button class="bouton bouton-principal" onclick="ouvrirCreationChantier()">Nouveau chantier</button>
+            <button class="bouton bouton-principal" data-clic="ouvrirCreationChantier()">Nouveau chantier</button>
         </div>
         <div class="carte">
             <table class="tableau-donnees">
@@ -49,7 +50,7 @@
 
     <div class="panneau-onglet" id="onglet-prestataires">
         <div class="barre-outils"><span class="espace"></span>
-            <button class="bouton bouton-principal" onclick="ouvrirCreationPrestataire()">Nouveau prestataire</button>
+            <button class="bouton bouton-principal" data-clic="ouvrirCreationPrestataire()">Nouveau prestataire</button>
         </div>
         <div class="carte">
             <table class="tableau-donnees">
@@ -111,7 +112,7 @@
             <textarea id="champ-description-chantier" rows="3"></textarea>
 
             <div class="actions-modale">
-                <button type="button" class="bouton bouton-secondaire" onclick="fermerModale('modale-chantier')">Annuler</button>
+                <button type="button" class="bouton bouton-secondaire" data-clic="fermerModale('modale-chantier')">Annuler</button>
                 <button type="submit" class="bouton bouton-principal">Enregistrer</button>
             </div>
         </form>
@@ -131,14 +132,15 @@
                 <div><label class="etiquette">Téléphone</label><input type="text" id="champ-telephone-prestataire"></div>
             </div>
             <div class="actions-modale">
-                <button type="button" class="bouton bouton-secondaire" onclick="fermerModale('modale-prestataire')">Annuler</button>
+                <button type="button" class="bouton bouton-secondaire" data-clic="fermerModale('modale-prestataire')">Annuler</button>
                 <button type="submit" class="bouton bouton-principal">Enregistrer</button>
             </div>
         </form>
     </div>
 </div>
 
-<script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+<script src="../bibliotheques/supabase/supabase.js"></script>
+<script src="../js/actions.js"></script>
 <script src="../js/config.js"></script>
 <script src="../js/mode-demo.js"></script>
 <script src="../js/supabase-client.js"></script>
@@ -146,7 +148,7 @@
 <script src="../js/suivi.js"></script>
 <script src="../js/modales.js"></script>
 <script src="../js/onglets.js"></script>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="../bibliotheques/leaflet/leaflet.js"></script>
 <script src="../js/fonds-carte.js"></script>
 <script src="../js/travaux.js"></script>
 </body>

@@ -36,7 +36,7 @@
     document.getElementById("grille-infos-pratiques").innerHTML = infos.map(([etiquette, valeur]) => `
         <div class="champ-info">
             <div class="etiquette-info">${etiquette}</div>
-            <div class="valeur-info">${valeur}</div>
+            <div class="valeur-info">${echapper(valeur)}</div>
         </div>
     `).join("");
 

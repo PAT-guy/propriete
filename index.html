@@ -2,6 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://data.geopf.fr; font-src 'self'; connect-src 'self' https://hckivtxhybuwgowvkosz.supabase.co https://data.geopf.fr https://geo.api.gouv.fr https://apicarto.ign.fr; manifest-src 'self'; worker-src 'self'; form-action 'self'; base-uri 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Connexion, Forêt &amp; Chasse</title>
 <link rel="stylesheet" href="css/style.css">
@@ -38,49 +39,12 @@
     </form>
 </div>
 
-<script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+<script src="bibliotheques/supabase/supabase.js"></script>
+<script src="js/actions.js"></script>
 <script src="js/config.js"></script>
 <script src="js/mode-demo.js"></script>
 <script src="js/supabase-client.js"></script>
-<script>
-    /** Un lien d'échange ouvert avant la connexion est repris juste après. */
-    function destinationApresConnexion() {
-        let enAttente = null;
-        try { enAttente = localStorage.getItem("foret_echange_en_attente"); } catch (e) { /* aucun */ }
-        return enAttente ? "pages/echange.html" : "pages/battues.html";
-    }
-    afficherBandeauDemoSiBesoin();
-    document.getElementById("champ-email").value = modeDemonstrationActif() ? COMPTE_DEMO.email : CONFIG_COMPTE_EMAIL;
-    if (modeDemonstrationActif()) {
-        document.getElementById("champ-mot-de-passe").value = COMPTE_DEMO.motDePasse;
-    }
-
-    // Si déjà connecté, inutile de repasser par l'écran de connexion.
-    (async () => {
-        const { data } = await clientSupabase.auth.getSession();
-        if (data.session) {
-            window.location.href = destinationApresConnexion();
-        }
-    })();
-
-    document.getElementById("formulaire-connexion").addEventListener("submit", async (evenement) => {
-        evenement.preventDefault();
-        const zoneMessage = document.getElementById("zone-message");
-        zoneMessage.innerHTML = "";
-
-        const email = document.getElementById("champ-email").value.trim();
-        const motDePasse = document.getElementById("champ-mot-de-passe").value;
-
-        const { error } = await clientSupabase.auth.signInWithPassword({ email, password: motDePasse });
-
-        if (error) {
-            zoneMessage.innerHTML = `<div class="message-alerte">Connexion refusée : ${error.message}</div>`;
-            return;
-        }
-
-        window.location.href = destinationApresConnexion();
-    });
-</script>
+<script src="js/connexion.js"></script>
 
 </body>
 </html>

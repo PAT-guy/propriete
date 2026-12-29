@@ -2,6 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://data.geopf.fr; font-src 'self'; connect-src 'self' https://hckivtxhybuwgowvkosz.supabase.co https://data.geopf.fr https://geo.api.gouv.fr https://apicarto.ign.fr; manifest-src 'self'; worker-src 'self'; form-action 'self'; base-uri 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
 <title>Découvrir Forêt &amp; Chasse, démonstration</title>
@@ -71,13 +72,6 @@
     <footer>Domaine, personnes et numéros de téléphone sont inventés. Vos essais restent sur votre appareil et ne sont envoyés nulle part.<br>
         La zone de tir est un calcul indicatif à partir du plan : elle ne voit ni les maisons, ni les routes, ni le relief.</footer>
 </main>
-<script>
-    // L'adresse est assemblée ici pour échapper aux robots les plus simples.
-    (() => {
-        const adresse = ["patry.guylain41", "gmail.com"].join("@");
-        document.getElementById("bouton-contact").href = `mailto:${adresse}?subject=${encodeURIComponent("Démonstration Forêt & Chasse")}`;
-        document.getElementById("adresse-contact").textContent = adresse;
-    })();
-</script>
+<script src="js/contact-demo.js"></script>
 </body>
 </html>

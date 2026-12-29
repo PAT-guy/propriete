@@ -9,6 +9,7 @@
  * (listes de points) et ses tracés libres (traques.elements, voir dessin-carte.js).
  */
 
+let equipementsCache = [];      // miradors abîmés signalés sur les postes
 let battueCourante = null;
 let chasseursCache = [];
 const vehiculesConnus = new Set();
@@ -82,6 +83,7 @@ const TYPES_POINT = {
         clientSupabase.from("traques").select().eq("battue_id", idBattue).order("numero"),
     ]);
     await chargerCategories();
+    equipementsCache = (await clientSupabase.from("equipements").select()).data || [];
     try {
         const toutes = await clientSupabase.from("traques").select("vehicules");
         (toutes.data || []).forEach((r) => vehiculesDepuisTexte(r.vehicules).forEach((v) => v.nom && vehiculesConnus.add(v.nom)));
@@ -943,8 +945,11 @@ function redessinerPanneau() {
         chasseursCache.filter((c) => c.actif).map((c) => `<option value="${c.id}">${echapper(nomAffichePersonne(c))}</option>`).join("");
     const estModele = !!battueCourante.est_modele;
 
+    const surMirador = postesSurMiradorDefaillant(t.postes, equipementsCache);
     document.getElementById("fiche-traque").innerHTML = `
         <div class="titre-bloc">${echapper(libelleTraque(t))}</div>
+        ${surMirador.length ? `<ul class="alertes-battue">${surMirador.map(({ poste, mirador }) =>
+            `<li><strong>${echapper(poste.nom)}</strong> est sur « ${echapper(mirador.nom)} » : ${ETATS_EQUIPEMENT[mirador.etat].toLowerCase()}.</li>`).join("")}</ul>` : ""}
         <label class="etiquette" style="margin-top:0;">Nom de la traque</label>
         <input type="text" value="${echapper(t.nom)}" placeholder="Traque ${t.numero}" data-saisie="majChampTraque('nom', this.value)">
         <label class="etiquette">Parcelle / secteur</label>

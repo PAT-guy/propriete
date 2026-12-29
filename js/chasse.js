@@ -23,6 +23,7 @@ let saisonChoisie = null;   // "" : toutes les saisons
 
     complements = await montrerComplements();
     document.getElementById("saison-permis").textContent = saisonCourante();
+    await chargerSuiviChasse();
     await chargerChasseurs();
     await chargerCategories();
     await chargerEspeces();
@@ -36,9 +37,11 @@ let saisonChoisie = null;   // "" : toutes les saisons
     document.getElementById("champ-date-prelevement").addEventListener("change", (e) => {
         if (e.target.value) document.getElementById("champ-saison-prelevement").value = saisonDeDate(e.target.value);
     });
+    ouvrirOngletDemande();
 })();
 
 function onChangementOnglet(idOnglet) {
+    if (idOnglet === "onglet-carte") afficherCarteAnimaux();
     if (idOnglet === "onglet-plan" || idOnglet === "onglet-prelevements") rechargerPlanEtPrelevements();
     if (idOnglet === "onglet-bilan") chargerBilan();
 }
@@ -64,7 +67,7 @@ async function chargerChasseurs() {
 function remplirTableauChasseurs() {
     const corps = document.getElementById("corps-tableau-chasseurs");
     if (chasseursCache.length === 0) {
-        corps.innerHTML = `<tr><td colspan="6" style="text-align:center; color:#888;">Aucun chasseur</td></tr>`;
+        corps.innerHTML = `<tr><td colspan="7" style="text-align:center; color:#888;">Aucun chasseur</td></tr>`;
         return;
     }
     corps.innerHTML = chasseursCache.map((c) => `
@@ -74,6 +77,7 @@ function remplirTableauChasseurs() {
             <td data-etiquette="Permis">${echapper(c.numero_permis)}${c.permis_validation_saison === saisonCourante() ? " <small>validé</small>" : ""}</td>
             <td data-etiquette="Assurance">${etatAssuranceChasseur(c)}</td>
             <td data-etiquette="Statut">${c.actif ? "Actif" : "Inactif"}</td>
+            ${celluleSignature(c)}
             <td data-etiquette="">
                 <button class="bouton bouton-secondaire" style="padding:4px 8px;" data-clic="ouvrirModificationChasseur('${c.id}')">Modifier</button>
                 <button class="bouton bouton-danger" style="padding:4px 8px;" data-clic="supprimerChasseur('${c.id}')">Supprimer</button>
@@ -228,6 +232,8 @@ function changerSaison(saison) {
     });
     afficherPlan();
     afficherPrelevements();
+    afficherDeclarations();
+    if (document.getElementById("onglet-carte").classList.contains("actif")) afficherCarteAnimaux();
 }
 
 /** Après un enregistrement : la ligne doit être visible, même si elle est d'une autre saison que celle affichée. */

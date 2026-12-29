@@ -179,6 +179,14 @@ function etatAssuranceImpression(ctx, c) {
     return { texte: morceaux.join(", "), alerte };
 }
 
+/** « Consignes signées le … » pour la saison de la battue, rien si le chasseur doit encore signer. */
+function signatureDeLaSaison(ctx, chasseur) {
+    if (!ctx.battue.date_battue || !(ctx.signatures || []).length) return "";
+    const saison = saisonDeDate(ctx.battue.date_battue);
+    const s = ctx.signatures.find((x) => x.chasseur_id === chasseur.id && x.saison === saison);
+    return s ? `<small>Consignes signées le ${dateFrancaise(s.date_signature)}</small>` : "";
+}
+
 function chasseursPresents(ctx) {
     const ids = new Set(ctx.participants.map((p) => p.chasseur_id));
     ctx.postes.forEach((p) => { if (p.chasseur_id) ids.add(p.chasseur_id); });
@@ -637,7 +645,7 @@ const BLOCS = {
             <table class="ib-table" ${styleLigne(o)}><thead><tr><th style="width:24%">Nom</th><th style="width:12%">Permis</th>${o.assurance ? "<th>Assurance</th>" : ""}<th style="width:26%">Signature</th></tr></thead><tbody>
             ${chasseursPresents(ctx).map((c) => {
                 const e = etatAssuranceImpression(ctx, c);
-                return `<tr><td class="libre">${esc(nomChasseurImpression(c))}</td><td class="libre">${esc(c.numero_permis)}</td>${o.assurance ? `<td class="libre ${e.alerte ? "ib-expiree" : ""}">${esc(e.texte)}</td>` : ""}<td class="libre"></td></tr>`;
+                return `<tr><td class="libre">${esc(nomChasseurImpression(c))}</td><td class="libre">${esc(c.numero_permis)}</td>${o.assurance ? `<td class="libre ${e.alerte ? "ib-expiree" : ""}">${esc(e.texte)}</td>` : ""}<td class="libre">${signatureDeLaSaison(ctx, c)}</td></tr>`;
             }).join("")}
             ${lignesVidesTable(Number(o.lignesVides) || 0, colonnes + 0)}</tbody></table>`;
         },

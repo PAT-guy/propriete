@@ -17,6 +17,7 @@ const noms = [...liste.matchAll(/\["([a-z_]+)",/g)].map((m) => m[1]);
 
 async function demander(chemin, options = {}) {
     const reponse = await fetch(adresse + chemin, { ...options, headers: { apikey: cle, "Content-Type": "application/json", ...options.headers } });
+    if (reponse.status === 404 && chemin.startsWith("/rest/v1/")) return [];   // table pas encore créée (schema.sql à relancer)
     if (!reponse.ok) throw new Error(`${chemin.split("?")[0]} : erreur ${reponse.status}`);
     return reponse.json();
 }

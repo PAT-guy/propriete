@@ -70,6 +70,7 @@ function chargerDonneesDemo() {
         battues: [], participants_battue: [], prelevements: [],
         prestataires: [], chantiers: [],
         cotisations: [], factures: [], baux_chasse: [], documents: [],
+        equipements: [], equipement_photos: [], animaux: [], consignes_signees: [], echeances: [], operations: [], documents_contenu: [],
     };
     sauvegarderDonneesDemo(donnees);
     return donnees;
@@ -325,7 +326,7 @@ function modeDemonstrationActif() {
 // ----------------------------------------------------------------------------
 
 const JETON_VITRINE = "de300000-0000-4000-8000-000000000001";
-const VERSION_VITRINE = 4;   // à augmenter quand les données changent : les visiteurs reçoivent les nouvelles
+const VERSION_VITRINE = 5;   // à augmenter quand les données changent : les visiteurs reçoivent les nouvelles
 
 // Blason inventé du domaine fictif : écu, feuille de chêne et trois étangs.
 const BLASON_VITRINE = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="460" viewBox="0 0 200 230">'
@@ -401,9 +402,30 @@ function donneesVitrine() {
 
     return {
         vitrine_jusquau: jour(prochain), vitrine_version: VERSION_VITRINE,
-        proprietaires: [], essences_parcelle: [], cotisations: [], factures: [], baux_chasse: [], documents: [],
+        proprietaires: [], essences_parcelle: [], cotisations: [], factures: [],
+        baux_chasse: [avec("vit-bail1", { locataire: "Société de chasse (exemple)", nature: "Chasse", perimetre: "Bois du nord", date_debut: jour(-400), date_fin: jour(150), montant_annuel: 3200, notes: null }),
+            avec("vit-bail2", { locataire: "Exploitant agricole (exemple)", nature: "Terre agricole", perimetre: "Les prés bas", date_debut: jour(-900), date_fin: jour(900), montant_annuel: 1400, notes: null })],
+        documents: [], documents_contenu: [], equipement_photos: [],
+        equipements: [
+            ["vit-eq1", "Mirador", "Mirador de la Barrière", "bon", 47.5816, 1.5459, null, -40, null, null],
+            ["vit-eq2", "Mirador", "Mirador du Grand Chêne", "a_reparer", 47.5788, 1.5422, null, -200, "Changer deux barreaux d'échelle", 10],
+            ["vit-eq3", "Barrière", "Barrière sud", "bon", 47.5776, 1.5417, null, -60, null, null],
+            ["vit-eq4", "Étang", "Étang du milieu", "bon", 47.5756, 1.544, [[47.5762, 1.5428], [47.5764, 1.5452], [47.575, 1.5456], [47.5747, 1.5433]], -90, "Vidange et pêche", 60],
+            ["vit-eq5", "Clôture", "Clôture de la plantation", "a_reparer", 47.5831, 1.5418, [[47.5832, 1.54], [47.5833, 1.5421], [47.5828, 1.5433]], -30, "Reprendre le bas, côté allée", 25],
+            ["vit-eq6", "Allée", "Allée forestière", "bon", 47.578, 1.544, [[47.5776, 1.5417], [47.5779, 1.5444], [47.5783, 1.5478]], -20, "Passer l'épareuse", 120],
+        ].map(([id, type, nom, etat, lat, lng, forme, vu, action, dans]) => avec(id, { type, nom, etat, lat, lng, forme, annee_pose: null,
+            date_verification: jour(vu), prochaine_action: action, prochaine_action_date: dans === null ? null : jour(dans), notes: null })),
+        animaux: [["vit-a1", "recupere", "vit-cat1", "vit-ch2", 47.5808, 1.5408, null, null], ["vit-a2", "recupere", "vit-cat6", "vit-ch3", 47.5795, 1.5402, null, null],
+            ["vit-a3", "blesse", "vit-cat6", "vit-ch9", 47.5802, 1.5472, "Conducteur (exemple)", "06 39 98 80 80"]]
+            .map(([id, etat, categorie_id, chasseur_id, lat, lng, conducteur, telephone_conducteur]) => avec(id, { date_tir: jour(-21), saison: (() => { const [a, m] = jour(-21).split("-").map(Number); return m >= 7 ? `${a}-${a + 1}` : `${a - 1}-${a}`; })(),
+                battue_id: "vit-passee", traque_id: null, categorie_id, chasseur_id, etat, lat, lng, conducteur, telephone_conducteur, notes: null })),
+        consignes_signees: ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"].map((n) => avec(`vit-sig${n}`, { chasseur_id: `vit-ch${n}`, saison, date_signature: jour(-21) })),
+        echeances: [avec("vit-ech1", { titre: "Assurance responsabilité civile du domaine", date_echeance: jour(35), chaque_annee: true, notes: null })],
+        operations: [["depense", "Assurance", 640, -50], ["depense", "Impôts et taxes", 1850, -80]]
+            .map(([sens, poste, montant, n], i) => avec(`vit-op${i}`, { sens, poste, libelle: null, montant, date_operation: jour(n) })),
         postes_chasse: [], versions_plan: [],
-        modeles_impression: [avec("vit-identite", { type: "identite", nom: "identite", config: { nom: "Domaine des Trois Étangs", blason: BLASON_VITRINE } })],
+        modeles_impression: [avec("vit-identite", { type: "identite", nom: "identite", config: { nom: "Domaine des Trois Étangs", blason: BLASON_VITRINE } }),
+            avec("vit-declaration", { type: "declaration", nom: "declaration", config: { heures: 72, categories: ["vit-cat2", "vit-cat3", "vit-cat4"], depuis: jour(-30) } })],
         especes_gibier: ["Chevreuil", "Sanglier", "Cerf", "Daim", "Renard", "Lièvre", "Faisan"].map((nom, i) => avec(`vit-e${i}`, { nom })),
         chasseurs, categories_chasse: categories, parcelles, traques, postes_traque: postes,
         battues: [battue("vit-battue", { date_battue: jour(prochain), jeton_lecture: JETON_VITRINE }),

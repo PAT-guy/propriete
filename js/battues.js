@@ -95,8 +95,12 @@ async function chargerTout() {
     chantiersCache = chantiers.data || [];
     prestatairesCache = prestataires.data || [];
 
+    const lire = async (table) => (await clientSupabase.from(table).select()).data || [];
+    [equipementsCache, signaturesCache, prelevementsCache] = await Promise.all(["equipements", "consignes_signees", "prelevements"].map(lire));
+    reglageDeclaration = await lireReglageDeclaration();
+
     afficherProchaine();
-    document.getElementById("zone-rappels").innerHTML = rappelsInterventions(parcellesCache);
+    document.getElementById("zone-rappels").innerHTML = rappelsInterventions(parcellesCache) + rappelDeclarations();
     afficherModeles();
     afficherListes();
     afficherGuideDebut();
@@ -133,6 +137,18 @@ function participantsDe(idBattue) {
         .filter(Boolean);
 }
 
+let equipementsCache = [];
+let signaturesCache = [];
+let prelevementsCache = [];
+let reglageDeclaration = null;
+
+function rappelDeclarations() {
+    const attendues = declarationsAttendues(prelevementsCache, reglageDeclaration);
+    if (!attendues.length) return "";
+    return `<ul class="alertes-battue sans-impression"><li><strong>${accorder(attendues.length, "prélèvement")} à déclarer</strong>,
+        le premier avant le ${dateFrancaise(attendues[0].limite)}. <a href="chasse.html?onglet=prelevements">Voir</a></li></ul>`;
+}
+
 /** Ce qu'il faut régler avant cette battue : chantier sur une parcelle chassée, assurance périmée ce jour-là. */
 function alertesBattue(b) {
     const alertes = chantiersPendantBattue(b, { chantiers: chantiersCache, traques: traquesCache, postes: postesTraqueCache, parcelles: parcellesCache })
@@ -150,6 +166,13 @@ function alertesBattue(b) {
     const nonValides = chasseursCache.some((c) => c.permis_validation_saison === saison)
         ? presents.filter((c) => c.permis_validation_saison !== saison) : [];
     if (nonValides.length) alertes.push(`<strong>Permis non validé</strong> pour ${saison} : ${noms(nonValides)}.`);
+    const traques = new Set(traquesCache.filter((t) => t.battue_id === b.id).map((t) => t.id));
+    const surMirador = postesSurMiradorDefaillant(postesTraqueCache.filter((p) => traques.has(p.traque_id)), equipementsCache);
+    if (surMirador.length) alertes.push(`<strong>Mirador à ne pas utiliser en l'état</strong> : ${surMirador.map(({ poste, mirador }) =>
+        `${echapper(poste.nom)} (« ${echapper(mirador.nom)} », ${ETATS_EQUIPEMENT[mirador.etat].toLowerCase()})`).join(", ")}.`);
+    // Les signatures ne sont vérifiées que si elles sont suivies : au moins une a déjà été notée.
+    const sans = signaturesCache.length ? chasseursSansSignature(presents, signaturesCache, saison) : [];
+    if (sans.length) alertes.push(`<strong>Consignes non signées</strong> pour ${saison} : ${noms(sans)}.`);
     return alertes.length ? `<ul class="alertes-battue">${alertes.map((a) => `<li>${a}</li>`).join("")}</ul>` : "";
 }
 

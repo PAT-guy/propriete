@@ -319,6 +319,93 @@ create table if not exists documents (
 );
 
 -- ----------------------------------------------------------------------------
+-- Terrain (équipements), animaux sur le plan, gestion du domaine, consignes signées.
+-- ----------------------------------------------------------------------------
+
+-- Clôtures, miradors, étangs, digues, ponts, barrières, allées...
+create table if not exists equipements (
+    id uuid primary key default gen_random_uuid(),
+    type text not null,
+    nom text not null,
+    etat text not null default 'bon',     -- bon, a_reparer, interdit
+    lat double precision,
+    lng double precision,
+    forme jsonb,                          -- [[lat,lng], ...] pour une ligne ou une surface
+    annee_pose int,
+    date_verification date,
+    prochaine_action text,
+    prochaine_action_date date,
+    notes text,
+    created_at timestamptz default now()
+);
+
+create table if not exists equipement_photos (
+    id uuid primary key default gen_random_uuid(),
+    equipement_id uuid not null references equipements(id) on delete cascade,
+    image text not null,                  -- photo réduite, au format data:image/jpeg
+    created_at timestamptz default now()
+);
+
+-- Animaux marqués sur le plan : tombé, récupéré, blessé à rechercher, non retrouvé.
+-- Ce n'est pas le tableau de chasse : un animal blessé ne compte pas comme un prélèvement.
+create table if not exists animaux (
+    id uuid primary key default gen_random_uuid(),
+    date_tir date not null,
+    saison text not null,
+    battue_id uuid references battues(id) on delete set null,
+    traque_id uuid references traques(id) on delete set null,
+    categorie_id uuid references categories_chasse(id) on delete set null,
+    chasseur_id uuid references chasseurs(id) on delete set null,
+    etat text not null default 'tombe',
+    lat double precision not null,
+    lng double precision not null,
+    conducteur text,
+    telephone_conducteur text,
+    notes text,
+    created_at timestamptz default now()
+);
+
+create table if not exists consignes_signees (
+    id uuid primary key default gen_random_uuid(),
+    chasseur_id uuid not null references chasseurs(id) on delete cascade,
+    saison text not null,
+    date_signature date not null,
+    created_at timestamptz default now()
+);
+
+-- Échéances saisies à la main (assurance du domaine, impôts, contrôle...).
+create table if not exists echeances (
+    id uuid primary key default gen_random_uuid(),
+    titre text not null,
+    date_echeance date not null,
+    chaque_annee boolean default false,
+    notes text,
+    created_at timestamptz default now()
+);
+
+-- Recettes et dépenses qui ne viennent ni d'un chantier ni d'un bail.
+create table if not exists operations (
+    id uuid primary key default gen_random_uuid(),
+    date_operation date not null,
+    sens text not null default 'depense',  -- depense ou recette
+    poste text not null,
+    libelle text,
+    montant numeric not null,
+    created_at timestamptz default now()
+);
+
+-- Fichier d'un document (bail, assurance, plan...), gardé dans la base pour être sauvegardé avec elle.
+create table if not exists documents_contenu (
+    id uuid primary key default gen_random_uuid(),
+    document_id uuid not null references documents(id) on delete cascade,
+    contenu text not null,
+    created_at timestamptz default now()
+);
+
+alter table baux_chasse add column if not exists nature text default 'Chasse';
+alter table prelevements add column if not exists declare_le date;
+
+-- ----------------------------------------------------------------------------
 -- Sécurité (RLS) : accès réservé à l'unique compte partagé.
 -- Toute personne connectée avec ce compte peut tout lire et tout écrire ;
 -- personne d'autre (anonyme, sans connexion) ne peut rien faire.
@@ -335,7 +422,8 @@ begin
             'participants_battue', 'prelevements',
             'postes_chasse', 'traques', 'postes_traque', 'versions_plan', 'modeles_impression', 'categories_chasse',
             'prestataires', 'chantiers',
-            'cotisations', 'factures', 'baux_chasse', 'documents'
+            'cotisations', 'factures', 'baux_chasse', 'documents',
+            'equipements', 'equipement_photos', 'animaux', 'consignes_signees', 'echeances', 'operations', 'documents_contenu'
         ])
     loop
         execute format('alter table %I enable row level security;', table_name);

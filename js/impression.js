@@ -64,6 +64,7 @@ const clesFacesDoc = () => clesFaces(typeDoc);
         categories: ((categories && categories.data) || []).sort((a, b) => (a.ordre || 0) - (b.ordre || 0)),
     };
 
+    ctx.signatures = (await clientSupabase.from("consignes_signees").select()).data || [];
     ctx.identite = await lireIdentite(clientSupabase);
     await chargerModeles();
     choisirConfigInitiale();

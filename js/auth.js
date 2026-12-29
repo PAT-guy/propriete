@@ -9,6 +9,8 @@ const PAGES_NAVIGATION = [
     { fichier: "pages/parcelles.html", libelle: "Parcelles" },
     { fichier: "pages/chasse.html", libelle: "Chasse" },
     { fichier: "pages/travaux.html", libelle: "Travaux" },
+    { fichier: "pages/equipements.html", libelle: "Terrain" },
+    { fichier: "pages/gestion.html", libelle: "Gestion" },
     { fichier: "pages/sauvegarde.html", libelle: "Sauvegarde" },
     { fichier: "pages/aide.html", libelle: "Aide" },
 ];
@@ -56,7 +58,9 @@ function injecterNavigation(pageActiveFichier) {
     zone.innerHTML = `
         <header class="barre-haut">
             <span class="titre"></span>
-            <span class="actions-haut"><a class="bouton-deconnexion" href="${racine}pages/domaine.html">Mon domaine</a>
+            <span class="actions-haut"><a class="bouton-deconnexion seul-telephone" href="${racine}pages/sauvegarde.html" title="Sauvegarde" aria-label="Sauvegarde">⤓</a>
+            <a class="bouton-deconnexion seul-telephone" href="${racine}pages/aide.html" title="Aide" aria-label="Aide">?</a>
+            <a class="bouton-deconnexion" href="${racine}pages/domaine.html">Mon domaine</a>
             <button class="bouton-deconnexion" data-clic="deconnexion()">Déconnexion</button></span>
         </header>
         <nav class="navigation">${liensNav}</nav>

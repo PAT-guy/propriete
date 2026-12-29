@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://data.geopf.fr; font-src 'self'; connect-src 'self' https://hckivtxhybuwgowvkosz.supabase.co https://data.geopf.fr https://geo.api.gouv.fr https://apicarto.ign.fr; manifest-src 'self'; worker-src 'self'; form-action 'self'; base-uri 'none'; object-src 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gestion, Forêt &amp; Chasse</title>
+<link rel="stylesheet" href="../bibliotheques/leaflet/leaflet.css">
+<link rel="stylesheet" href="../css/style.css">
+<link rel="icon" type="image/svg+xml" href="../img/logo-chene.svg">
+<link rel="icon" type="image/png" sizes="48x48" href="../img/favicon-48.png">
+<link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="theme-color" content="#14211a">
+<link rel="stylesheet" href="../css/terrain.css">
+</head>
+<body>
+
+<div id="zone-navigation"></div>
+
+<main class="contenu">
+    <div class="entete-page"><div><h1>Gestion du domaine</h1></div></div>
+    <div id="base-ancienne" class="message-alerte" hidden>Cette page a besoin d'une mise à jour de la base : recopiez le fichier schema.sql dans l'éditeur SQL de Supabase, puis cliquez sur Run.</div>
+    <div id="contenu-gestion">
+    <div class="onglets">
+        <button class="actif" data-onglet="onglet-annee">L'année</button>
+        <button data-onglet="onglet-baux">Baux</button>
+        <button data-onglet="onglet-documents">Documents</button>
+        <button data-onglet="onglet-bilan">Bilan</button>
+    </div>
+    <div class="panneau-onglet actif" id="onglet-annee">
+        <div class="barre-outils"><span class="espace"></span><button class="bouton bouton-principal" data-clic="ouvrirEcheance()">Ajouter une échéance</button></div>
+        <div id="liste-annee"></div>
+    </div>
+    <div class="panneau-onglet" id="onglet-baux">
+        <div class="barre-outils"><span class="espace"></span><button class="bouton bouton-principal" data-clic="ouvrirBail()">Nouveau bail</button></div>
+        <div class="carte"><table class="tableau-donnees"><thead><tr><th>Locataire</th><th>Nature</th><th>Périmètre</th><th>Début</th><th>Fin</th><th>Loyer annuel</th><th></th></tr></thead><tbody id="corps-baux"></tbody></table></div>
+    </div>
+    <div class="panneau-onglet" id="onglet-documents">
+        <div class="barre-outils"><span class="espace"></span><button class="bouton bouton-principal" data-clic="ouvrirDocument()">Ajouter un document</button></div>
+        <div class="carte"><table class="tableau-donnees"><thead><tr><th>Titre</th><th>Type</th><th>Ajouté le</th><th>Parcelle</th><th></th></tr></thead><tbody id="corps-documents"></tbody></table></div>
+    </div>
+    <div class="panneau-onglet" id="onglet-bilan">
+        <div class="barre-outils sans-impression">
+            <select id="champ-annee-bilan" aria-label="Année"></select><span class="espace"></span>
+            <button class="bouton bouton-secondaire" data-clic="imprimerPage()">Imprimer</button>
+            <button class="bouton bouton-principal" data-clic="ouvrirOperation()">Noter une recette ou une dépense</button>
+        </div>
+        <div id="feuille-bilan" class="carte"></div>
+        <div class="carte sans-impression" id="liste-operations"></div>
+    </div>
+    </div>
+</main>
+
+<div class="fond-modale" id="modale-echeance">
+    <div class="boite-modale">
+        <h2 id="titre-modale-echeance">Échéance</h2>
+        <div id="message-modale-echeance"></div>
+        <form id="formulaire-echeance">
+            <label class="etiquette">Quoi *</label><input type="text" id="champ-titre-echeance" required placeholder="ex : assurance du domaine, taxe foncière">
+            <label class="etiquette">Date *</label><input type="date" id="champ-date-echeance" required>
+            <label class="etiquette"><input type="checkbox" id="champ-annuelle-echeance"> Revient chaque année</label>
+            <label class="etiquette">Notes</label><textarea id="champ-notes-echeance" rows="2"></textarea>
+            <div class="actions-modale">
+                <button type="button" class="bouton bouton-secondaire" data-clic="fermerModale('modale-echeance')">Annuler</button>
+                <button type="submit" class="bouton bouton-principal">Enregistrer</button>
+            </div>
+        </form>
+    </div>
+</div>
+<div class="fond-modale" id="modale-bail">
+    <div class="boite-modale">
+        <h2 id="titre-modale-bail">Bail</h2>
+        <div id="message-modale-bail"></div>
+        <form id="formulaire-bail">
+            <label class="etiquette">Locataire *</label><input type="text" id="champ-locataire-bail" required>
+            <div class="ligne-champs"><div><label class="etiquette">Nature</label><select id="champ-nature-bail"><option>Chasse</option><option>Pêche</option><option>Terre agricole</option><option>Maison</option><option>Autre</option></select></div>
+            <div><label class="etiquette">Loyer annuel (€)</label><input type="number" min="0" step="0.01" id="champ-montant-bail"></div></div>
+            <label class="etiquette">Périmètre</label><input type="text" id="champ-perimetre-bail">
+            <div class="ligne-champs"><div><label class="etiquette">Début</label><input type="date" id="champ-debut-bail"></div><div><label class="etiquette">Fin</label><input type="date" id="champ-fin-bail"></div></div>
+            <label class="etiquette">Notes</label><textarea id="champ-notes-bail" rows="3"></textarea>
+            <div class="actions-modale">
+                <button type="button" class="bouton bouton-secondaire" data-clic="fermerModale('modale-bail')">Annuler</button>
+                <button type="submit" class="bouton bouton-principal">Enregistrer</button>
+            </div>
+        </form>
+    </div>
+</div>
+<div class="fond-modale" id="modale-document">
+    <div class="boite-modale">
+        <h2 id="titre-modale-document">Document</h2>
+        <div id="message-modale-document"></div>
+        <form id="formulaire-document">
+            <label class="etiquette">Titre *</label><input type="text" id="champ-titre-document" required>
+            <div class="ligne-champs"><div><label class="etiquette">Type</label><select id="champ-type-document"><option>Bail</option><option>Assurance</option><option>Acte ou cadastre</option><option>Plan de gestion</option><option>Facture</option><option>Autre</option></select></div>
+            <div><label class="etiquette">Parcelle</label><select id="champ-parcelle-document"></select></div></div>
+            <label class="etiquette">Fichier (PDF ou image, 3 Mo au plus) *</label><input type="file" id="champ-fichier-document" accept="application/pdf,image/*" required>
+            <div class="actions-modale">
+                <button type="button" class="bouton bouton-secondaire" data-clic="fermerModale('modale-document')">Annuler</button>
+                <button type="submit" class="bouton bouton-principal">Enregistrer</button>
+            </div>
+        </form>
+    </div>
+</div>
+<div class="fond-modale" id="modale-operation">
+    <div class="boite-modale">
+        <h2 id="titre-modale-operation">Recette ou dépense</h2>
+        <div id="message-modale-operation"></div>
+        <form id="formulaire-operation">
+            <div class="ligne-champs"><div><label class="etiquette">Sens</label><select id="champ-sens-operation"><option value="depense">Dépense</option><option value="recette">Recette</option></select></div>
+            <div><label class="etiquette">Date *</label><input type="date" id="champ-date-operation" required></div></div>
+            <label class="etiquette">Poste</label><select id="champ-poste-operation"><option>Entretien</option><option>Assurance</option><option>Impôts et taxes</option><option>Salaires et prestations</option><option>Chasse</option><option>Étangs</option><option>Autre</option></select>
+            <label class="etiquette">Libellé</label><input type="text" id="champ-libelle-operation">
+            <label class="etiquette">Montant (€) *</label><input type="number" min="0" step="0.01" id="champ-montant-operation" required>
+            <div class="actions-modale">
+                <button type="button" class="bouton bouton-secondaire" data-clic="fermerModale('modale-operation')">Annuler</button>
+                <button type="submit" class="bouton bouton-principal">Enregistrer</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script src="../bibliotheques/supabase/supabase.js"></script>
+<script src="../js/actions.js"></script>
+<script src="../js/config.js"></script>
+<script src="../js/mode-demo.js"></script>
+<script src="../js/supabase-client.js"></script>
+<script src="../js/auth.js"></script>
+<script src="../js/suivi.js"></script>
+<script src="../js/registre.js"></script>
+<script src="../js/modales.js"></script>
+<script src="../js/onglets.js"></script>
+<script src="../js/gestion.js"></script>
+</body>
+</html>

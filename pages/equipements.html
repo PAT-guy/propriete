@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://data.geopf.fr; font-src 'self'; connect-src 'self' https://hckivtxhybuwgowvkosz.supabase.co https://data.geopf.fr https://geo.api.gouv.fr https://apicarto.ign.fr; manifest-src 'self'; worker-src 'self'; form-action 'self'; base-uri 'none'; object-src 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Terrain, Forêt &amp; Chasse</title>
+<link rel="stylesheet" href="../bibliotheques/leaflet/leaflet.css">
+<link rel="stylesheet" href="../css/style.css">
+<link rel="icon" type="image/svg+xml" href="../img/logo-chene.svg">
+<link rel="icon" type="image/png" sizes="48x48" href="../img/favicon-48.png">
+<link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="theme-color" content="#14211a">
+<link rel="stylesheet" href="../css/terrain.css">
+</head>
+<body>
+
+<div id="zone-navigation"></div>
+
+<main class="contenu">
+    <div class="entete-page"><div><h1>Le terrain</h1><p class="sous-titre">Miradors, clôtures, étangs, digues, ponts, barrières et allées, avec leur état.</p></div></div>
+    <div id="base-ancienne" class="message-alerte" hidden>Cette page a besoin d'une mise à jour de la base : recopiez le fichier schema.sql dans l'éditeur SQL de Supabase, puis cliquez sur Run.</div>
+    <div id="contenu-terrain">
+        <div class="barre-outils">
+            <select id="filtre-type" aria-label="Type"><option value="">Tous les types</option></select>
+            <select id="filtre-etat" aria-label="État"><option value="">Tous les états</option></select>
+            <span class="espace"></span>
+            <button class="bouton bouton-principal" data-clic="ouvrirEquipement()">Ajouter</button>
+        </div>
+        <div class="controles-fond-carte">
+            <button type="button" id="bouton-fond-plan" class="bouton bouton-secondaire">Plan IGN</button>
+            <button type="button" id="bouton-fond-satellite" class="bouton bouton-secondaire">Satellite</button>
+        </div>
+        <div id="carte-terrain" class="conteneur-carte" style="height:420px; margin-bottom:14px;"></div>
+        <div class="carte">
+            <table class="tableau-donnees">
+                <thead><tr><th>Nom</th><th>Type</th><th>État</th><th>Vérifié le</th><th>Prochaine action</th><th></th></tr></thead>
+                <tbody id="corps-equipements"></tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<div class="fond-modale" id="modale-equipement">
+    <div class="boite-modale" style="max-width:640px;">
+        <h2 id="titre-modale-equipement">Équipement</h2>
+        <div id="message-modale-equipement"></div>
+        <form id="formulaire-equipement">
+            <div class="ligne-champs">
+                <div><label class="etiquette">Type</label><select id="champ-type-equipement"></select></div>
+                <div><label class="etiquette">Nom *</label><input type="text" id="champ-nom-equipement" required></div>
+            </div>
+            <div class="ligne-champs">
+                <div><label class="etiquette">État</label><select id="champ-etat-equipement"></select></div>
+                <div><label class="etiquette">Dernière vérification</label><input type="date" id="champ-verification-equipement"></div>
+                <div><label class="etiquette">Année de pose</label><input type="number" min="1800" max="2100" id="champ-annee-equipement"></div>
+            </div>
+            <div class="ligne-champs">
+                <div><label class="etiquette">Prochaine action</label><input type="text" id="champ-action-equipement" placeholder="ex : changer l'échelle, vidanger"></div>
+                <div><label class="etiquette">Pour le</label><input type="date" id="champ-date-action-equipement"></div>
+            </div>
+            <label class="etiquette" id="aide-trace">Emplacement : touchez la carte</label>
+            <div class="controles-fond-carte">
+                <button type="button" id="bouton-fond-plan-equipement" class="bouton bouton-secondaire">Plan IGN</button>
+                <button type="button" id="bouton-fond-satellite-equipement" class="bouton bouton-secondaire">Satellite</button>
+                <button type="button" class="bouton bouton-secondaire" data-clic="placerIci()">Ma position</button>
+                <button type="button" class="bouton bouton-secondaire" data-clic="annulerDernierSommet()">Retirer le dernier point</button>
+            </div>
+            <div id="carte-equipement" class="conteneur-carte" style="height:260px;"></div>
+            <label class="etiquette">Photos</label>
+            <div id="photos-equipement" class="vignettes"></div>
+            <input type="file" id="champ-photo-equipement" accept="image/*" multiple>
+            <label class="etiquette">Notes</label>
+            <textarea id="champ-notes-equipement" rows="3"></textarea>
+            <div class="actions-modale">
+                <button type="button" class="bouton bouton-secondaire" data-clic="fermerModale('modale-equipement')">Annuler</button>
+                <button type="submit" class="bouton bouton-principal">Enregistrer</button>
+            </div>
+        </form>
+    </div>
+</div>
+<script src="../bibliotheques/supabase/supabase.js"></script>
+<script src="../js/actions.js"></script>
+<script src="../js/config.js"></script>
+<script src="../js/mode-demo.js"></script>
+<script src="../js/supabase-client.js"></script>
+<script src="../js/auth.js"></script>
+<script src="../js/suivi.js"></script>
+<script src="../js/registre.js"></script>
+<script src="../js/modales.js"></script>
+<script src="../bibliotheques/leaflet/leaflet.js"></script>
+<script src="../js/fonds-carte.js"></script>
+<script src="../js/equipements.js"></script>
+</body>
+</html>

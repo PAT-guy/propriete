@@ -10,7 +10,7 @@ const t=(n,c)=>{(c?ok++:ko++);console.log((c?'OK  ':'FAIL ')+n);};
  await ctx.route(/geopf\.fr/, r=>r.abort());
  await p.goto(B+'index.html'); await p.click('button[type=submit]'); await p.waitForURL('**/pages/battues.html');
  t('la connexion mène à la page Battues', true);
- t('navigation : Battues en premier, Sauvegarde et Aide à la fin, plus de Finances', (await p.locator('nav.navigation a').allInnerTexts()).join('|')==='Battues|Parcelles|Chasse|Travaux|Sauvegarde|Aide');
+ t('navigation : Battues en premier, Sauvegarde et Aide à la fin, plus de Finances', (await p.locator('nav.navigation a').allInnerTexts()).join('|')==='Battues|Parcelles|Chasse|Travaux|Terrain|Gestion|Sauvegarde|Aide');
  await p.waitForTimeout(500);
  const ids=await p.evaluate(async()=>{ const ch=[]; for (const n of ['Martin','Durand']) ch.push((await clientSupabase.from('chasseurs').insert({nom:n,actif:true}).select().single()).data.id); return ch; });
  await p.reload(); await p.waitForTimeout(500);
@@ -58,7 +58,7 @@ const t=(n,c)=>{(c?ok++:ko++);console.log((c?'OK  ':'FAIL ')+n);};
  await p.evaluate(()=>ouvrirCreationPrelevement());
  const opts=await p.locator('#champ-battue-prelevement option').allInnerTexts();
  t('prélèvements : battues datées seulement (pas de modèle)', opts.length===3 && !opts.some(o=>/undefined|Invalid/.test(o)));
- t('page Chasse sans onglet Battues', (await p.locator('.onglets button').allInnerTexts()).join('|')==='Chasseurs|Plan de chasse|Prélèvements|Bilan de saison');
+ t('page Chasse sans onglet Battues', (await p.locator('.onglets button').allInnerTexts()).join('|')==='Chasseurs|Plan de chasse|Prélèvements|Bilan de saison|Sur la carte');
  // suppression d'un modèle
  await p.goto(B+'pages/battues.html'); await p.waitForTimeout(500);
  await p.locator('#corps-tableau-modeles tr',{hasText:'Modèle depuis battue'}).locator('summary[title="Autres actions"]').click(); await p.locator('#corps-tableau-modeles tr',{hasText:'Modèle depuis battue'}).locator('text=Supprimer').click(); await p.waitForTimeout(800);

@@ -13,3 +13,11 @@ function initialiserOnglets() {
 }
 
 document.addEventListener("DOMContentLoaded", initialiserOnglets);
+
+/** Ouvre l'onglet demandé dans l'adresse (?onglet=...), une fois les boutons branchés. */
+function ouvrirOngletDemande() {
+    const nom = (new URLSearchParams(window.location.search).get("onglet") || "").replace(/\W/g, "");
+    const ouvrir = () => { const bouton = nom && document.querySelector(`[data-onglet="onglet-${nom}"]`); if (bouton) bouton.click(); };
+    if (document.readyState === "complete") ouvrir();
+    else window.addEventListener("load", ouvrir);
+}

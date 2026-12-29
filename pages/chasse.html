@@ -5,6 +5,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://data.geopf.fr; font-src 'self'; connect-src 'self' https://hckivtxhybuwgowvkosz.supabase.co https://data.geopf.fr https://geo.api.gouv.fr https://apicarto.ign.fr; manifest-src 'self'; worker-src 'self'; form-action 'self'; base-uri 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Chasse, Forêt &amp; Chasse</title>
+<link rel="stylesheet" href="../bibliotheques/leaflet/leaflet.css">
 <link rel="stylesheet" href="../css/style.css">
 <link rel="icon" type="image/svg+xml" href="../img/logo-chene.svg">
 <link rel="icon" type="image/png" sizes="48x48" href="../img/favicon-48.png">
@@ -29,6 +30,7 @@
         <button data-onglet="onglet-plan">Plan de chasse</button>
         <button data-onglet="onglet-prelevements">Prélèvements</button>
         <button data-onglet="onglet-bilan">Bilan de saison</button>
+        <button data-onglet="onglet-carte" data-animaux hidden>Sur la carte</button>
     </div>
 
     <!-- Onglet Chasseurs -->
@@ -38,7 +40,7 @@
         </div>
         <div class="carte">
             <table class="tableau-donnees">
-                <thead><tr><th>Nom</th><th>Téléphone</th><th>N° permis</th><th>Assurance</th><th>Statut</th><th></th></tr></thead>
+                <thead><tr><th>Nom</th><th>Téléphone</th><th>N° permis</th><th>Assurance</th><th>Statut</th><th data-signatures hidden>Consignes</th><th></th></tr></thead>
                 <tbody id="corps-tableau-chasseurs"></tbody>
             </table>
         </div>
@@ -65,6 +67,16 @@
             <span class="espace"></span>
             <button class="bouton bouton-principal" data-clic="ouvrirCreationPrelevement()">Nouveau prélèvement</button>
         </div>
+        <div data-declarations hidden>
+            <div id="zone-declarations"></div>
+            <details class="carte"><summary>Rappel des déclarations après la chasse</summary>
+                <p style="font-size:14px;">Indiquez le délai imposé chez vous et le gibier concerné. Vérifiez-les dans l'arrêté préfectoral : le site rappelle la date, il ne garantit pas la règle.</p>
+                <label class="etiquette" for="champ-delai-declaration">Délai pour déclarer (heures)</label><input type="number" min="0" step="1" id="champ-delai-declaration" style="max-width:160px;">
+                <div id="categories-declaration" class="cases-declaration"></div>
+                <button type="button" class="bouton bouton-principal" data-clic="enregistrerReglageDeclaration()">Enregistrer le rappel</button>
+                <div id="message-declaration" style="margin-top:6px; font-size:14px;"></div>
+            </details>
+        </div>
         <div class="carte">
             <table class="tableau-donnees">
                 <thead><tr><th>Date</th><th>Gibier</th><th>Bracelet</th><th>Poste</th><th>Chasseur</th><th>Sexe</th><th>Poids</th><th></th></tr></thead>
@@ -83,6 +95,16 @@
             <button class="bouton bouton-principal" data-clic="imprimerPage()">Imprimer</button>
         </div>
         <div id="zone-bilan"></div>
+    </div>
+
+    <div class="panneau-onglet" id="onglet-carte">
+        <div class="barre-outils"><select class="choix-saison" aria-label="Saison" data-change="changerSaison(this.value)"></select></div>
+        <div class="controles-fond-carte">
+            <button type="button" id="bouton-fond-plan-gibier" class="bouton bouton-secondaire">Plan IGN</button>
+            <button type="button" id="bouton-fond-satellite-gibier" class="bouton bouton-secondaire">Satellite</button>
+        </div>
+        <div id="carte-gibier" class="conteneur-carte" style="height:460px;"></div>
+        <div id="resume-animaux" class="legende-peuplements" style="margin-top:10px;"></div>
     </div>
 </main>
 
@@ -176,6 +198,10 @@
 <script src="../js/modales.js"></script>
 <script src="../js/onglets.js"></script>
 <script src="../js/categories.js"></script>
+<script src="../bibliotheques/leaflet/leaflet.js"></script>
+<script src="../js/fonds-carte.js"></script>
+<script src="../js/registre.js"></script>
+<script src="../js/chasse-suivi.js"></script>
 <script src="../js/chasse.js"></script>
 <script src="../js/bilan.js"></script>
 </body>

@@ -43,6 +43,7 @@ let detailEnEdition = null;
     window.addEventListener("offline", majEtat);
     rendreTout();
     envoyerFile();
+    initialiserAnimaux();
 })();
 
 // ----------------------------------------------------------------------------

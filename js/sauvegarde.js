@@ -11,12 +11,16 @@ const TABLES_SAUVEGARDE = [
     ["traques", "Traques"], ["postes_chasse", "Bibliothèque de postes"], ["postes_traque", "Postes placés"],
     ["versions_plan", "Versions de plans"], ["modeles_impression", "Mises en page d'impression"], ["prelevements", "Prélèvements"], ["prestataires", "Prestataires"],
     ["chantiers", "Chantiers"], ["cotisations", "Cotisations"], ["factures", "Factures"],
-    ["baux_chasse", "Baux de chasse"], ["documents", "Documents (références)"],
+    ["baux_chasse", "Baux de chasse"], ["documents", "Documents"], ["documents_contenu", "Fichiers des documents"],
+    ["equipements", "Équipements du terrain"], ["equipement_photos", "Photos des équipements"], ["animaux", "Animaux sur le plan"],
+    ["consignes_signees", "Consignes signées"], ["echeances", "Échéances"], ["operations", "Recettes et dépenses"],
 ];
 const CLE_DERNIERE_SAUVEGARDE = "foret_derniere_sauvegarde";
 const FORMAT_SAUVEGARDE = "foret-chasse-sauvegarde";
 const UUID_NUL = "00000000-0000-0000-0000-000000000000";
 const TAILLE_LOT = 200;
+// Les lignes qui portent un fichier ou une photo sont lourdes : elles partent quelques-unes à la fois.
+const TAILLE_LOT_LOURD = { documents_contenu: 1, equipement_photos: 5 };
 
 let sauvegardeLue = null;
 
@@ -45,6 +49,7 @@ async function lireToutesLesLignes(table) {
     const lignes = [];
     for (let debut = 0; ; debut += 1000) {
         const { data, error } = await clientSupabase.from(table).select().order("id").range(debut, debut + 999);
+        if (error && /does not exist|schema cache/i.test(error.message)) return [];
         if (error) throw new Error(`${table} : ${error.message}`);
         lignes.push(...(data || []));
         if (!data || data.length < 1000) break;
@@ -141,16 +146,17 @@ function lireFichier(evenement) {
 
 async function supprimerToutesLesLignes(table) {
     const { error } = await clientSupabase.from(table).delete().neq("id", UUID_NUL);
-    if (error) throw new Error(`suppression de ${table} : ${error.message}`);
+    if (error && !/does not exist|schema cache/i.test(error.message)) throw new Error(`suppression de ${table} : ${error.message}`);
 }
 
 async function insererParLots(table, lignes) {
     // Une colonne absente de la base (par exemple created_at, ajoutée par le mode démonstration) est
     // retirée de toutes les lignes, puis l'insertion est retentée.
     const ignorees = new Set();
-    for (let i = 0; i < lignes.length; i += TAILLE_LOT) {
+    const taille = TAILLE_LOT_LOURD[table] || TAILLE_LOT;
+    for (let i = 0; i < lignes.length; i += taille) {
         for (let essai = 0; essai < 10; essai++) {
-            const lot = lignes.slice(i, i + TAILLE_LOT).map((l) => {
+            const lot = lignes.slice(i, i + taille).map((l) => {
                 const copie = { ...l };
                 ignorees.forEach((c) => delete copie[c]);
                 return copie;

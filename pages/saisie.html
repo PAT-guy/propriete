@@ -5,6 +5,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://data.geopf.fr; font-src 'self'; connect-src 'self' https://hckivtxhybuwgowvkosz.supabase.co https://data.geopf.fr https://geo.api.gouv.fr https://apicarto.ign.fr; manifest-src 'self'; worker-src 'self'; form-action 'self'; base-uri 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Saisie rapide, Forêt &amp; Chasse</title>
+<link rel="stylesheet" href="../bibliotheques/leaflet/leaflet.css">
 <link rel="stylesheet" href="../css/style.css">
 <link rel="icon" type="image/svg+xml" href="../img/logo-chene.svg">
 <link rel="icon" type="image/png" sizes="48x48" href="../img/favicon-48.png">
@@ -48,6 +49,18 @@
         <section class="saisie-bloc">
             <h2><span>3</span> Derniers enregistrés</h2>
             <div id="saisie-derniers"></div>
+        </section>
+
+        <section class="saisie-bloc" id="bloc-animaux" hidden>
+            <h2>Sur le terrain <small>tombé, récupéré, blessé à rechercher</small></h2>
+            <button type="button" class="bouton bouton-principal" style="width:100%; margin-bottom:8px;" data-clic="marquerIci()">Marquer un animal ici</button>
+            <div class="controles-fond-carte">
+                <button type="button" id="bouton-fond-plan-animaux" class="bouton bouton-secondaire">Plan IGN</button>
+                <button type="button" id="bouton-fond-satellite-animaux" class="bouton bouton-secondaire">Satellite</button>
+            </div>
+            <div id="carte-animaux" class="conteneur-carte" style="height:300px;"></div>
+            <p style="font-size:14px; color:#555; margin:6px 0;">Ou touchez la carte. Un repère n'ajoute rien au tableau : notez l'animal au point 2.</p>
+            <div id="liste-animaux"></div>
         </section>
 
         <section class="saisie-bloc">
@@ -123,6 +136,29 @@
     </div>
 </div>
 
+<div class="fond-modale" id="modale-animal">
+    <div class="boite-modale">
+        <h2 id="titre-modale-animal">Marquer un animal</h2>
+        <div id="message-animal"></div>
+        <form id="formulaire-animal">
+            <label class="etiquette">Où en est-on ?</label><select id="champ-etat-animal"></select>
+            <label class="etiquette">Gibier</label><select id="champ-categorie-animal"></select>
+            <label class="etiquette">Tireur</label><select id="champ-chasseur-animal"></select>
+            <div id="champs-sang">
+                <label class="etiquette">Conducteur de chien de sang</label><input type="text" id="champ-conducteur-animal">
+                <label class="etiquette">Son téléphone</label><input type="text" inputmode="tel" id="champ-telephone-animal">
+            </div>
+            <label class="etiquette">Indices, direction de fuite</label><textarea id="champ-notes-animal" rows="2"></textarea>
+            <div class="actions-modale">
+                <button type="button" class="bouton bouton-danger" id="bouton-supprimer-animal" data-clic="supprimerAnimalMarque()">Retirer</button>
+                <span class="espace"></span>
+                <button type="button" class="bouton bouton-secondaire" data-clic="fermerModale('modale-animal')">Annuler</button>
+                <button type="submit" class="bouton bouton-principal">Enregistrer</button>
+            </div>
+        </form>
+    </div>
+</div>
+
 <script src="../bibliotheques/supabase/supabase.js"></script>
 <script src="../js/actions.js"></script>
 <script src="../js/config.js"></script>
@@ -133,6 +169,10 @@
 <script src="../js/modales.js"></script>
 <script src="../js/categories.js"></script>
 <script src="../js/echange.js"></script>
+<script src="../bibliotheques/leaflet/leaflet.js"></script>
+<script src="../js/fonds-carte.js"></script>
+<script src="../js/registre.js"></script>
+<script src="../js/animaux.js"></script>
 <script src="../js/saisie.js"></script>
 </body>
 </html>

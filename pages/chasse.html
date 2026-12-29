@@ -66,7 +66,7 @@
         </div>
         <div class="carte">
             <table class="tableau-donnees">
-                <thead><tr><th>Date</th><th>Gibier</th><th>Poste</th><th>Chasseur</th><th>Sexe</th><th>Poids</th><th></th></tr></thead>
+                <thead><tr><th>Date</th><th>Gibier</th><th>Bracelet</th><th>Poste</th><th>Chasseur</th><th>Sexe</th><th>Poids</th><th></th></tr></thead>
                 <tbody id="corps-tableau-prelevements"></tbody>
             </table>
         </div>
@@ -97,6 +97,7 @@
                 <div><label class="etiquette">Téléphone</label><input type="text" id="champ-telephone-chasseur"></div>
                 <div><label class="etiquette">N° de permis</label><input type="text" id="champ-permis-chasseur"></div>
             </div>
+            <label class="etiquette" data-complement hidden><input type="checkbox" id="champ-permis-valide-chasseur"> Permis validé pour la saison <span id="saison-permis"></span></label>
             <label class="etiquette">Date d'adhésion</label><input type="date" id="champ-adhesion-chasseur">
             <div class="ligne-champs">
                 <div><label class="etiquette">Assurance de chasse (assureur)</label><input type="text" id="champ-assureur-chasseur" placeholder="ex : Groupama"></div>
@@ -154,6 +155,7 @@
                 </div>
                 <div><label class="etiquette">Poids (kg)</label><input type="number" step="0.1" min="0" id="champ-poids-prelevement"></div>
             </div>
+            <div data-complement hidden><label class="etiquette">N° de bracelet</label><input type="text" id="champ-bracelet-prelevement"></div>
             <label class="etiquette">Précision, commentaire</label><input type="text" id="champ-commentaire-prelevement">
             <div class="actions-modale">
                 <button type="button" class="bouton bouton-secondaire" onclick="fermerModale('modale-prelevement')">Annuler</button>

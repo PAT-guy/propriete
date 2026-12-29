@@ -37,6 +37,7 @@ let detailEnEdition = null;
     document.getElementById("zone-chargement").style.display = "none";
     document.getElementById("zone-saisie").style.display = "block";
     document.getElementById("formulaire-detail").addEventListener("submit", enregistrerDetail);
+    montrerComplements();
     document.getElementById("bouton-supprimer-detail").addEventListener("click", supprimerDepuisDetail);
     window.addEventListener("online", () => { majEtat(); envoyerFile(); });
     window.addEventListener("offline", majEtat);
@@ -423,6 +424,7 @@ function ouvrirDetail(id) {
     document.getElementById("message-detail").innerHTML = "";
     document.getElementById("champ-sexe-detail").value = ligne.sexe || "Indéterminé";
     document.getElementById("champ-poids-detail").value = ligne.poids_kg || "";
+    document.getElementById("champ-bracelet-detail").value = ligne.bracelet || "";
     document.getElementById("champ-commentaire-detail").value = ligne.commentaire || "";
     document.getElementById("champ-chasseur-detail").innerHTML = '<option value="">Non précisé</option>' +
         d.chasseurs.map((c) => `<option value="${c.id}" ${c.id === ligne.chasseur_id ? "selected" : ""}>${echapper(nomChasseur(c))}</option>`).join("");
@@ -448,6 +450,7 @@ async function enregistrerDetail(evenement) {
         chasseur_id: document.getElementById("champ-chasseur-detail").value || null,
         commentaire: document.getElementById("champ-commentaire-detail").value.trim() || null,
     };
+    if (!document.querySelector("#modale-detail [data-complement]").hidden) valeurs.bracelet = document.getElementById("champ-bracelet-detail").value.trim() || null;
     try {
         await modifierLigne(detailEnEdition, valeurs);
     } catch (erreur) {

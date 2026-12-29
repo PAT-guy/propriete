@@ -6,6 +6,8 @@
 let prestatairesCache = [];
 let parcellesPourChantierCache = [];
 let chantiersCache = [];
+let complements = false;            // vente de bois : colonnes ajoutées après coup à la base
+let parcelleDuRappel = null;        // chantier créé depuis « prochaine intervention » d'une parcelle
 let chasseCache = { battues: [], traques: [], postes: [] };
 
 let carteChantier = null;
@@ -21,6 +23,7 @@ let prestataireEnEditionId = null;
     injecterNavigation("pages/travaux.html");
     afficherBandeauDemoSiBesoin();
 
+    complements = await montrerComplements();
     await chargerPrestataires();
     await chargerParcellesPourChantier();
     await chargerBattuesAVenir();
@@ -31,8 +34,9 @@ let prestataireEnEditionId = null;
     document.getElementById("champ-filtre-statut").addEventListener("change", afficherChantiers);
     document.getElementById("champ-parcelle-chantier").addEventListener("change", afficherContourParcelleChantier);
 
-    const demande = new URLSearchParams(window.location.search).get("chantier");
-    if (demande) ouvrirModificationChantier(demande);
+    const demande = new URLSearchParams(window.location.search);
+    if (demande.get("chantier")) ouvrirModificationChantier(demande.get("chantier"));
+    if (demande.get("nouveau")) ouvrirChantierPourParcelle(demande.get("nouveau"));
 })();
 
 function onChangementOnglet(idOnglet) {
@@ -210,18 +214,22 @@ function afficherCouts() {
     const annees = new Map();
     chantiersCache.filter((c) => c.statut !== "Annulé").forEach((c) => {
         const annee = String(c.date_fin_reelle || c.date_debut || c.date_fin_prevue || "").slice(0, 4) || "Sans date";
-        const a = annees.get(annee) || { nombre: 0, prevu: 0, reel: 0 };
+        const a = annees.get(annee) || { nombre: 0, prevu: 0, reel: 0, bois: 0, recette: 0 };
         a.nombre += 1;
         a.prevu += Number(c.cout_estime) || 0;
         a.reel += Number(c.cout_reel) || 0;
+        a.bois += Number(c.volume_bois_m3) || 0;
+        a.recette += Number(c.recette_bois) || 0;
         annees.set(annee, a);
     });
     const lignes = [...annees].sort(([a], [b]) => (a === "Sans date") - (b === "Sans date") || b.localeCompare(a));
     document.getElementById("couts-travaux").innerHTML = lignes.length ? `
         <div class="carte" style="margin-top:14px;"><h2 style="font-size:20px; margin-top:0;">Coûts par année</h2>
-        <table class="tableau-donnees"><thead><tr><th>Année</th><th>Chantiers</th><th>Prévu</th><th>Dépensé</th></tr></thead><tbody>
+        <table class="tableau-donnees"><thead><tr><th>Année</th><th>Chantiers</th><th>Prévu</th><th>Dépensé</th>${complements ? "<th>Bois vendu</th><th>Recettes</th><th>Résultat</th>" : ""}</tr></thead><tbody>
         ${lignes.map(([annee, a]) => `<tr><td data-etiquette="Année"><strong>${annee}</strong></td><td data-etiquette="Chantiers">${a.nombre}</td>
-            <td data-etiquette="Prévu">${euros(a.prevu)}</td><td data-etiquette="Dépensé">${euros(a.reel)}</td></tr>`).join("")}
+            <td data-etiquette="Prévu">${euros(a.prevu)}</td><td data-etiquette="Dépensé">${euros(a.reel)}</td>
+            ${complements ? `<td data-etiquette="Bois vendu">${a.bois.toLocaleString("fr-FR")} m³</td><td data-etiquette="Recettes">${euros(a.recette)}</td>
+            <td data-etiquette="Résultat"><strong${a.recette < a.reel ? ' style="color:#a3442f;"' : ""}>${euros(a.recette - a.reel)}</strong></td>` : ""}</tr>`).join("")}
         </tbody></table></div>` : "";
 }
 
@@ -261,6 +269,7 @@ function afficherChantiers() {
 
 function ouvrirCreationChantier() {
     chantierEnEditionId = null;
+    parcelleDuRappel = null;
     document.getElementById("titre-modale-chantier").textContent = "Nouveau chantier";
     document.getElementById("formulaire-chantier").reset();
     document.getElementById("message-modale-chantier").innerHTML = "";
@@ -277,10 +286,25 @@ function ouvrirCreationChantier() {
     }
 }
 
+/** La prochaine intervention notée sur une parcelle devient un chantier. */
+function ouvrirChantierPourParcelle(id) {
+    const parcelle = parcellesPourChantierCache.find((p) => p.id === id);
+    if (!parcelle) return;
+    ouvrirCreationChantier();
+    parcelleDuRappel = id;
+    const travail = parcelle.prochaine_intervention || "";
+    const types = [...document.getElementById("champ-type-chantier").options].map((o) => o.value);
+    document.getElementById("champ-titre-chantier").value = travail ? `${travail}, ${parcelle.nom}` : parcelle.nom;
+    document.getElementById("champ-type-chantier").value = types.find((t) => travail.toLowerCase().includes(t.toLowerCase())) || "Autre";
+    document.getElementById("champ-parcelle-chantier").value = id;
+    document.getElementById("champ-date-debut-chantier").value = parcelle.prochaine_intervention_date || "";
+}
+
 function ouvrirModificationChantier(id) {
     const chantier = chantiersCache.find((c) => c.id === id);
     if (!chantier) return;
     chantierEnEditionId = id;
+    parcelleDuRappel = null;
 
     document.getElementById("titre-modale-chantier").textContent = "Modifier le chantier";
     document.getElementById("message-modale-chantier").innerHTML = "";
@@ -294,6 +318,8 @@ function ouvrirModificationChantier(id) {
     document.getElementById("champ-date-fin-chantier").value = chantier.date_fin_prevue || "";
     document.getElementById("champ-cout-estime-chantier").value = chantier.cout_estime ?? "";
     document.getElementById("champ-cout-reel-chantier").value = chantier.cout_reel ?? "";
+    document.getElementById("champ-volume-chantier").value = chantier.volume_bois_m3 ?? "";
+    document.getElementById("champ-recette-chantier").value = chantier.recette_bois ?? "";
     document.getElementById("champ-description-chantier").value = chantier.description || "";
 
     pointsInteretEnAttente = chantier.points_interet ? [...chantier.points_interet] : [];
@@ -340,7 +366,16 @@ async function enregistrerChantier(evenement) {
     if (statut !== "Terminé") valeurs.date_fin_reelle = null;
     else if (!avant || avant.statut !== "Terminé" || !avant.date_fin_reelle) valeurs.date_fin_reelle = new Date().toLocaleDateString("sv-SE");
 
+    if (complements) {
+        valeurs.volume_bois_m3 = nombreOuNull("champ-volume-chantier");
+        valeurs.recette_bois = nombreOuNull("champ-recette-chantier");
+    }
     if (!await ecrireLigne("chantiers", valeurs, chantierEnEditionId)) return;
+    if (parcelleDuRappel) {   // l'intervention est maintenant un chantier : le rappel n'a plus lieu d'être
+        await ecrireLigne("parcelles", { prochaine_intervention: null, prochaine_intervention_date: null }, parcelleDuRappel);
+        parcelleDuRappel = null;
+        history.replaceState(null, "", "travaux.html");
+    }
 
     fermerModale("modale-chantier");
     await chargerChantiers();

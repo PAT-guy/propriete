@@ -12,6 +12,7 @@ let planEnEditionId = null;
 let prelevementEnEditionId = null;
 let plansCache = [];
 let prelevementsCache = [];
+let complements = false;    // bracelet et validation du permis : colonnes ajoutées après coup à la base
 let saisonChoisie = null;   // "" : toutes les saisons
 
 (async () => {
@@ -20,6 +21,8 @@ let saisonChoisie = null;   // "" : toutes les saisons
     injecterNavigation("pages/chasse.html");
     afficherBandeauDemoSiBesoin();
 
+    complements = await montrerComplements();
+    document.getElementById("saison-permis").textContent = saisonCourante();
     await chargerChasseurs();
     await chargerCategories();
     await chargerEspeces();
@@ -68,7 +71,7 @@ function remplirTableauChasseurs() {
         <tr>
             <td data-etiquette="Nom">${echapper(nomAffichePersonne(c))}</td>
             <td data-etiquette="Téléphone">${echapper(c.telephone)}</td>
-            <td data-etiquette="Permis">${echapper(c.numero_permis)}</td>
+            <td data-etiquette="Permis">${echapper(c.numero_permis)}${c.permis_validation_saison === saisonCourante() ? " <small>validé</small>" : ""}</td>
             <td data-etiquette="Assurance">${etatAssuranceChasseur(c)}</td>
             <td data-etiquette="Statut">${c.actif ? "Actif" : "Inactif"}</td>
             <td data-etiquette="">
@@ -117,6 +120,7 @@ function ouvrirModificationChasseur(id) {
     document.getElementById("champ-prenom-chasseur").value = chasseur.prenom || "";
     document.getElementById("champ-telephone-chasseur").value = chasseur.telephone || "";
     document.getElementById("champ-permis-chasseur").value = chasseur.numero_permis || "";
+    document.getElementById("champ-permis-valide-chasseur").checked = chasseur.permis_validation_saison === saisonCourante();
     document.getElementById("champ-adhesion-chasseur").value = chasseur.date_adhesion || "";
     document.getElementById("champ-assureur-chasseur").value = chasseur.assurance_assureur || "";
     document.getElementById("champ-contrat-assurance-chasseur").value = chasseur.assurance_numero_contrat || "";
@@ -143,6 +147,12 @@ async function enregistrerChasseur(evenement) {
         assurance_validite: document.getElementById("champ-validite-assurance-chasseur").value || null,
         actif: document.getElementById("champ-actif-chasseur").checked,
     };
+    if (complements) {
+        // Décocher n'efface que la validation de cette saison, pas celle d'une saison passée.
+        const avant = chasseursCache.find((c) => c.id === chasseurEnEditionId);
+        if (document.getElementById("champ-permis-valide-chasseur").checked) valeurs.permis_validation_saison = saisonCourante();
+        else if (avant && avant.permis_validation_saison === saisonCourante()) valeurs.permis_validation_saison = null;
+    }
     if (!await ecrireLigne("chasseurs", valeurs, chasseurEnEditionId)) return;
     fermerModale("modale-chasseur");
     await chargerChasseurs();
@@ -347,7 +357,7 @@ function afficherPrelevements() {
 
     const corps = document.getElementById("corps-tableau-prelevements");
     if (prelevements.length === 0) {
-        corps.innerHTML = `<tr><td colspan="7" style="text-align:center; color:#888;">Aucun prélèvement${saisonChoisie ? " pour cette saison" : ""}</td></tr>`;
+        corps.innerHTML = `<tr><td colspan="8" style="text-align:center; color:#888;">Aucun prélèvement${saisonChoisie ? " pour cette saison" : ""}</td></tr>`;
         return;
     }
 
@@ -357,6 +367,7 @@ function afficherPrelevements() {
             <tr>
                 <td data-etiquette="Date">${new Date(p.date_prelevement).toLocaleDateString("fr-FR")}</td>
                 <td data-etiquette="Gibier">${echapper(nomGibierDe(p, categoriesCache, especesCache))}${p.commentaire ? ` <small style="color:#6b6b60;">(${echapper(p.commentaire)})</small>` : ""}</td>
+                <td data-etiquette="Bracelet">${echapper(p.bracelet)}</td>
                 <td data-etiquette="Poste">${echapper(p.poste)}</td>
                 <td data-etiquette="Chasseur">${chasseur ? echapper(nomAffichePersonne(chasseur)) : ""}</td>
                 <td data-etiquette="Sexe">${echapper(p.sexe)}</td>
@@ -401,6 +412,7 @@ function ouvrirPrelevement(p) {
         champ("poste").value = p.poste || "";
         champ("sexe").value = p.sexe || "Indéterminé";
         champ("poids").value = p.poids_kg ?? "";
+        champ("bracelet").value = p.bracelet || "";
         champ("commentaire").value = p.commentaire || "";
     }
     ouvrirModale("modale-prelevement");
@@ -429,6 +441,11 @@ async function enregistrerPrelevement(evenement) {
     // La traque appartient à la battue : si la battue change, l'ancienne traque n'a plus de sens.
     const avant = prelevementsCache.find((p) => p.id === prelevementEnEditionId);
     if (avant && avant.battue_id !== valeurs.battue_id) valeurs.traque_id = null;
+    if (complements) {
+        valeurs.bracelet = champ("bracelet").value.trim() || null;
+        const autre = valeurs.bracelet && prelevementsCache.find((p) => p.id !== prelevementEnEditionId && p.saison === saison && p.bracelet === valeurs.bracelet);
+        if (autre && !confirm(`Le bracelet ${valeurs.bracelet} est déjà noté sur un animal du ${dateFrancaise(autre.date_prelevement)}. Enregistrer quand même ?`)) return;
+    }
     if (!await ecrireLigne("prelevements", valeurs, prelevementEnEditionId)) return;
     fermerModale("modale-prelevement");
     await montrerSaison(saison);

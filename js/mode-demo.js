@@ -325,7 +325,7 @@ function modeDemonstrationActif() {
 // ----------------------------------------------------------------------------
 
 const JETON_VITRINE = "de300000-0000-4000-8000-000000000001";
-const VERSION_VITRINE = 3;   // à augmenter quand les données changent : les visiteurs reçoivent les nouvelles
+const VERSION_VITRINE = 4;   // à augmenter quand les données changent : les visiteurs reçoivent les nouvelles
 
 // Blason inventé du domaine fictif : écu, feuille de chêne et trois étangs.
 const BLASON_VITRINE = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="460" viewBox="0 0 200 230">'
@@ -347,7 +347,7 @@ function donneesVitrine() {
         ["Fontaine", "Camille"], ["Aubert", "Nicolas"], ["Besson", "Henri"], ["Carpentier", "Jeanne"], ["Dumas", "Olivier"]]
         .map(([nom, prenom], i) => avec(`vit-ch${i + 1}`, { nom, prenom, actif: true, telephone: `06 39 98 ${String(10 + i)} ${String(40 + i)}`,
             numero_permis: `DEMO-${1001 + i}`, assurance_assureur: "Assureur (exemple)", assurance_numero_contrat: `EX-${500 + i}`,
-            assurance_validite: jour(i === 12 ? -20 : 200) }));
+            assurance_validite: jour(i === 12 ? -20 : 200), permis_validation_saison: i === 12 ? null : saison }));
 
     const categories = [["Chevreuil", "2", ["Chevreuil", "Chevrette", "Chevrillard"]], ["Cerf -8", "6"], ["Cerf +8", "6"],
         ["Biche", "4"], ["Jeune", "3"], ["Sanglier", ""], ["Renard", ""]]
@@ -358,7 +358,8 @@ function donneesVitrine() {
     const rectangle = (lat, lng) => [[lat + 0.0018, lng - 0.0033], [lat + 0.0021, lng + 0.0030], [lat - 0.0017, lng + 0.0034], [lat - 0.0019, lng - 0.0030]];
     const zoneA = rectangle(47.58, 1.5385), zoneB = rectangle(47.58, 1.5495);
     const parcelles = [["vit-p1", "Les Grands Chênes", zoneA, 47.58, 1.5385, 24.6, "Chênaie"], ["vit-p2", "La Pinède", zoneB, 47.58, 1.5495, 23.1, "Pins sylvestres"]]
-        .map(([id, nom, contour, lat, lng, surface_ha, type_peuplement]) => avec(id, { nom, contour, centre: { lat, lng }, surface_ha, type_peuplement, commune: "Sologne (exemple)", proprietaire_id: null }));
+        .map(([id, nom, contour, lat, lng, surface_ha, type_peuplement]) => avec(id, { nom, contour, centre: { lat, lng }, surface_ha, type_peuplement, commune: "Sologne (exemple)", proprietaire_id: null,
+            ...(id === "vit-p1" ? { prochaine_intervention: "Élagage des chênes d'avenir", prochaine_intervention_date: jour(45) } : {}) }));
 
     const element = (id, type, forme, points, nom) => ({ id, type, forme, points, nom: nom || null, notes: null, fleche: type === "sens" || type === "rabatteurs" });
     const traques = [], postes = [];
@@ -414,12 +415,12 @@ function donneesVitrine() {
         prelevements: [["vit-cat1", 1, "vit-ch2", "Femelle"], ["vit-cat6", 1, "vit-ch3", "Mâle"], ["vit-cat6", 1, "vit-ch5", "Femelle"],
             ["vit-cat4", 2, "vit-ch9", "Femelle"], ["vit-cat1", 2, "vit-ch11", "Mâle"]]
             .map(([categorie_id, t, chasseur_id, sexe], i) => avec(`vit-prel${i}`, { date_prelevement: jour(-21), saison, categorie_id, espece_id: null,
-                chasseur_id, battue_id: "vit-passee", traque_id: `vit-b-t${t}`, sexe, poids_kg: null, poste: null, commentaire: null })),
+                chasseur_id, battue_id: "vit-passee", traque_id: `vit-b-t${t}`, sexe, poids_kg: null, poste: null, commentaire: null, bracelet: `00${41 + i}` })),
         prestataires: [avec("vit-presta", { nom: "Entreprise forestière (exemple)", specialite: "Débardage", contact: null, telephone: "06 39 98 70 70", email: null, notes: null })],
         chantiers: [avec("vit-chantier1", { titre: "Éclaircie de la Pinède", type_travaux: "Éclaircie", statut: "Planifié", parcelle_id: "vit-p2",
                 prestataire_id: "vit-presta", date_debut: jour(75), date_fin_prevue: jour(105), cout_estime: 4200 }),
             avec("vit-chantier2", { titre: "Entretien des layons", type_travaux: "Entretien", statut: "Terminé", parcelle_id: "vit-p1",
-                prestataire_id: "vit-presta", date_debut: jour(-90), date_fin_reelle: jour(-80), cout_estime: 1000, cout_reel: 950 }),
+                prestataire_id: "vit-presta", date_debut: jour(-90), date_fin_reelle: jour(-80), cout_estime: 1000, cout_reel: 950, volume_bois_m3: 38, recette_bois: 1520 }),
             avec("vit-chantier3", { titre: "Débardage des grumes", type_travaux: "Coupe", statut: "En cours", parcelle_id: "vit-p2",
                 prestataire_id: "vit-presta", date_debut: jour(-10), date_fin_prevue: jour(20), cout_estime: 1800 })],
     };

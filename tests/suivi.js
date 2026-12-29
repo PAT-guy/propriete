@@ -78,6 +78,31 @@ const jour=(n)=>{const d=new Date();d.setDate(d.getDate()+n);return d.toLocaleDa
  t('les inactifs en dernier', /Delorme/.test((await p.locator('#corps-tableau-chasseurs tr').allInnerTexts()).pop()));
  await aller('battues.html','.actions-battue'); await p.evaluate(()=>ouvrirModificationBattue('vit-passee')); await p.click('#formulaire-battue button[type=submit]'); await p.waitForTimeout(500);
  t('battue passée réenregistrée : le chasseur inactif y reste', (await table('participants_battue')).filter(x=>x.battue_id==='vit-passee').length===12);
+ // Compléments (colonnes ajoutées à la base)
+ await maj('chasseurs','vit-ch2',{permis_validation_saison:null}); await aller('battues.html','.actions-battue'); c=await texte('main');
+ t('permis non validé signalé', /Permis non validé pour \d{4}-\d{4} : Claire Vasseur\./.test(c), c.slice(0,900));
+ t('rappel de la prochaine intervention', /Élagage des chênes d'avenir sur Les Grands Chênes, à prévoir pour le/.test(c.replace(/\s+/g,' ')));
+ await p.click('#zone-rappels a'); await p.waitForURL('**/travaux.html?nouveau=*'); await p.waitForTimeout(700);
+ t('rappel vers chantier : fiche préremplie', await p.inputValue('#champ-titre-chantier')==="Élagage des chênes d'avenir, Les Grands Chênes" && await p.inputValue('#champ-type-chantier')==='Élagage' && await p.inputValue('#champ-parcelle-chantier')==='vit-p1');
+ await p.fill('#champ-volume-chantier','12.5'); await p.fill('#champ-recette-chantier','800'); await p.click('#formulaire-chantier button[type=submit]'); await p.waitForTimeout(400);
+ v=(await table('chantiers')).find(x=>/Élagage/.test(x.titre)); t('vente de bois enregistrée', v&&v.volume_bois_m3===12.5&&v.recette_bois===800);
+ t('le rappel disparaît', !(await table('parcelles')).find(x=>x.id==='vit-p1').prochaine_intervention_date);
+ t('résultat par année', /1[\s\u202f]520 €/.test(await texte('#couts-travaux')) && /570 €/.test(await texte('#couts-travaux')), await texte('#couts-travaux')); await p.screenshot({path:S+'/s2-travaux.png'});
+ await aller('parcelles.html','#legende-peuplements span'); await p.evaluate(()=>selectionnerParcelle('vit-p2')); await p.click('#bouton-modifier-parcelle'); await p.fill('#champ-intervention-parcelle','Replantation'); await p.fill('#champ-date-intervention-parcelle',jour(-3)); await p.click('#formulaire-parcelle button[type=submit]'); await p.waitForTimeout(400);
+ t('intervention dépassée signalée', /Replantation sur La Pinède, prévu depuis le/.test((await texte('#zone-rappels')).replace(/\s+/g,' ')));
+ await aller('chasse.html','#corps-tableau-chasseurs tr'); await p.click('#corps-tableau-chasseurs tr:has-text("Vasseur") button:has-text("Modifier")'); await p.check('#champ-permis-valide-chasseur'); await p.click('#formulaire-chasseur button[type=submit]'); await p.waitForTimeout(300);
+ t('permis validé pour la saison', /validé/.test(await texte('#corps-tableau-chasseurs tr:has-text("Vasseur")')));
+ await p.click('[data-onglet=onglet-prelevements]'); await p.waitForTimeout(300); dialogues=[]; accepter=false; await p.evaluate(()=>ouvrirCreationPrelevement()); await p.fill('#champ-bracelet-prelevement','0042'); await p.click('#formulaire-prelevement button[type=submit]'); await p.waitForTimeout(200);
+ t('bracelet déjà utilisé : demande confirmation', /0042/.test(dialogues[0]||'') && (await table('prelevements')).length===6, dialogues); accepter=true;
+ await aller('saisie.html?id=vit-passee','#formulaire-detail'); await p.evaluate(()=>ouvrirDetail('vit-prel1')); await p.fill('#champ-bracelet-detail','0099'); await p.click('#formulaire-detail button[type=submit]'); await p.waitForTimeout(300);
+ t('saisie rapide : bracelet', (await table('prelevements')).find(x=>x.id==='vit-prel1').bracelet==='0099');
+ // Base pas encore mise à jour : champs cachés, et jamais envoyés
+ await ctx.route(/js\/suivi\.js/, async r=>{ const rep=await r.fetch(); r.fulfill({response:rep,body:(await rep.text()).replace('if (modeDemonstrationActif()) return true;','return false;')}); });
+ for(const [u,o,f] of [['chasse.html','ouvrirCreationChasseur()','chasseur'],['chasse.html','ouvrirCreationPrelevement()','prelevement'],['travaux.html','ouvrirCreationChantier()','chantier'],['parcelles.html','ouvrirCreationParcelle([[47,1],[47,1.1],[47.1,1]],null)','parcelle']]){
+  await aller(u,'nav'); await p.evaluate((o)=>{window.__e=[];const f=clientSupabase.from.bind(clientSupabase);clientSupabase.from=(n)=>{const q=f(n),i=q.insert.bind(q);q.insert=(v)=>{window.__e.push(v);return i(v);};return q;};eval(o);},o);
+  const nom=await p.$(`#champ-nom-${f}, #champ-titre-${f}`); if(nom) await nom.fill('Essai'); const visibles=await p.locator('[data-complement]:visible').count(); await p.click(`#formulaire-${f} button[type=submit]`); await p.waitForTimeout(250);
+  const e=await p.evaluate(()=>window.__e); t(`base ancienne, ${f} : champ caché et non envoyé`, visibles===0 && e.length===1 && !/bracelet|validation|volume|recette|prochaine/.test(JSON.stringify(Object.keys(e[0]))), [visibles,e]); }
+ await ctx.unroute(/js\/suivi\.js/);
  await p.setViewportSize({width:390,height:844});
  for(const u of ['battues.html','chasse.html','travaux.html','parcelles.html']){ await aller(u,'nav'); if(u==='parcelles.html') await p.evaluate(()=>selectionnerParcelle('vit-p2')); await p.waitForTimeout(300); const x=await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth); t(`390 px ${u} : rien ne dépasse`, x<=0, x); await p.screenshot({path:`${S}/s1-tel-${u}.png`,fullPage:true}); }
  t('aucune erreur JS', errs.length===0, errs);

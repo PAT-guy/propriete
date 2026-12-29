@@ -8,6 +8,7 @@ let coucheParcellesExistantes;
 let coucheDessinEnCours;
 let controleDessin;
 let parcelleSelectionneeId = null;
+let complements = false;   // prochaine intervention : colonnes ajoutées après coup à la base
 let essenceEnEditionParcelleId = null;
 
 (async () => {
@@ -24,6 +25,7 @@ let essenceEnEditionParcelleId = null;
             '<div class="message-alerte" style="margin:0;">Carte indisponible (connexion internet nécessaire pour charger le fond de carte). Le reste de la page fonctionne normalement.</div>';
         document.getElementById("bouton-dessiner").disabled = true;
     }
+    complements = await montrerComplements();
     await chargerEtAfficherParcelles();
 
     document.getElementById("champ-recherche").addEventListener("input", filtrerTableauParcelles);
@@ -252,6 +254,7 @@ async function chargerEtAfficherParcelles() {
         }
     }
 
+    document.getElementById("zone-rappels").innerHTML = rappelsInterventions(toutesLesParcelles);
     afficherPeuplements();
     filtrerTableauParcelles();
 }
@@ -334,6 +337,9 @@ async function selectionnerParcelle(id) {
     if (parcelle.commune) lignes.push(`Localisation : ${parcelle.commune}${parcelle.lieu_dit ? ", " + parcelle.lieu_dit : ""}`);
     if (parcelle.surface_ha) lignes.push(`Surface : ${hectares(parcelle.surface_ha)}`);
     if (parcelle.type_peuplement) lignes.push(`Peuplement : ${parcelle.type_peuplement}`);
+    if (parcelle.prochaine_intervention || parcelle.prochaine_intervention_date) {
+        lignes.push(`Prochaine intervention : ${[parcelle.prochaine_intervention, dateFrancaise(parcelle.prochaine_intervention_date)].filter(Boolean).join(", ")}`);
+    }
     if (parcelle.notes) lignes.push(`Notes : ${parcelle.notes}`);
     document.getElementById("infos-detail").textContent = lignes.join("\n") || "Aucune information complémentaire.";
 
@@ -435,6 +441,8 @@ function ouvrirModificationParcelle() {
     document.getElementById("champ-surface-parcelle").value = parcelle.surface_ha || "";
     document.getElementById("champ-peuplement-parcelle").value = parcelle.type_peuplement || "";
     document.getElementById("champ-date-acquisition-parcelle").value = parcelle.date_acquisition || "";
+    document.getElementById("champ-intervention-parcelle").value = parcelle.prochaine_intervention || "";
+    document.getElementById("champ-date-intervention-parcelle").value = parcelle.prochaine_intervention_date || "";
     document.getElementById("champ-notes-parcelle").value = parcelle.notes || "";
 
     ouvrirModale("modale-parcelle");
@@ -460,6 +468,10 @@ async function enregistrerParcelle(evenement) {
         notes: document.getElementById("champ-notes-parcelle").value.trim() || null,
     };
 
+    if (complements) {
+        valeurs.prochaine_intervention = document.getElementById("champ-intervention-parcelle").value.trim() || null;
+        valeurs.prochaine_intervention_date = document.getElementById("champ-date-intervention-parcelle").value || null;
+    }
     if (!parcelleEnEditionId) {
         valeurs.contour = contourEnAttenteCreation;
         valeurs.centre = centreEnAttenteCreation;

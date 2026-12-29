@@ -262,6 +262,15 @@ create table if not exists chantiers (
     created_at timestamptz default now()
 );
 
+-- Compléments : numéro de bracelet, validation du permis, vente de bois, prochaine intervention sur une parcelle.
+-- Le site les affiche seulement quand la dernière colonne de cette liste existe : garder cet ordre.
+alter table prelevements add column if not exists bracelet text;
+alter table chasseurs add column if not exists permis_validation_saison text;   -- ex : "2026-2027"
+alter table chantiers add column if not exists volume_bois_m3 numeric;
+alter table chantiers add column if not exists recette_bois numeric;
+alter table parcelles add column if not exists prochaine_intervention text;
+alter table parcelles add column if not exists prochaine_intervention_date date;
+
 -- ----------------------------------------------------------------------------
 -- Finances et documents
 -- ----------------------------------------------------------------------------

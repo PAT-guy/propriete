@@ -96,6 +96,7 @@ async function chargerTout() {
     prestatairesCache = prestataires.data || [];
 
     afficherProchaine();
+    document.getElementById("zone-rappels").innerHTML = rappelsInterventions(parcellesCache);
     afficherModeles();
     afficherListes();
     afficherGuideDebut();
@@ -144,6 +145,11 @@ function alertesBattue(b) {
     const noms = (liste) => echapper(liste.map(nomAffichePersonne).join(", "));
     const perimees = presents.filter((c) => c.assurance_validite && c.assurance_validite < b.date_battue);
     if (perimees.length) alertes.push(`<strong>Assurance expirée</strong> le jour de la battue : ${noms(perimees)}.`);
+    // La validation du permis n'est vérifiée que si elle est suivie : au moins un chasseur validé pour la saison.
+    const saison = saisonDeDate(b.date_battue);
+    const nonValides = chasseursCache.some((c) => c.permis_validation_saison === saison)
+        ? presents.filter((c) => c.permis_validation_saison !== saison) : [];
+    if (nonValides.length) alertes.push(`<strong>Permis non validé</strong> pour ${saison} : ${noms(nonValides)}.`);
     return alertes.length ? `<ul class="alertes-battue">${alertes.map((a) => `<li>${a}</li>`).join("")}</ul>` : "";
 }
 

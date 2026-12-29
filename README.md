@@ -117,6 +117,16 @@ La suppression d'une traque n'est effective en base qu'à « Enregistrer le plan
 
 La page `demo.html` (https://pat-guy.github.io/propriete/demo.html) présente un domaine fictif complet : deux traques, douze postes, chasseurs inventés, livret, fiche et lien invité. Elle ne lit ni n'écrit rien dans la vraie base, et ce qu'elle garde sur l'appareil est rangé à part. « Quitter » revient au vrai site. Les données sont dans `donneesVitrine()` (js/mode-demo.js) ; la date de la battue se renouvelle toute seule.
 
+## Chasse, parcelles et travaux reliés
+
+`js/suivi.js` relie les pages entre elles :
+
+- Avant une battue, la page Battues signale un chantier prévu ou en cours ce jour-là sur une parcelle chassée, les assurances périmées à cette date et les permis non validés pour la saison (si au moins un chasseur est validé). La parcelle est celle notée sur la traque, ou celle que touchent ses postes et ses tracés. Un chantier sans parcelle, sans point sur la carte ou planifié sans date de début n'est pas signalé.
+- La fiche d'une parcelle montre ses travaux et ses battues. Sa « prochaine intervention » est rappelée 60 jours avant, et devient un chantier en un clic.
+- La page Travaux place les retards en tête et totalise les coûts, les recettes de bois et le résultat par année.
+
+Bracelet, validation du permis, vente de bois et prochaine intervention demandent d'avoir relancé `schema.sql` ; sans cela, ces champs restent cachés et le reste fonctionne.
+
 ## Bilan de saison
 
 Page Chasse, onglet « Bilan de saison » : plan de chasse (attribution, prélevé, reste), journées passées et participation de chaque chasseur. « Imprimer » sort le bilan seul. « Exporter pour Excel » télécharge un fichier CSV, une ligne par animal prélevé.

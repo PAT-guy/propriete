@@ -25,6 +25,8 @@
         </div>
     </div>
 
+    <div id="zone-rappels"></div>
+
     <div class="controles-fond-carte controles-parcelles">
         <button id="bouton-fond-plan" class="bouton bouton-secondaire">Plan IGN</button>
         <button id="bouton-fond-satellite" class="bouton bouton-secondaire">Satellite</button>
@@ -149,6 +151,17 @@
                 <div>
                     <label class="etiquette">Date d'acquisition</label>
                     <input type="date" id="champ-date-acquisition-parcelle">
+                </div>
+            </div>
+
+            <div class="ligne-champs" data-complement hidden>
+                <div>
+                    <label class="etiquette">Prochaine intervention</label>
+                    <input type="text" id="champ-intervention-parcelle" placeholder="ex : Éclaircie">
+                </div>
+                <div>
+                    <label class="etiquette">À faire pour le</label>
+                    <input type="date" id="champ-date-intervention-parcelle">
                 </div>
             </div>
 

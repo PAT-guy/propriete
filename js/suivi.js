@@ -59,6 +59,24 @@ async function colonneExiste(table, colonne) {
     return true;
 }
 
+/** Montre les champs marqués data-complement si la base les connaît. Renvoie true ou false. */
+async function montrerComplements() {
+    const presents = await colonneExiste("parcelles", "prochaine_intervention_date");
+    document.querySelectorAll("[data-complement]").forEach((e) => { e.hidden = !presents; });
+    return presents;
+}
+
+/** Interventions prévues dans les deux mois ou déjà dépassées, la plus proche d'abord. */
+function rappelsInterventions(parcelles) {
+    const limite = dansJoursISO(60);
+    const jour = aujourdhuiISO();
+    const aFaire = parcelles.filter((p) => p.prochaine_intervention_date && p.prochaine_intervention_date <= limite)
+        .sort((a, b) => a.prochaine_intervention_date.localeCompare(b.prochaine_intervention_date));
+    return aFaire.length ? `<ul class="alertes-battue sans-impression">${aFaire.map((p) => `<li><strong>${echapper(p.prochaine_intervention || "Intervention")}</strong>
+        sur ${echapper(p.nom)}, ${p.prochaine_intervention_date < jour ? "prévu depuis le" : "à prévoir pour le"} ${dateFrancaise(p.prochaine_intervention_date)}.
+        <a href="travaux.html?nouveau=${p.id}">En faire un chantier</a></li>`).join("")}</ul>` : "";
+}
+
 // ----------------------------------------------------------------------------
 // Quelles parcelles une battue ou un chantier touchent-ils ?
 // ----------------------------------------------------------------------------

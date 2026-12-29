@@ -94,10 +94,10 @@ function exporterBilan() {
             return [p.date_prelevement ? new Date(p.date_prelevement + "T00:00:00").toLocaleDateString("fr-FR") : "", p.saison,
                 battue && battue.secteur, traque && (traque.nom || `Traque ${traque.numero}`), p.poste,
                 nomGibierDe(p, categoriesCache, especesCache), p.commentaire, chasseur && nomAffichePersonne(chasseur), p.sexe,
-                p.poids_kg === null || p.poids_kg === undefined ? "" : String(p.poids_kg).replace(".", ",")];
+                p.poids_kg === null || p.poids_kg === undefined ? "" : String(p.poids_kg).replace(".", ","), p.bracelet];
         });
     if (!lignes.length) { alert("Aucun animal prélevé pour cette saison : il n'y a rien à exporter."); return; }
-    const entetes = ["Date", "Saison", "Secteur", "Traque", "Poste", "Gibier", "Précision", "Chasseur", "Sexe", "Poids (kg)"];
+    const entetes = ["Date", "Saison", "Secteur", "Traque", "Poste", "Gibier", "Précision", "Chasseur", "Sexe", "Poids (kg)", "Bracelet"];
     // « ; » et la marque d'ordre des octets : ce qu'attend Excel réglé en français.
     const texte = "\uFEFF" + [entetes, ...lignes].map((l) => l.map(caseCsv).join(";")).join("\r\n");
     const lien = document.createElement("a");

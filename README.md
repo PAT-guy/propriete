@@ -107,6 +107,12 @@ Dans le **plan de battue** et dans la **page d'impression**, Ctrl+Z annule la de
 
 La suppression d'une traque n'est effective en base qu'à « Enregistrer le plan » : on peut donc la défaire par Ctrl+Z jusque-là. Après un enregistrement, on peut encore annuler : la modification est alors à enregistrer de nouveau. L'historique est celui de la page ouverte (100 actions) : il disparaît quand on la quitte.
 
+## Protections à l'enregistrement et lien sans réseau
+
+- **Une coupure pendant « Enregistrer le plan » n'efface rien** : les postes sont mis à jour et ajoutés avant que les anciens ne soient retirés. Le site annonce l'échec, on réessaie.
+- **Deux appareils** : si le plan a été modifié ailleurs depuis son ouverture, le site prévient avant d'écraser. L'autre version est gardée dans « Versions ».
+- **Lien des chasseurs en forêt** : après une première ouverture avec du réseau, le lien s'ouvre sans réseau, avec la date de la copie affichée. Seules les parties de carte déjà regardées sont disponibles.
+
 ## Sauvegarde et versions
 
 **Sauvegarde complète** (page Sauvegarde) : un bouton télécharge un fichier avec toutes les données (parcelles, chasseurs, battues, modèles, plans, prélèvements, chantiers...). Les documents déposés ne sont pas inclus. Le site rappelle de sauvegarder si la dernière date de plus de 30 jours. Pour rouvrir un fichier :

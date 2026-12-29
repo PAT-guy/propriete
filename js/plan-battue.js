@@ -20,6 +20,7 @@ let traqueActiveCle = null;
 let compteurCle = 0;
 let modifie = false;
 let idsTraquesASupprimer = [];
+let empreinteBase = null;          // état en base connu de cet éditeur, pour repérer une modification faite ailleurs
 let idParCle = new Map();            // clé locale d'une traque -> identifiant en base (pour l'annulation)
 let idsEnBase = new Set();          // identifiants des traques existant en base (pour l'annulation)
 let pileAnnuler = [];
@@ -98,6 +99,7 @@ const TYPES_POINT = {
     for (const t of traquesExistantes.data || []) {
         await ajouterTraqueDepuisDB(t);
     }
+    try { empreinteBase = empreinte(await lireEnBase()); } catch (e) { empreinteBase = null; }
 
     // Un brouillon non enregistré pour cette battue (coupure réseau, fermeture accidentelle de l'onglet) :
     // on propose de le reprendre avant de continuer.
@@ -112,6 +114,8 @@ const TYPES_POINT = {
                 traqueActiveCle = etatBrouillon.active || null;
                 idsTraquesASupprimer = etatBrouillon.aSupprimer || [];
                 idParCle = new Map(etatBrouillon.idParCle || []);
+                // le brouillon est parti d'un état plus ancien : c'est à celui-là qu'il faut comparer
+                if (etatBrouillon.base) empreinteBase = etatBrouillon.base;
                 const idsPresents = new Set(traquesEtat.map((t) => t.id).filter(Boolean));
                 idsEnBase.forEach((id) => { if (!idsPresents.has(id) && !idsTraquesASupprimer.includes(id)) idsTraquesASupprimer.push(id); });
                 marquerModifie();
@@ -205,7 +209,7 @@ function sauvegarderBrouillon() {
     ecrireStockage(cleBrouillonPlan(battueCourante.id), JSON.stringify({
         date: new Date().toISOString(),
         traques: traquesEtat, active: traqueActiveCle, aSupprimer: idsTraquesASupprimer,
-        idParCle: Array.from(idParCle.entries()),
+        idParCle: Array.from(idParCle.entries()), base: empreinteBase,
     }));
 }
 
@@ -1157,10 +1161,27 @@ async function enregistrerPlan() {
     bouton.disabled = true;
     bouton.textContent = "Enregistrement…";
     try {
+        const distant = await lireEnBase();
+        if (empreinteBase && empreinte(distant) !== empreinteBase) {
+            if (!confirm("Ce plan a été modifié ailleurs (autre appareil ou autre onglet) depuis que tu l'as ouvert.\n\n"
+                + "OK : enregistrer quand même ton plan. L'autre version est gardée dans « Versions ».\n"
+                + "Annuler : ne rien enregistrer. Recharge la page pour voir l'autre version.")) {
+                bouton.textContent = texteInitial;
+                return;
+            }
+            const { error } = await clientSupabase.from("versions_plan").insert({
+                battue_id: battueCourante.id, nom: "Avant remplacement (modifié ailleurs)", contenu: contenuDepuisBase(distant),
+            });
+            if (error) throw new Error(error.message);
+        }
+        // Une traque supprimée ailleurs est recréée : sinon sa mise à jour ne toucherait aucune ligne.
+        const enBase = new Set(distant.traques.map((t) => t.id));
+        traquesEtat.forEach((t) => { if (t.id && !enBase.has(t.id)) t.id = null; });
         // Traques retirées par une restauration de version : supprimées maintenant, pas avant.
         for (const id of idsTraquesASupprimer) { await supprimerTraqueEnBase(id); idsEnBase.delete(id); }
         idsTraquesASupprimer = [];
         for (const etat of traquesEtat) { await enregistrerTraque(etat); idsEnBase.add(etat.id); idParCle.set(etat.cle, etat.id); }
+        empreinteBase = empreinte(await lireEnBase());
         modifie = false;
         effacerBrouillon();
         bouton.textContent = "Plan enregistré ✓";
@@ -1168,7 +1189,10 @@ async function enregistrerPlan() {
         setTimeout(() => { bouton.textContent = texteInitial; }, 2200);
     } catch (erreur) {
         console.error(erreur);
-        alert("L'enregistrement a échoué : " + (erreur.message || erreur));
+        alert("L'enregistrement a échoué : " + (erreur.message || erreur) + "\n\nRien n'est perdu : réessaie quand le réseau est revenu.");
+        // ce qui a pu être écrit avant la panne vient d'ici : ne pas le prendre pour une modification d'ailleurs
+        try { empreinteBase = empreinte(await lireEnBase()); } catch (e) { /* toujours pas de réseau */ }
+        sauvegarderBrouillon();
         bouton.textContent = texteInitial;
     } finally {
         bouton.disabled = false;
@@ -1209,21 +1233,76 @@ async function enregistrerTraque(etat) {
         etat.id = data.id;
     }
 
-    await clientSupabase.from("postes_traque").delete().eq("traque_id", etat.id);
-    if (etat.postes.length > 0) {
-        const { data: inseres } = await clientSupabase.from("postes_traque").insert(
-            etat.postes.map((p) => ({
-                traque_id: etat.id, poste_id: p.poste_id, nom: p.nom, lat: p.lat, lng: p.lng, chasseur_id: p.chasseur_id,
-            }))
-        ).select();
-        if (inseres) inseres.forEach((ins, i) => { etat.postes[i].id = ins.id; });
+    await enregistrerPostes(etat);
+}
+
+/** Lève une erreur au lieu de la laisser passer inaperçue (coupure réseau comprise). */
+async function exiger(requete) {
+    const { data, error } = await requete;
+    if (error) throw new Error(error.message);
+    return data;
+}
+
+/**
+ * Écrit les postes d'une traque sans jamais les effacer d'abord : on met à jour et on ajoute,
+ * puis seulement on retire ceux qui n'existent plus. Une panne en route ne fait rien perdre.
+ */
+async function enregistrerPostes(etat) {
+    const table = () => clientSupabase.from("postes_traque");
+    const existants = new Set((await exiger(table().select().eq("traque_id", etat.id))).map((p) => p.id));
+    const gardes = new Set();
+    for (const p of etat.postes) {
+        const valeurs = { traque_id: etat.id, poste_id: p.poste_id, nom: p.nom, lat: p.lat, lng: p.lng, chasseur_id: p.chasseur_id };
+        if (p.id && existants.has(p.id)) await exiger(table().update(valeurs).eq("id", p.id));
+        else p.id = (await exiger(table().insert(valeurs).select().single())).id;
+        gardes.add(p.id);
     }
+    const enTrop = [...existants].filter((id) => !gardes.has(id));
+    if (enTrop.length) await exiger(table().delete().in("id", enTrop));
 }
 
 async function supprimerTraqueEnBase(id) {
-    await clientSupabase.from("postes_traque").delete().eq("traque_id", id);
-    await clientSupabase.from("prelevements").update({ traque_id: null }).eq("traque_id", id);
-    await clientSupabase.from("traques").delete().eq("id", id);
+    await exiger(clientSupabase.from("postes_traque").delete().eq("traque_id", id));
+    await exiger(clientSupabase.from("prelevements").update({ traque_id: null }).eq("traque_id", id));
+    await exiger(clientSupabase.from("traques").delete().eq("id", id));
+}
+
+// ----------------------------------------------------------------------------
+// Modification faite ailleurs : comparaison avec l'état en base connu à l'ouverture
+// ----------------------------------------------------------------------------
+
+const CHAMPS_TRAQUE = ["id", "numero", "nom", "parcelle_id", "notes", "conducteur", "chef_de_ligne", "vehicules", "plan_jour", "elements", "parkings", "acces", "mouvement", "ligne_rabatteurs"];
+const CHAMPS_POSTE = ["id", "traque_id", "poste_id", "nom", "lat", "lng", "chasseur_id"];
+
+async function lireEnBase() {
+    const traques = await exiger(clientSupabase.from("traques").select().eq("battue_id", battueCourante.id));
+    const postes = traques.length ? await exiger(clientSupabase.from("postes_traque").select().in("traque_id", traques.map((t) => t.id))) : [];
+    return { traques, postes };
+}
+
+/** Résumé court de l'état en base ; l'ordre des lignes et des clés (réécrit par la base) n'y change rien. */
+function empreinte({ traques, postes }) {
+    const stable = (v) => Array.isArray(v) ? v.map(stable)
+        : v && typeof v === "object" ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, stable(v[k])]))
+        : v === undefined ? null : v;
+    const lignes = (liste, champs) => [...liste].sort((a, b) => String(a.id).localeCompare(String(b.id)))
+        .map((l) => champs.map((c) => stable(l[c])));
+    const texte = JSON.stringify([lignes(traques, CHAMPS_TRAQUE), lignes(postes, CHAMPS_POSTE)]);
+    let h = 5381;
+    for (let i = 0; i < texte.length; i++) h = ((h * 33) ^ texte.charCodeAt(i)) >>> 0;
+    return `${texte.length}-${h}`;
+}
+
+/** L'état en base, au format d'une version du plan. */
+function contenuDepuisBase({ traques, postes }) {
+    return {
+        traques: [...traques].sort((a, b) => a.numero - b.numero).map((t) => ({
+            numero: t.numero, nom: t.nom, parcelle_id: t.parcelle_id, notes: t.notes,
+            conducteur: t.conducteur, chef_de_ligne: t.chef_de_ligne, vehicules: t.vehicules, plan_jour: t.plan_jour,
+            elements: elementsDeTraque(t), parkings: t.parkings || [], acces: t.acces || [],
+            postes: postes.filter((p) => p.traque_id === t.id).map((p) => ({ poste_id: p.poste_id, nom: p.nom, lat: p.lat, lng: p.lng, chasseur_id: p.chasseur_id })),
+        })),
+    };
 }
 
 async function supprimerTraque() {
@@ -1295,7 +1374,7 @@ function instantane() {
     return {
         traques: traquesEtat.map((t) => ({
             numero: t.numero, nom: t.nom, parcelle_id: t.parcelle_id, notes: t.notes,
-            conducteur: t.conducteur, chef_de_ligne: t.chef_de_ligne, vehicules: t.vehicules,
+            conducteur: t.conducteur, chef_de_ligne: t.chef_de_ligne, vehicules: t.vehicules, plan_jour: t.plan_jour,
             elements: t.elements.map(sansCle),
             parkings: t.parkings.map(sansCle),
             acces: t.acces.map(sansCle),
@@ -1380,7 +1459,7 @@ async function restaurerVersion(id) {
         return {
             cle: nouvelleCle(), id: correspondante ? correspondante.id : null,
             numero: vt.numero, nom: vt.nom, parcelle_id: vt.parcelle_id, notes: vt.notes,
-            conducteur: vt.conducteur || null, chef_de_ligne: vt.chef_de_ligne || null, vehicules: vt.vehicules || null,
+            conducteur: vt.conducteur || null, chef_de_ligne: vt.chef_de_ligne || null, vehicules: vt.vehicules || null, plan_jour: vt.plan_jour || null,
             elements: (vt.elements || []).map((e) => ({ ...e, cle: nouvelleCle() })),
             parkings: (vt.parkings || []).map((p) => ({ ...p, cle: nouvelleCle() })),
             acces: (vt.acces || []).map((a) => ({ ...a, cle: nouvelleCle() })),

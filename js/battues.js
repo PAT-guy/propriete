@@ -423,11 +423,20 @@ async function enregistrerBattue(evenement) {
 
     if (!editionEstModele) {
         const idsParticipants = Array.from(document.querySelectorAll(".case-participant:checked")).map((c) => c.value);
-        await clientSupabase.from("participants_battue").delete().eq("battue_id", idBattue);
-        if (idsParticipants.length > 0) {
-            await clientSupabase.from("participants_battue").insert(
-                idsParticipants.map((chasseurId) => ({ battue_id: idBattue, chasseur_id: chasseurId }))
-            );
+        // Ajouter d'abord, retirer ensuite : une coupure ne vide pas la liste des participants.
+        const { data: anciens, error: erreurLecture } = await clientSupabase.from("participants_battue").select().eq("battue_id", idBattue);
+        let erreur = erreurLecture;
+        const nouveaux = idsParticipants.filter((c) => !(anciens || []).some((a) => a.chasseur_id === c));
+        if (!erreur && nouveaux.length > 0) {
+            ({ error: erreur } = await clientSupabase.from("participants_battue").insert(
+                nouveaux.map((chasseurId) => ({ battue_id: idBattue, chasseur_id: chasseurId }))
+            ));
+        }
+        const retires = (anciens || []).filter((a) => !idsParticipants.includes(a.chasseur_id)).map((a) => a.id);
+        if (!erreur && retires.length > 0) ({ error: erreur } = await clientSupabase.from("participants_battue").delete().in("id", retires));
+        if (erreur) {
+            message.innerHTML = `<div class="message-alerte">Participants non enregistrés : ${echapper(erreur.message)}</div>`;
+            return;
         }
     }
 

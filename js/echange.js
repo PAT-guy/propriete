@@ -203,9 +203,14 @@ async function importerPaquet(paquet, options) {
             }
             gardees.add(idLocal);
             correspondanceTraque[idPaquet] = idLocal;
-            await clientSupabase.from("postes_traque").delete().eq("traque_id", idLocal);
+            const { data: anciens } = await clientSupabase.from("postes_traque").select().eq("traque_id", idLocal);
             const postes = paquet.postes.filter((p) => p.traque_id === idPaquet).map(({ id: _i, created_at: _c2, ...p }) => ({ ...p, traque_id: idLocal, chasseur_id: parChasseur[p.chasseur_id] || null }));
-            if (postes.length) await clientSupabase.from("postes_traque").insert(postes);
+            // les nouveaux postes d'abord : si l'écriture échoue, les anciens restent
+            if (postes.length) {
+                const { error } = await clientSupabase.from("postes_traque").insert(postes);
+                if (error) throw new Error("Postes non importés : " + error.message);
+            }
+            if (anciens && anciens.length) await clientSupabase.from("postes_traque").delete().in("id", anciens.map((p) => p.id));
         }
         for (const t of traquesCible || []) {
             if (gardees.has(t.id)) continue;

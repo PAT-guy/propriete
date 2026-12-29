@@ -33,23 +33,45 @@ function formaterDate(date) {
         return;
     }
 
-    let battue, traques, postes, categories, contours;
+    // Le dernier état reçu est gardé sur le téléphone : en forêt, sans réseau, le lien s'ouvre quand même.
+    const cleCopie = `foret_lien_${jeton}`;
+    let copie = null;
+    try { copie = JSON.parse(localStorage.getItem(cleCopie)); } catch (e) { /* aucune copie */ }
+    let donnees, copieDu = null;
     try {
-        [{ data: battue }, { data: traques }, { data: postes }, { data: categories }, { data: contours }] = await Promise.all([
-            clientLecture.rpc("battue_par_jeton", { p_jeton: jeton }),
-            clientLecture.rpc("traques_par_jeton", { p_jeton: jeton }),
-            clientLecture.rpc("postes_par_jeton", { p_jeton: jeton }),
-            clientLecture.rpc("categories_par_jeton", { p_jeton: jeton }),
-            clientLecture.rpc("contours_par_jeton", { p_jeton: jeton }),   // absente si schema.sql n'a pas été relancé : pas de zone calculée
-        ]);
+        const demandes = Promise.all(["battue_par_jeton", "traques_par_jeton", "postes_par_jeton", "categories_par_jeton",
+            "contours_par_jeton"]   // absente si schema.sql n'a pas été relancé : pas de zone calculée
+            .map((f) => clientLecture.rpc(f, { p_jeton: jeton })));
+        // avec une copie sous la main, inutile d'attendre un réseau trop faible
+        const reponses = await (copie ? Promise.race([demandes,
+            new Promise((_, rejeter) => setTimeout(() => rejeter(new Error("réseau trop lent")), 8000))]) : demandes);
+        const panne = reponses.slice(0, 4).find((r) => r.error);
+        if (panne) throw new Error(panne.error.message);
+        donnees = reponses.map((r) => r.data);
+        try {
+            if ((donnees[0] || []).length) localStorage.setItem(cleCopie, JSON.stringify({ date: new Date().toISOString(), donnees }));
+            else localStorage.removeItem(cleCopie);   // lien remplacé : l'ancienne copie ne doit plus servir
+        } catch (e) { /* navigation privée : pas de copie */ }
     } catch (erreur) {
-        afficherErreur("Impossible de charger cette battue : " + (erreur.message || erreur) + ". Vérifie ta connexion et réessaie.");
-        return;
+        if (!copie) {
+            afficherErreur("Impossible de charger cette battue : pas de réseau, ou réseau trop faible. Ouvre ce lien une première fois avec du réseau, la veille par exemple : il restera ensuite lisible sans.");
+            return;
+        }
+        donnees = copie.donnees;
+        copieDu = copie.date;
     }
+    let [battue, traques, postes, categories, contours] = donnees;
     battue = (battue || [])[0];
     if (!battue) {
         afficherErreur("Ce lien ne fonctionne plus : il a peut-être été remplacé par un nouveau lien, ou la battue a été supprimée. Demande un lien à jour à l'organisateur.");
         return;
+    }
+    if (copieDu) {
+        const bandeau = document.createElement("div");
+        bandeau.className = "message-alerte";
+        bandeau.id = "copie-hors-ligne";
+        bandeau.textContent = `Pas de réseau : voici la copie gardée sur ce téléphone le ${new Date(copieDu).toLocaleString("fr-FR", { dateStyle: "long", timeStyle: "short" })}. Elle n'est peut-être plus à jour.`;
+        document.getElementById("zone-contenu").prepend(bandeau);
     }
     traques = (traques || []).slice().sort((a, b) => (a.numero || 0) - (b.numero || 0));
     postes = postes || [];
@@ -195,6 +217,17 @@ function formaterDate(date) {
     // les cartes ont été créées dans une zone cachée : elles prennent leur vraie taille maintenant
     recadrer();
     preparerMonPoste();
+    garderPourHorsLigne();
+
+    /** La page et ses fichiers sont gardés par le service worker pour s'ouvrir sans réseau. */
+    function garderPourHorsLigne() {
+        if (!("serviceWorker" in navigator)) return;
+        navigator.serviceWorker.register("../sw.js")
+            .then(() => navigator.serviceWorker.ready)
+            .then((inscription) => inscription.active.postMessage({ garder: [location.href,
+                ...[...document.querySelectorAll("script[src], link[rel=stylesheet], link[rel=icon], img.leaflet-tile")].map((e) => e.src || e.href)] }))
+            .catch((erreur) => console.warn("Mode hors ligne indisponible :", erreur));
+    }
 
     function recadrer() {
         affectations.forEach((a) => a.surligner(false));

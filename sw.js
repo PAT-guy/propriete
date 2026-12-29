@@ -30,6 +30,19 @@ self.addEventListener("activate", (evenement) => {
     })());
 });
 
+// Une page demande de garder ses fichiers (chargés avant que ce service worker ne soit actif).
+self.addEventListener("message", (evenement) => {
+    const urls = (evenement.data && evenement.data.garder) || [];
+    evenement.waitUntil(Promise.all(urls.map(async (url) => {
+        const cache = await caches.open(new URL(url).hostname === "data.geopf.fr" ? CACHE_TUILES : CACHE_SITE);
+        if (await cache.match(url, { ignoreVary: true })) return;
+        try {
+            const reponse = await fetch(url);
+            if (reponse.ok) await cache.put(url, reponse);
+        } catch (erreur) { /* sans réseau : une prochaine visite le fera */ }
+    })));
+});
+
 self.addEventListener("fetch", (evenement) => {
     const requete = evenement.request;
     if (requete.method !== "GET") return;
@@ -48,10 +61,12 @@ self.addEventListener("fetch", (evenement) => {
 
 async function cacheDAbord(requete) {
     const cache = await caches.open(CACHE_SITE);
-    const enCache = await cache.match(requete);
+    const enCache = await cache.match(requete.url, { ignoreVary: true });
     if (enCache) return enCache;
-    const reponse = await fetch(requete);
-    if (reponse.ok) cache.put(requete, reponse.clone());
+    // Demande en mode « cors » : sans cela la réponse est opaque et ne peut pas être gardée.
+    let reponse;
+    try { reponse = await fetch(requete.url, { mode: "cors" }); } catch (erreur) { return fetch(requete); }
+    if (reponse.ok) cache.put(requete.url, reponse.clone());
     return reponse;
 }
 

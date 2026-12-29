@@ -79,7 +79,7 @@ function formaterDate(date) {
     postes = postes || [];
     categories = (categories || []).slice().sort((a, b) => (a.ordre || 0) - (b.ordre || 0));
 
-    document.title = `Battue du ${formaterDate(battue.date_battue)} · Forêt & Chasse`;
+    document.title = `Battue du ${formaterDate(battue.date_battue)}, Forêt & Chasse`;
 
     if (identite.blason) {
         const image = document.getElementById("entete-blason");
@@ -92,7 +92,7 @@ function formaterDate(date) {
     document.getElementById("entete-secteur").style.display = battue.secteur ? "" : "none";
 
     const infos = [];
-    if (battue.lieu_rdv || battue.heure_rdv) infos.push(["Rendez-vous", [battue.lieu_rdv, battue.heure_rdv].filter(Boolean).join(" à ")]);
+    if (battue.lieu_rdv || battue.heure_rdv) infos.push(["Rendez-vous", [battue.lieu_rdv, heureFrancaise(battue.heure_rdv)].filter(Boolean).join(", ")]);
     if (battue.responsable_nom) infos.push(["Responsable", battue.responsable_nom]);
     document.getElementById("entete-infos").innerHTML = infos.map(([libelle, valeur]) =>
         `<div><span class="consult-etiquette">${echapper(libelle)}</span><div>${echapper(valeur)}</div></div>`).join("");
@@ -108,7 +108,7 @@ function formaterDate(date) {
         const avecSonnerie = lignesPlan.some((x) => x.c.sonnerie);
         return `<table class="tableau-donnees"><thead><tr><th>Gibier</th>${avecNombre ? "<th>À tirer</th>" : ""}${avecSonnerie ? "<th>Sonnerie</th>" : ""}</tr></thead><tbody>
             ${lignesPlan.map(({ c, l }) => `<tr><td>${
-                l.choix && l.choix.length ? `<strong>${echapper(l.choix.length === 1 ? l.choix[0] : c.nom)}</strong>${l.choix.length > 1 ? `<br><small>${l.choix.map(echapper).join(" · ")}</small>` : ""}` : `<strong>${echapper(c.nom)}</strong>`
+                l.choix && l.choix.length ? `<strong>${echapper(l.choix.length === 1 ? l.choix[0] : c.nom)}</strong>${l.choix.length > 1 ? `<br><small>${l.choix.map(echapper).join(", ")}</small>` : ""}` : `<strong>${echapper(c.nom)}</strong>`
             }${l.note ? `<br><small>${echapper(l.note)}</small>` : ""}</td>${avecNombre ? `<td>${l.nombre === null || l.nombre === undefined || l.nombre === "" ? "–" : echapper(l.nombre)}</td>` : ""}${avecSonnerie ? `<td>${echapper(c.sonnerie || "–")}</td>` : ""}</tr>`).join("")}
             </tbody></table>`;
     }
@@ -140,7 +140,7 @@ function formaterDate(date) {
     } else {
         zoneTraques.innerHTML = traques.map((t, i) => `
             <div class="carte consult-traque">
-                <h2>Traque ${echapper(t.numero)}${t.nom ? " · " + echapper(t.nom) : ""}</h2>
+                <h2>Traque ${echapper(t.numero)}${t.nom ? ", " + echapper(t.nom) : ""}</h2>
                 ${[t.conducteur && `Conducteur : ${echapper(t.conducteur)}`, t.chef_de_ligne && `Chef de ligne : ${echapper(t.chef_de_ligne)}`]
                     .filter(Boolean).map((l) => `<div style="font-size:14px;">${l}</div>`).join("")}
                 ${t.vehicules ? `<div style="font-size:14px; white-space:pre-line;">${vehiculesDepuisTexte(t.vehicules).map((v) => echapper(`Véhicule : ${v.nom}${v.conducteur ? ` (${v.conducteur})` : ""}${v.postes ? `, postes ${v.postes}` : ""}`)).join("\n")}</div>` : ""}
@@ -280,7 +280,7 @@ function formaterDate(date) {
         const miens = affectations.filter((a) => a.nom === nom);
         zone.innerHTML = nom ? traques.map((t) => {
             const ici = miens.filter((a) => a.traque === t);
-            const titre = `Traque ${echapper(t.numero)}${t.nom ? " · " + echapper(t.nom) : ""}`;
+            const titre = `Traque ${echapper(t.numero)}${t.nom ? ", " + echapper(t.nom) : ""}`;
             if (!ici.length) return `<div class="mon-poste-ligne"><div class="mon-poste-texte"><small>${titre}</small><div>Pas de poste à ton nom</div></div></div>`;
             return ici.map((a) => `<div class="mon-poste-ligne">
                 <span class="mon-poste-numero" style="background:${a.couleur};">${echapper(a.num)}</span>

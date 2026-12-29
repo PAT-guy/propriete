@@ -9,12 +9,12 @@ const URL_BASE_IGN = "https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VE
 function creerFondsCarteIGN() {
     const planIGN = L.tileLayer(
         `${URL_BASE_IGN}&LAYER=GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2&FORMAT=image/png`,
-        { maxZoom: 19, attribution: "Plan IGN — © IGN/Geoportail" }
+        { maxZoom: 19, attribution: "Plan IGN, © IGN/Geoportail" }
     );
 
     const satelliteIGN = L.tileLayer(
         `${URL_BASE_IGN}&LAYER=ORTHOIMAGERY.ORTHOPHOTOS&FORMAT=image/jpeg`,
-        { maxZoom: 19, attribution: "Photo aérienne — © IGN/Geoportail" }
+        { maxZoom: 19, attribution: "Photo aérienne, © IGN/Geoportail" }
     );
 
     return { planIGN, satelliteIGN };

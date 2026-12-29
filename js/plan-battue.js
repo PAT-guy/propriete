@@ -49,10 +49,10 @@ const AIDES_OUTIL = {
 };
 
 const TYPES_POINT = {
-    poste:   { libelle: "Poste", emoji: "🎯" },
-    parking: { libelle: "Parking", emoji: "🅿️" },
-    acces:   { libelle: "Accès", emoji: "🚪" },
-    autre:   { libelle: "Autre", emoji: "⭐" },   // enregistré avec les accès, marqué « autre »
+    poste:   { libelle: "Poste" },
+    parking: { libelle: "Parking" },
+    acces:   { libelle: "Accès" },
+    autre:   { libelle: "Autre" },   // enregistré avec les accès, marqué « autre »
 };
 
 (async () => {
@@ -156,7 +156,7 @@ function prepareEntete(battue) {
         return;
     }
     const dateFormatee = new Date(battue.date_battue + "T00:00:00").toLocaleDateString("fr-FR");
-    titre.textContent = `Plan de battue, ${dateFormatee}${battue.secteur ? " · " + battue.secteur : ""}`;
+    titre.textContent = `Plan de battue, ${dateFormatee}${battue.secteur ? ", " + battue.secteur : ""}`;
     document.getElementById("lien-saisie").href = `saisie.html?id=${battue.id}`;
     document.querySelectorAll(".lien-impression").forEach((a) => {
         a.href = `impression.html?id=${battue.id}&doc=${a.dataset.doc}`;
@@ -492,7 +492,7 @@ async function ouvrirPartagePlan() {
         const code = await encoderPaquet(paquetPartage);
         const lien = adresseEchange(code);
         document.getElementById("champ-lien-partage-plan").value = lien;
-        document.getElementById("resume-partage-plan").innerHTML = `<strong>${listeTraques.length}</strong> traque(s), <strong>${postes.length}</strong> poste(s), <strong>${paquetPartage.prelevements.length}</strong> prélèvement(s).`;
+        document.getElementById("resume-partage-plan").innerHTML = `${accorder(listeTraques.length, "traque")}, ${accorder(postes.length, "poste")}, ${accorder(paquetPartage.prelevements.length, "prélèvement")}.`;
         const taille = document.getElementById("taille-partage-plan");
         const long = lien.length > LIMITE_LIEN_CONFORTABLE;
         taille.textContent = `Lien de ${lien.length} caractères.` + (long ? " C'est long : une messagerie peut le couper. Préfère « Partager le fichier »." : "");
@@ -637,14 +637,14 @@ function ouvrirDescription(contexte) {
     document.getElementById("titre-modale-element").textContent = contexte.nouveau ? "Décrire ce que tu viens de tracer" : "Modifier cet élément";
     document.getElementById("message-modale-element").innerHTML = "";
     document.getElementById("choix-type").innerHTML = choix.map((cle) => {
-        const libelle = forme === "point" ? `${TYPES_POINT[cle].emoji} ${TYPES_POINT[cle].libelle}` : TYPES_ELEMENT[cle].libelle;
+        const libelle = (forme === "point" ? TYPES_POINT : TYPES_ELEMENT)[cle].libelle;
         return `<label><input type="radio" name="type-element" value="${cle}" ${cle === typeInitial ? "checked" : ""}>${libelle}</label>`;
     }).join("");
     document.querySelectorAll('input[name="type-element"]').forEach((r) => r.addEventListener("change", majChampsSelonType));
 
     document.getElementById("champ-traque-element").innerHTML = traquesEtat.map((t) =>
         `<option value="${t.cle}" ${t.cle === traque.cle ? "selected" : ""}>${echapper(libelleTraque(t))}</option>`).join("");
-    document.getElementById("champ-chasseur-element").innerHTML = '<option value="">— Non affecté —</option>' +
+    document.getElementById("champ-chasseur-element").innerHTML = '<option value="">Non affecté</option>' +
         chasseursCache.filter((c) => c.actif).map((c) =>
             `<option value="${c.id}">${echapper(nomAffichePersonne(c))}</option>`).join("");
 
@@ -888,7 +888,7 @@ function redessinerElements() {
         });
         t.postes.forEach((poste, index) => {
             const chasseur = chasseursCache.find((c) => c.id === poste.chasseur_id);
-            const texte = chasseur ? `${poste.nom} · ${nomAffichePersonne(chasseur)}` : poste.nom;
+            const texte = chasseur ? `${poste.nom} : ${nomAffichePersonne(chasseur)}` : poste.nom;
             coucheElements.addLayer(marqueurPoint(poste, iconePosteAssigne(index + 1, !!poste.chasseur_id), texte, "poste"));
         });
     });
@@ -916,10 +916,12 @@ function redessinerLegende() {
 }
 
 function libelleItem(categorie, item) {
-    if (categorie === "poste") return `🎯 ${item.nom}`;
-    if (categorie === "parking") return `🅿️ ${item.nom}`;
-    if (categorie === "acces") return `${item.autre ? "⭐" : "🚪"} ${item.nom || "Autre"}`;
-    if (item.type === "poste_mouvant") return `🚶 Poste mouvant${item.nom ? " : " + item.nom : ""}`;
+    if (categorie === "poste") return item.nom || "Poste";
+    if (categorie === "parking" || categorie === "acces") {
+        const type = categorie === "parking" ? "Parking" : item.autre ? "Autre" : "Accès";
+        return !item.nom ? type : item.nom.startsWith(type) ? item.nom : `${type} : ${item.nom}`;
+    }
+    if (item.type === "poste_mouvant") return `Poste mouvant${item.nom ? " : " + item.nom : ""}`;
     return `${(TYPES_ELEMENT[item.type] || {}).libelle || "Tracé"}${item.nom ? " : " + item.nom : ""}`;
 }
 
@@ -930,14 +932,14 @@ function redessinerPanneau() {
             <i style="background:${couleurTraque(t.numero)}"></i>${echapper(libelleTraque(t))}</button>`).join("");
 
     const t = traqueActive();
-    const optionsParcelles = '<option value="">— Non précisé —</option>' +
+    const optionsParcelles = '<option value="">Non précisé</option>' +
         parcellesCache.map((p) => `<option value="${p.id}" ${t.parcelle_id === p.id ? "selected" : ""}>${echapper(p.nom)}</option>`).join("");
     const lignes = [
         ...t.postes.map((x) => ["poste", x]), ...t.parkings.map((x) => ["parking", x]),
         ...t.acces.map((x) => ["acces", x]), ...t.elements.map((x) => ["element", x]),
     ];
     const optionsEspeces = optionsCategories();
-    const optionsChasseurs = '<option value="">— Non précisé —</option>' +
+    const optionsChasseurs = '<option value="">Non précisé</option>' +
         chasseursCache.filter((c) => c.actif).map((c) => `<option value="${c.id}">${echapper(nomAffichePersonne(c))}</option>`).join("");
     const estModele = !!battueCourante.est_modele;
 
@@ -950,7 +952,7 @@ function redessinerPanneau() {
 
         <div class="titre-bloc" style="margin-top:14px;">Équipe de la traque</div>
         <label class="etiquette" style="margin-top:0;">Conducteurs</label>
-        ${champMulti("conducteur", t.conducteur, "Nom du conducteur", true, "+ Ajouter un conducteur")}
+        ${champMulti("conducteur", t.conducteur, "Nom du conducteur", true, "Ajouter un conducteur")}
         <label class="etiquette">Chef ou cheffe de ligne</label>
         <input type="text" list="liste-noms-chasseurs" value="${echapper(t.chef_de_ligne)}" oninput="majChampTraque('chef_de_ligne', this.value)">
         <label class="etiquette">Véhicules</label>
@@ -974,7 +976,7 @@ function redessinerPanneau() {
                 <div class="ligne-element" onclick="ouvrirDescriptionItem('${item.cle}')">
                     <span class="libelle">${echapper(libelleItem(categorie, item))}</span>
                     ${categorie === "poste" || item.type === "poste_mouvant" ? `<select onclick="event.stopPropagation()" onchange="affecterChasseur('${item.cle}', this.value)">
-                        <option value="">— chasseur —</option>
+                        <option value="">Chasseur</option>
                         ${chasseursCache.filter((c) => c.actif).map((c) => `<option value="${c.id}" ${item.chasseur_id === c.id ? "selected" : ""}>${echapper(nomAffichePersonne(c))}</option>`).join("")}
                     </select>` : ""}
                 </div>`).join("")}
@@ -983,7 +985,7 @@ function redessinerPanneau() {
         <label class="etiquette">Poste de la bibliothèque</label>
         <div style="display:flex; gap:6px;">
             <select id="select-bibliotheque" style="flex:1;">
-                <option value="">— Choisir —</option>
+                <option value="">Choisir</option>
                 ${postesChasseCache.map((p) => `<option value="${p.id}">${echapper(p.nom)}</option>`).join("")}
             </select>
             <button type="button" class="bouton bouton-secondaire" onclick="ajouterPosteDepuisBibliotheque()">Placer</button>
@@ -1184,7 +1186,7 @@ async function enregistrerPlan() {
         empreinteBase = empreinte(await lireEnBase());
         modifie = false;
         effacerBrouillon();
-        bouton.textContent = "Plan enregistré ✓";
+        bouton.textContent = "Plan enregistré";
         redessinerPanneau();
         setTimeout(() => { bouton.textContent = texteInitial; }, 2200);
     } catch (erreur) {
@@ -1386,7 +1388,7 @@ function instantane() {
 function resumeVersion(contenu) {
     const traques = (contenu && contenu.traques) || [];
     const elements = traques.reduce((n, t) => n + (t.elements || []).length + (t.postes || []).length + (t.parkings || []).length + (t.acces || []).length, 0);
-    return `${traques.length} traque(s), ${elements} élément(s)`;
+    return `${accorder(traques.length, "traque")}, ${accorder(elements, "élément")}`;
 }
 
 async function ouvrirVersions() {
@@ -1406,7 +1408,7 @@ async function rafraichirVersions() {
     }
     corps.innerHTML = versions.map((v) => `
         <tr>
-            <td><strong>${echapper(v.nom)}</strong><br><small style="color:#888;">${echapper(new Date(v.created_at).toLocaleString("fr-FR"))} · ${echapper(resumeVersion(v.contenu))}</small></td>
+            <td><strong>${echapper(v.nom)}</strong><br><small style="color:#888;">${echapper(new Date(v.created_at).toLocaleString("fr-FR"))}, ${echapper(resumeVersion(v.contenu))}</small></td>
             <td style="text-align:right; white-space:nowrap;">
                 <button class="bouton bouton-secondaire" style="padding:4px 8px;" onclick="restaurerVersion('${v.id}')">Rouvrir</button>
                 <button class="bouton bouton-danger" style="padding:4px 8px;" onclick="supprimerVersion('${v.id}')">Supprimer</button>
@@ -1570,7 +1572,7 @@ async function ouvrirTraquesExistantes() {
 function libelleSource(battue) {
     if (battue.est_modele) return `Modèle « ${battue.nom_modele || "sans nom"} »`;
     const date = battue.date_battue ? new Date(battue.date_battue + "T00:00:00").toLocaleDateString("fr-FR") : "sans date";
-    return `Battue du ${date}${battue.secteur ? " · " + battue.secteur : ""}`;
+    return `Battue du ${date}${battue.secteur ? ", " + battue.secteur : ""}`;
 }
 
 function afficherTraquesExistantes() {
@@ -1599,8 +1601,8 @@ function afficherTraquesExistantes() {
                 const elements = elementsDeTraque(x.traque).length;
                 return `<label style="display:flex; gap:8px; align-items:flex-start; padding:5px 4px; font-weight:400; border-bottom:1px solid #eee; margin:0;">
                     <input type="checkbox" class="case-traque-existante" value="${x.traque.id}" style="margin-top:4px;">
-                    <span><strong>${echapper(x.traque.nom || "Traque " + x.traque.numero)}</strong>${parcelle ? " · " + echapper(parcelle.nom) : ""}<br>
-                    <small style="color:#6b6b60;">${x.postes.length} poste(s), ${elements} tracé(s), ${(x.traque.parkings || []).length} parking(s), ${(x.traque.acces || []).length} accès</small></span></label>`;
+                    <span><strong>${echapper(x.traque.nom || "Traque " + x.traque.numero)}</strong>${parcelle ? ", " + echapper(parcelle.nom) : ""}<br>
+                    <small style="color:#6b6b60;">${accorder(x.postes.length, "poste")}, ${accorder(elements, "tracé")}, ${accorder((x.traque.parkings || []).length, "parking")}, ${(x.traque.acces || []).length} accès</small></span></label>`;
             }).join("")}
         </div>`).join("");
     zone.querySelectorAll(".case-traque-existante").forEach((c) => c.addEventListener("change", () => {
@@ -1675,7 +1677,7 @@ function champVehicules(t) {
             <input type="text" list="liste-noms-chasseurs" value="${echapper(v.conducteur)}" placeholder="Qui conduit" style="max-width:24%;" oninput="majVehicule(${i}, 'chauffeur', this.value)">
             ${liste.length > 1 ? `<button type="button" class="bouton bouton-danger" title="Retirer" onclick="retirerListeMulti('vehicules', ${i})">×</button>` : ""}
         </div>`).join("")}
-        <button type="button" class="bouton bouton-secondaire" style="padding:3px 8px; font-size:12px;" onclick="ajouterListeMulti('vehicules')">+ Ajouter un véhicule</button>
+        <button type="button" class="bouton bouton-secondaire" style="padding:3px 8px; font-size:12px;" onclick="ajouterListeMulti('vehicules')">Ajouter un véhicule</button>
     </div>`;
 }
 

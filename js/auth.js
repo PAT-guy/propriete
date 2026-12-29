@@ -249,6 +249,17 @@ function planChasseCombine(planBattue, traques, categories) {
     });
 }
 
+/** « 1 traque », « 2 traques », « 0 traque ». */
+function accorder(n, singulier, pluriel) {
+    return `${n} ${n > 1 ? pluriel || singulier + "s" : singulier}`;
+}
+
+/** « 08:30 » s'écrit « 8 h 30 », « 09:00 » s'écrit « 9 h ». */
+function heureFrancaise(heure) {
+    const [h, m] = String(heure || "").split(":");
+    return h && m ? `${Number(h)} h${Number(m) ? " " + m : ""}` : "";
+}
+
 /**
  * Échappe une valeur saisie par un utilisateur avant de l'insérer dans du HTML
  * (innerHTML, gabarits, infobulles Leaflet). Une valeur absente donne "".

@@ -63,7 +63,7 @@ const t=(n,c)=>{(c?ok++:ko++);console.log((c?'OK  ':'FAIL ')+n);};
  t('mêmes identifiants que sur le téléphone (pas de doublon possible)', JSON.stringify(prPC.map(x=>x.id).sort())===JSON.stringify(prTel));
  t('traque, poste, chasseur et catégorie conservés', prPC.filter(x=>x.poste==='Poste 1' && x.traque_id===s.t1 && x.chasseur_id===s.c1 && x.categorie_id===s.cat[1]).length===2);
  t('heure de saisie d\'origine conservée', prPC.every(x=>Math.abs(new Date(x.created_at)-Date.now())<180000));
- t('message de fin et liens utiles', (await pc.p.locator('#resultat-echange').innerText()).includes('4 prélèvement(s) ajouté(s)') && await pc.p.locator('#resultat-echange a[href*="saisie.html"]').count()===1);
+ t('message de fin et liens utiles', (await pc.p.locator('#resultat-echange').innerText()).includes('4 prélèvements ajoutés') && await pc.p.locator('#resultat-echange a[href*="saisie.html"]').count()===1);
  t('l\'adresse est nettoyée (le code a disparu)', !(await pc.p.evaluate(()=>location.hash)));
  // ---------- réimporter : aucun doublon
  await pc.p.goto(lien); await pc.p.waitForTimeout(1000);

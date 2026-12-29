@@ -40,7 +40,7 @@ const t=(n,c)=>{(c?ok++:ko++);console.log((c?'OK  ':'FAIL ')+n);};
  await visiteur.goto(lien); await visiteur.waitForTimeout(1500);
  t('page chargée sans passer par la connexion', visiteur.url().includes('consultation.html') && !visiteur.url().includes('index.html'));
  t('titre : date de la battue', (await visiteur.textContent('#entete-titre')).includes('25 décembre 2099'));
- t('rendez-vous affiché', (await visiteur.textContent('#entete-infos')).includes('Chez le garde') && (await visiteur.textContent('#entete-infos')).includes('08:30'));
+ t('rendez-vous affiché', (await visiteur.textContent('#entete-infos')).includes('Chez le garde') && (await visiteur.textContent('#entete-infos')).includes('8 h 30'));
  t('responsable affiché', (await visiteur.textContent('#entete-infos')).includes('Paul Martin'));
  t('consignes de sécurité affichées', (await visiteur.textContent('#zone-consignes')).includes('déchargée'));
  t('signaux affichés (1, 2, 3 coups longs)', (await visiteur.textContent('#zone-signaux')).includes('1 coup long') && (await visiteur.textContent('#zone-signaux')).includes('3 coups longs'));

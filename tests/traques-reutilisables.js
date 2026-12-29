@@ -38,7 +38,7 @@ const t=(n,c)=>{(c?ok++:ko++);console.log((c?'OK  ':'FAIL ')+n);};
  t('battue sans traque : la traque vide créée par défaut', (await p.evaluate(()=>traquesEtat.length))===1 && (await p.locator('#bouton-traque-existante').isVisible()));
  await p.click('#bouton-traque-existante'); await p.waitForTimeout(500);
  const liste=await p.locator('#liste-traques-existantes').innerText();
- t('liste : les deux modèles et leurs traques, avec le nombre de postes', liste.includes('MODÈLE « RÉSERVE »') && liste.includes('MODÈLE « CENTRALE »') && liste.includes('Traque Réserve') && liste.includes('6 poste(s)') && liste.includes('1 parking(s)') && liste.includes('1 accès'));
+ t('liste : les deux modèles et leurs traques, avec le nombre de postes', liste.includes('Modèle « Réserve »') && liste.includes('Modèle « Centrale »') && liste.includes('Traque Réserve') && liste.includes('6 postes') && liste.includes('1 parking') && liste.includes('1 accès'));
  await p.fill('#recherche-traques','centrale'); await p.waitForTimeout(200);
  t('recherche : filtre par nom', (await p.locator('.case-traque-existante').count())===1);
  await p.fill('#recherche-traques',''); await p.waitForTimeout(200);
@@ -66,7 +66,7 @@ const t=(n,c)=>{(c?ok++:ko++);console.log((c?'OK  ':'FAIL ')+n);};
  // la battue en cours n'est pas proposée à elle-même
  await p.click('#bouton-traque-existante'); await p.waitForTimeout(500);
  const l2=await p.locator('#liste-traques-existantes').innerText();
- t('les traques de la battue en cours ne sont pas proposées', !l2.includes('Réserve modifiée') && l2.includes('MODÈLE « RÉSERVE »'));
+ t('les traques de la battue en cours ne sont pas proposées', !l2.includes('Réserve modifiée') && l2.includes('Modèle « Réserve »'));
  await p.click('#modale-traques-existantes >> text=Annuler');
  // ---------- aide
  await p.goto(B+'pages/aide.html'); await p.waitForTimeout(600);

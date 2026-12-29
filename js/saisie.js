@@ -243,7 +243,7 @@ async function enregistrerAnimal(categorie, precision) {
     }
     majCopieLocale();
     rendreTout();
-    const poste = ligne.poste ? ` · ${ligne.poste}` : "";
+    const poste = ligne.poste ? `, ${ligne.poste}` : "";
     afficherToast(`${precision || categorie.nom} enregistré${poste}${enAttente ? " (en attente de réseau)" : ""}`, ligne.id);
 }
 
@@ -264,7 +264,7 @@ function estEnAttente(id) {
 function rendreTout() {
     document.getElementById("saisie-titre").textContent = "Saisie rapide";
     const date = new Date(d.battue.date_battue + "T00:00:00").toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
-    document.getElementById("saisie-sous-titre").textContent = `${date}${d.battue.secteur ? " · " + d.battue.secteur : ""}`;
+    document.getElementById("saisie-sous-titre").textContent = `${date}${d.battue.secteur ? ", " + d.battue.secteur : ""}`;
     majEtat();
     rendreOu();
     rendreCategories();
@@ -365,7 +365,7 @@ function rendreDerniers() {
         const traque = d.traques.find((t) => t.id === p.traque_id);
         const chasseur = d.chasseurs.find((c) => c.id === p.chasseur_id);
         const details = [heure, traque ? (traque.nom || "Traque " + traque.numero) : null, p.poste, chasseur ? nomChasseur(chasseur) : null,
-            p.sexe && p.sexe !== "Indéterminé" ? p.sexe.toLowerCase() : null, p.poids_kg ? p.poids_kg + " kg" : null].filter(Boolean).join(" · ");
+            p.sexe && p.sexe !== "Indéterminé" ? p.sexe.toLowerCase() : null, p.poids_kg ? p.poids_kg + " kg" : null].filter(Boolean).join(", ");
         return `<div class="saisie-ligne"><div class="quoi"><strong>${echapper(libelleLigne(p))}${estEnAttente(p.id) ? ' <span class="saisie-attente">en attente</span>' : ""}</strong><small>${echapper(details)}</small></div>
             <button type="button" class="bouton bouton-secondaire" data-detail="${p.id}">Détails</button></div>`;
     }).join("");
@@ -424,7 +424,7 @@ function ouvrirDetail(id) {
     document.getElementById("champ-sexe-detail").value = ligne.sexe || "Indéterminé";
     document.getElementById("champ-poids-detail").value = ligne.poids_kg || "";
     document.getElementById("champ-commentaire-detail").value = ligne.commentaire || "";
-    document.getElementById("champ-chasseur-detail").innerHTML = '<option value="">— Non précisé —</option>' +
+    document.getElementById("champ-chasseur-detail").innerHTML = '<option value="">Non précisé</option>' +
         d.chasseurs.map((c) => `<option value="${c.id}" ${c.id === ligne.chasseur_id ? "selected" : ""}>${echapper(nomChasseur(c))}</option>`).join("");
     ouvrirModale("modale-detail");
 }
@@ -511,8 +511,8 @@ async function genererEchange() {
     const lien = adresseEchange(code);
     document.getElementById("champ-lien-echange").value = lien;
     const enAttente = fileDeCetteBattue().length;
-    document.getElementById("resume-echange").innerHTML = `<strong>${paquet.prelevements.length}</strong> prélèvement(s)${paquet.avecPlan ? ` et le plan (${paquet.traques.length} traque(s), ${paquet.postes.length} poste(s))` : ""}.` +
-        (enAttente ? ` <span class="saisie-attente">${enAttente} pas encore envoyé(s) à la base : ils sont inclus.</span>` : "");
+    document.getElementById("resume-echange").innerHTML = `${accorder(paquet.prelevements.length, "prélèvement")}${paquet.avecPlan ? ` et le plan (${accorder(paquet.traques.length, "traque")}, ${accorder(paquet.postes.length, "poste")})` : ""}.` +
+        (enAttente ? ` <span class="saisie-attente">Dont ${enAttente} pas encore ${enAttente > 1 ? "envoyés" : "envoyé"} à la base.</span>` : "");
     const taille = document.getElementById("taille-echange");
     taille.textContent = `Lien de ${lien.length} caractères.` + (lien.length > LIMITE_LIEN_CONFORTABLE ? " C'est long : certaines messageries peuvent le couper. Préfère « Enregistrer un fichier »." : "");
     taille.style.color = lien.length > LIMITE_LIEN_CONFORTABLE ? "#a3442f" : "#6b6b60";

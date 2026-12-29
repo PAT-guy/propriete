@@ -20,10 +20,10 @@ const B='http://localhost:8123/'; let ok=0,ko=0; const errs=[]; const t=(n,c)=>{
  await p.fill('#champ-nom-element','Mirador <b>nord</b>'); await p.locator('#modale-element button[type=submit]').click(); await p.waitForTimeout(200);
  await p.keyboard.press('Escape');
  t('nom écrit sur la carte, tel quel', (await p.innerText('.etiquette-autre'))==='Mirador <b>nord</b>' && await p.locator('.forme-autre').count()===1);
- t('l\'accès existant ne change pas', await p.locator('.forme-acces').count()===1 && /🚪 Barrière/.test(await p.innerText('#fiche-traque')) && /⭐ Mirador/.test(await p.innerText('#fiche-traque')));
+ t('l\'accès existant ne change pas', await p.locator('.forme-acces').count()===1 && /Accès : Barrière/.test(await p.innerText('#fiche-traque')) && /Autre : Mirador/.test(await p.innerText('#fiche-traque')));
  t('légende', /Autre/.test(await p.innerText('#legende-plan')));
  await p.click('[data-outil=point]'); await p.locator('#carte-plan').click({position:{x:420,y:330}}); await p.click('#choix-type label:has(input[value=autre])'); await p.locator('#modale-element button[type=submit]').click(); await p.waitForTimeout(200); await p.keyboard.press('Escape');
- t('sans nom : figuré seul, « Autre » dans la liste', await p.locator('.forme-autre').count()===2 && await p.locator('.etiquette-autre').count()===1 && /⭐ Autre\s/.test(await p.innerText('#fiche-traque')) && !/null|Autre 1/.test(await p.innerText('#fiche-traque')));
+ t('sans nom : figuré seul, « Autre » dans la liste', await p.locator('.forme-autre').count()===2 && await p.locator('.etiquette-autre').count()===1 && /Autre\s/.test(await p.innerText('#fiche-traque')) && !/null|Autre 1/.test(await p.innerText('#fiche-traque')));
  await p.screenshot({path:S+'/a-plan.png'});
  await p.click('#bouton-enregistrer-plan'); await p.waitForTimeout(600); await plan();
  t('conservés après enregistrement', await p.locator('.forme-autre').count()===2 && await p.locator('.etiquette-autre').count()===1);

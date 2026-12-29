@@ -23,13 +23,13 @@
     const parcelle = (parcelles.data || []).find((p) => p.id === chantier.parcelle_id);
     const prestataire = (prestataires.data || []).find((p) => p.id === chantier.prestataire_id);
 
-    document.getElementById("texte-titre-type").textContent = `${chantier.titre} — ${chantier.type_travaux}`;
+    document.getElementById("texte-titre-type").textContent = `${chantier.titre}, ${chantier.type_travaux}`;
 
-    const formaterDate = (d) => (d ? new Date(d).toLocaleDateString("fr-FR") : "—");
+    const formaterDate = (d) => (d ? new Date(d).toLocaleDateString("fr-FR") : "non précisé");
     const infos = [
         ["Statut", chantier.statut],
-        ["Parcelle", parcelle ? parcelle.nom : "—"],
-        ["Prestataire", prestataire ? prestataire.nom : "—"],
+        ["Parcelle", parcelle ? parcelle.nom : "non précisé"],
+        ["Prestataire", prestataire ? prestataire.nom : "non précisé"],
         ["Date de début", formaterDate(chantier.date_debut)],
         ["Fin prévue", formaterDate(chantier.date_fin_prevue)],
     ];

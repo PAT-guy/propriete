@@ -460,7 +460,7 @@ main.contenu.contenu-large { max-width: 1400px; }
     background: white; border: 2px solid var(--couleur-bordure); border-radius: 10px;
     cursor: pointer; font: inherit; color: inherit; line-height: 1.25;
 }
-.outils-dessin .outil .icone { font-size: 20px; }
+.outils-dessin .outil .icone svg { display: block; width: 24px; height: 24px; margin-bottom: 2px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .outils-dessin .outil span:nth-child(2) { font-weight: 700; font-size: 13px; }
 .outils-dessin .outil small { font-size: 10px; color: #6b6b60; }
 .outils-dessin .outil:hover { border-color: var(--couleur-accent); }
@@ -481,7 +481,7 @@ main.contenu.contenu-large { max-width: 1400px; }
 
 .panneau-plan { display: flex; flex-direction: column; gap: 12px; }
 .bloc-panneau { background: white; border: 1px solid var(--couleur-bordure); border-radius: 10px; padding: 12px; }
-.titre-bloc { font-size: 12px; text-transform: uppercase; color: #6b6b60; font-weight: 700; margin-bottom: 8px; }
+.titre-bloc { font-size: 14px; color: var(--couleur-texte); font-weight: 700; margin-bottom: 8px; }
 .liste-traques { display: flex; flex-wrap: wrap; gap: 6px; }
 .pastille-traque {
     display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 16px;
@@ -619,6 +619,7 @@ main.contenu.contenu-large { max-width: 1400px; }
 .menu-actions { position: relative; display: inline-block; }
 .menu-actions > summary { list-style: none; }
 .menu-actions > summary::-webkit-details-marker { display: none; }
+.menu-actions > summary:not([aria-label])::after { content: ""; display: inline-block; width: 6px; height: 6px; margin: 0 1px 3px 7px; border-right: 1.7px solid; border-bottom: 1.7px solid; transform: rotate(45deg); }
 .menu-actions[open] > summary { background: #eaf0e5; }
 .menu-actions > div {
     position: absolute; left: 0; top: calc(100% + 4px); z-index: 1200; width: max-content; min-width: 210px; max-width: min(300px, calc(100vw - 32px));
@@ -658,7 +659,8 @@ main.contenu.contenu-large { max-width: 1400px; }
     table.tableau-donnees td:empty { display: none; }
 
     .barre-plan { gap: 6px; padding: 8px 10px; }
-    .barre-plan .bouton { padding: 10px 11px; }
+    .barre-plan .bouton { padding: 10px 9px; }
+    .barre-plan .menu-actions > summary::after { margin-left: 5px; }
     .entete-plan { margin-bottom: 10px; }
     .entete-plan h1 { font-size: 17px; }
     #etapes { display: none; }

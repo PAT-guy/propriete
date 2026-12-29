@@ -296,12 +296,12 @@ function ouvrirCreationPrelevement() {
     document.getElementById("champ-saison-prelevement").value = saisonCourante();
     document.getElementById("message-modale-prelevement").innerHTML = "";
 
-    const optionsChasseurs = '<option value="">— Non précisé —</option>' +
+    const optionsChasseurs = '<option value="">Non précisé</option>' +
         chasseursCache.map((c) => `<option value="${c.id}">${echapper(nomAffichePersonne(c))}</option>`).join("");
     document.getElementById("champ-chasseur-prelevement").innerHTML = optionsChasseurs;
 
-    const optionsBattues = '<option value="">— Hors battue —</option>' +
-        battuesCache.map((b) => `<option value="${b.id}">${new Date(b.date_battue + "T00:00:00").toLocaleDateString("fr-FR")}${b.secteur ? " — " + echapper(b.secteur) : ""}</option>`).join("");
+    const optionsBattues = '<option value="">Hors battue</option>' +
+        battuesCache.map((b) => `<option value="${b.id}">${new Date(b.date_battue + "T00:00:00").toLocaleDateString("fr-FR")}${b.secteur ? ", " + echapper(b.secteur) : ""}</option>`).join("");
     document.getElementById("champ-battue-prelevement").innerHTML = optionsBattues;
 
     ouvrirModale("modale-prelevement");

@@ -96,22 +96,22 @@ function afficherApercu() {
     const p = paquetCourant;
     const a = analyseCourante;
     const b = p.battue;
-    document.getElementById("titre-apercu").textContent = `Battue du ${formaterDate(b.date_battue)}${b.secteur ? " · " + b.secteur : ""}`;
+    document.getElementById("titre-apercu").textContent = `Battue du ${formaterDate(b.date_battue)}${b.secteur ? ", " + b.secteur : ""}`;
     const noms = (id) => (p.categories.find((c) => c.id === id) || {}).nom || "?";
     const parCategorie = {};
     a.nouveaux.forEach((x) => { const n = noms(x.categorie_id); parCategorie[n] = (parCategorie[n] || 0) + 1; });
     const liste = Object.entries(parCategorie).map(([n, k]) => `${k} ${echapper(n)}`).join(", ");
     document.getElementById("detail-apercu").innerHTML = `
         <div>Envoyé le ${echapper(new Date(p.date).toLocaleString("fr-FR"))}.</div>
-        <div><strong>${p.prelevements.length}</strong> prélèvement(s) dans ce lien :
-            <strong>${a.nouveaux.length} nouveau(x)</strong>${liste ? " (" + liste + ")" : ""}, ${a.dejaPresents} déjà présent(s) sur cet appareil.</div>
-        <div>Plan de la battue dans le lien : ${p.avecPlan ? `oui (${p.traques.length} traque(s), ${p.postes.length} poste(s))` : "non"}.</div>`;
+        <div>${accorder(p.prelevements.length, "prélèvement")} dans ce lien :
+            <strong>${accorder(a.nouveaux.length, "nouveau", "nouveaux")}</strong>${liste ? " (" + liste + ")" : ""}, ${a.dejaPresents} déjà sur cet appareil.</div>
+        <div>Plan de la battue dans le lien : ${p.avecPlan ? `oui (${accorder(p.traques.length, "traque")}, ${accorder(p.postes.length, "poste")})` : "non"}.</div>`;
 
     const cible = document.getElementById("options-cible");
     if (a.cibleParId) {
         cible.innerHTML = '<div>Cette battue existe sur cet appareil : les prélèvements y seront ajoutés.</div>';
     } else if (a.candidate) {
-        cible.innerHTML = `<label style="display:block; font-weight:400;"><input type="radio" name="cible" value="candidate" checked> Ajouter à la battue déjà présente du ${echapper(formaterDate(a.candidate.date_battue))}${a.candidate.secteur ? " · " + echapper(a.candidate.secteur) : ""} (même date et même secteur)</label>
+        cible.innerHTML = `<label style="display:block; font-weight:400;"><input type="radio" name="cible" value="candidate" checked> Ajouter à la battue déjà présente du ${echapper(formaterDate(a.candidate.date_battue))}${a.candidate.secteur ? ", " + echapper(a.candidate.secteur) : ""} (même date et même secteur)</label>
             <label style="display:block; font-weight:400;"><input type="radio" name="cible" value="nouvelle"> La créer comme une nouvelle battue</label>`;
     } else {
         cible.innerHTML = "<div>Cette battue n'existe pas sur cet appareil : elle sera créée, avec son plan si le lien en contient un.</div>";
@@ -142,7 +142,7 @@ async function importer() {
         document.getElementById("resultat-echange").innerHTML = `
             <div class="carte" style="margin-top:14px; background:#e8f0e2;">
                 <strong>Échange terminé.</strong>
-                <div>${resultat.ajoutes} prélèvement(s) ajouté(s), ${resultat.dejaPresents} déjà présent(s).
+                <div>${accorder(resultat.ajoutes, "prélèvement ajouté", "prélèvements ajoutés")}, ${resultat.dejaPresents} déjà sur cet appareil.
                 ${resultat.creeBattue ? "La battue a été créée." : ""} ${resultat.planRemplace ? "Le plan a été remplacé." : ""}</div>
                 <div style="margin-top:8px;">
                     <a class="bouton bouton-principal" href="saisie.html?id=${resultat.battueId}">Voir la saisie</a>

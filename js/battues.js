@@ -131,7 +131,7 @@ function actionsBattue(b, jourJ) {
     const plan = `<a class="bouton ${jourJ ? "bouton-secondaire" : "bouton-principal"}" href="plan-battue.html?id=${b.id}">Plan</a>`;
     const saisie = `<a class="bouton ${jourJ ? "bouton-principal" : "bouton-secondaire"}" href="saisie.html?id=${b.id}">Saisie rapide</a>`;
     return `${jourJ ? saisie + plan : plan + saisie}
-        ${menuActions("Imprimer ▾", `
+        ${menuActions("Imprimer", `
             <a href="impression.html?id=${b.id}&doc=livret" target="_blank">Livret A4 plié <small>à donner aux chasseurs</small></a>
             <a href="impression.html?id=${b.id}&doc=fiche" target="_blank">Fiche de gestion <small>pour l'organisateur</small></a>`)}
         ${menuActions("⋯", `
@@ -158,16 +158,14 @@ function afficherProchaine() {
     const jours = Math.round((new Date(b.date_battue + "T00:00:00") - new Date(aujourdhui + "T00:00:00")) / 86400000);
     const delai = jours === 0 ? "Aujourd'hui" : jours === 1 ? "Demain" : `Dans ${jours} jours`;
     zone.innerHTML = `
-        <div class="carte" style="border-left:5px solid var(--couleur-accent);">
-            <div style="font-size:12px; color:#6b6b60; text-transform:uppercase;">Prochaine battue · ${delai}</div>
-            <div style="font-size:20px; font-weight:700; margin:2px 0;">${echapper(formaterDate(b.date_battue, true))}${b.secteur ? " · " + echapper(b.secteur) : ""}</div>
+        <div class="carte">
+            <div style="font-size:13px; color:#6b6b60;">Prochaine battue, ${delai.toLowerCase()}</div>
+            <div style="font-size:20px; font-weight:700; margin:2px 0;">${echapper(formaterDate(b.date_battue, true).replace(/^./, (l) => l.toUpperCase()))}${b.secteur ? ", " + echapper(b.secteur) : ""}</div>
             <div style="font-size:13px; color:#555; margin-bottom:8px;">
-                ${b.lieu_rdv ? "RDV : " + echapper(b.lieu_rdv) + (b.heure_rdv ? " à " + echapper(b.heure_rdv) : "") + " · " : ""}
-                ${responsable ? "Responsable : " + echapper(nomAffichePersonne(responsable)) + " · " : ""}
-                ${nbTraquesDe(b.id)} traque(s), ${nbPostesDe(b.id)} poste(s)
+                ${b.lieu_rdv ? `Rendez-vous${b.heure_rdv ? " à " + heureFrancaise(b.heure_rdv) : ""} : ${echapper(b.lieu_rdv)}. ` : ""}${responsable ? `Responsable : ${echapper(nomAffichePersonne(responsable))}. ` : ""}${accorder(nbTraquesDe(b.id), "traque")}, ${accorder(nbPostesDe(b.id), "poste")}.
             </div>
             <div style="font-size:13px; margin-bottom:10px;">
-                <strong>${participants.length} participant(s)</strong>${participants.length ? " : " + echapper(participants.map(nomAffichePersonne).join(", ")) : ""}
+                <strong>${accorder(participants.length, "participant")}</strong>${participants.length ? " : " + echapper(participants.map(nomAffichePersonne).join(", ")) : ""}
             </div>
             <div class="actions-battue">${actionsBattue(b, jours <= 0)}</div>
         </div>`;
@@ -235,7 +233,7 @@ function ouvrirNouvelleBattue(idModele) {
     document.getElementById("message-modale-nouvelle").innerHTML = "";
     document.getElementById("formulaire-nouvelle").reset();
     document.getElementById("champ-modele-nouvelle").innerHTML =
-        '<option value="">— Battue vierge —</option>' +
+        '<option value="">Battue vierge</option>' +
         modelesCache.map((m) => `<option value="${m.id}">${echapper(m.nom_modele)}</option>`).join("");
     document.getElementById("champ-modele-nouvelle").value = idModele || (modelesCache[0] ? modelesCache[0].id : "");
     ouvrirModale("modale-nouvelle");
@@ -316,9 +314,9 @@ function preparerFormulaire(estModele) {
     document.getElementById("bloc-date-battue").style.display = estModele ? "none" : "";
     document.getElementById("bloc-participants").style.display = estModele ? "none" : "";
     document.getElementById("bloc-plan-jour").style.display = "";
-    document.getElementById("champ-parcelle-battue").innerHTML = '<option value="">— Non précisé —</option>' +
+    document.getElementById("champ-parcelle-battue").innerHTML = '<option value="">Non précisé</option>' +
         parcellesCache.map((p) => `<option value="${p.id}">${echapper(p.nom)}</option>`).join("");
-    document.getElementById("champ-responsable-battue").innerHTML = '<option value="">— Non précisé —</option>' +
+    document.getElementById("champ-responsable-battue").innerHTML = '<option value="">Non précisé</option>' +
         chasseursCache.filter((c) => c.actif).map((c) => `<option value="${c.id}">${echapper(nomAffichePersonne(c))}</option>`).join("");
 }
 

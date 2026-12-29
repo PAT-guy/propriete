@@ -113,7 +113,7 @@ function postesEtMouvants(ctx, traque) {
 
 /** Texte à plusieurs lignes (conducteurs, véhicules) en HTML : une valeur par ligne. */
 function htmlVehicules(texte) {
-    return vehiculesDepuisTexte(texte).map((v) => `<div><strong>${esc(v.nom)}</strong>${v.conducteur || v.postes ? ` <span class="ib-precisions">· ${[v.conducteur ? esc(v.conducteur) : "", v.postes ? "postes " + esc(v.postes) : ""].filter(Boolean).join(" · ")}</span>` : ""}</div>`).join("");
+    return vehiculesDepuisTexte(texte).map((v) => `<div><strong>${esc(v.nom)}</strong>${v.conducteur || v.postes ? ` <span class="ib-precisions">${[v.conducteur ? esc(v.conducteur) : "", v.postes ? "postes " + esc(v.postes) : ""].filter(Boolean).join(", ")}</span>` : ""}</div>`).join("");
 }
 
 function htmlListe(texte) {
@@ -163,7 +163,7 @@ function remplacerVariables(texte, ctx) {
     const responsable = chasseurDeCtx(ctx, ctx.battue.responsable_id);
     const valeurs = {
         date: dateLonguePour(ctx), date_courte: dateCourtePour(ctx), secteur: ctx.battue.secteur || "",
-        rdv_lieu: ctx.battue.lieu_rdv || "", rdv_heure: ctx.battue.heure_rdv || "",
+        rdv_lieu: ctx.battue.lieu_rdv || "", rdv_heure: heureFrancaise(ctx.battue.heure_rdv),
         responsable: responsable ? nomChasseurImpression(responsable) : "", nb_traques: String(ctx.traques.length),
     };
     return String(texte || "").replace(/\{(\w+)\}/g, (m, cle) => (cle in valeurs ? valeurs[cle] : m));
@@ -281,7 +281,7 @@ const BLOCS = {
         ],
         rendre(ctx, o) {
             const domaine = (ctx.identite && ctx.identite.nom) || "";
-            const sousTitre = [...new Set([o.afficherDate ? dateLonguePour(ctx) : "", domaine, o.afficherSecteur ? ctx.battue.secteur : ""].filter(Boolean))].join(" · ");
+            const sousTitre = [...new Set([o.afficherDate ? dateLonguePour(ctx) : "", domaine, o.afficherSecteur ? ctx.battue.secteur : ""].filter(Boolean))].join(", ");
             const style = ["bandeau", "simple", "centre", "encadre", "minimal"].includes(o.style) ? o.style : "bandeau";
             const echelle = Number(o.tailleTitre) > 0 ? Number(o.tailleTitre) : 1;
             const ornement = ornementSvg(o, ctx);
@@ -308,10 +308,10 @@ const BLOCS = {
             const responsable = chasseurDeCtx(ctx, ctx.battue.responsable_id);
             const parcelle = parcelleDeLaBattue(ctx);
             const champs = [];
-            if (o.rdvLieu) champs.push(["Rendez-vous", ctx.battue.lieu_rdv || "—"]);
-            if (o.rdvHeure) champs.push(["Heure", ctx.battue.heure_rdv || "—"]);
-            if (o.responsable) champs.push(["Responsable", responsable ? nomChasseurImpression(responsable) : "—"]);
-            if (o.parcelle) champs.push(["Parcelle", parcelle ? parcelle.nom : "—"]);
+            if (o.rdvLieu) champs.push(["Rendez-vous", ctx.battue.lieu_rdv || "à préciser"]);
+            if (o.rdvHeure) champs.push(["Heure", heureFrancaise(ctx.battue.heure_rdv) || "à préciser"]);
+            if (o.responsable) champs.push(["Responsable", responsable ? nomChasseurImpression(responsable) : "à préciser"]);
+            if (o.parcelle) champs.push(["Parcelle", parcelle ? parcelle.nom : "à préciser"]);
             if (o.nbParticipants) champs.push(["Participants", String(chasseursPresents(ctx).length)]);
             return `<div class="ib-infos ${o.disposition === "colonne" ? "colonne" : ""}">${champs.map(([e, v]) => `<div class="ib-info"><span>${esc(e)}</span><strong>${esc(v)}</strong></div>`).join("")}</div>`;
         },
@@ -401,7 +401,7 @@ const BLOCS = {
             const libelleGibier = ({ c, l }) => (l.choix && l.choix.length === 1
                 ? `<strong>${esc(l.choix[0])}</strong>`
                 : l.choix && l.choix.length > 1
-                ? `<strong>${esc(c.nom)}</strong><br><span class="ib-precisions">${l.choix.map(esc).join(" · ")}</span>`
+                ? `<strong>${esc(c.nom)}</strong><br><span class="ib-precisions">${l.choix.map(esc).join(", ")}</span>`
                 : `<strong>${esc(c.nom)}</strong>`);
             // pas de colonne « à tirer » si aucun nombre n'est saisi : elle ne montrerait que des tirets
             const avecNombre = o.nombre && lignes.some((x) => !(x.l.nombre === null || x.l.nombre === undefined || x.l.nombre === ""));
@@ -528,7 +528,7 @@ const BLOCS = {
             ${ctx.traques.map((t) => {
                 const parcelle = ctx.parcelles.find((p) => p.id === t.parcelle_id);
                 return `<table class="ib-table"><thead>
-                    <tr class="nom-traque"${styleBandeau(o)}><td colspan="${colonnesTable}"><i class="ib-pastille" style="background:${couleurTraque(t.numero)}; margin-right:1.5mm; vertical-align:middle"></i>${esc(libelleTraqueImpression(t))}${parcelle && parcelle.nom !== libelleTraqueImpression(t) ? " · " + esc(parcelle.nom) : ""}</td></tr>
+                    <tr class="nom-traque"${styleBandeau(o)}><td colspan="${colonnesTable}"><i class="ib-pastille" style="background:${couleurTraque(t.numero)}; margin-right:1.5mm; vertical-align:middle"></i>${esc(libelleTraqueImpression(t))}${parcelle && parcelle.nom !== libelleTraqueImpression(t) ? ", " + esc(parcelle.nom) : ""}</td></tr>
                     <tr><th class="num">N°</th><th>Poste</th><th>Chasseur</th>${ctx.traques.some(avecEmmene) ? '<th style="white-space:nowrap">Emmené par</th>' : ""}${o.permis ? "<th>Permis</th>" : ""}${o.telephone ? "<th>Téléphone</th>" : ""}</tr></thead><tbody>
                     ${postesEtMouvants(ctx, t).map((p) => {
                         const c = chasseurDeCtx(ctx, p.chasseur_id);
@@ -826,7 +826,7 @@ function configParDefaut(type) {
                 page1: [
                     b("entete", {}),
                     b("photo", {}),
-                    b("texte_libre", { titre: "", texte: "{responsable} vous accueille à {rdv_lieu}.\nBonne journée.", alignement: "centre", taillePolice: 12 }),
+                    b("texte_libre", { titre: "", texte: "Bienvenue.\nBonne chasse à tous.", alignement: "centre", taillePolice: 12 }),
                     b("infos", {}),
                 ],
                 // intérieur gauche : la sécurité

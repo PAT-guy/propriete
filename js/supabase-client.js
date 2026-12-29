@@ -67,6 +67,6 @@ function afficherBandeauDemoSiBesoin() {
     bandeau.style.cssText =
         "background:#fff3cd; color:#7a5b00; text-align:center; padding:8px; font-size:12px; font-weight:600;";
     bandeau.textContent =
-        `Mode démonstration — données conservées uniquement dans ce navigateur. Connexion : ${COMPTE_DEMO.email} / ${COMPTE_DEMO.motDePasse}`;
+        `Mode démonstration : les données restent dans ce navigateur. Connexion : ${COMPTE_DEMO.email} / ${COMPTE_DEMO.motDePasse}`;
     document.body.prepend(bandeau);
 }

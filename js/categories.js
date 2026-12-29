@@ -79,7 +79,7 @@ function injecterModaleCategories() {
             <div style="display:flex; gap:6px; margin-top:12px; flex-wrap:wrap; align-items:center;">
                 <select id="select-espece-courante" style="flex:1; min-width:160px;"></select>
                 <button type="button" class="bouton bouton-secondaire" onclick="ajouterEspeceCourante()">Ajouter cette espèce</button>
-                <button type="button" class="bouton bouton-secondaire" onclick="ajouterCategorie()">+ Autre catégorie</button>
+                <button type="button" class="bouton bouton-secondaire" onclick="ajouterCategorie()">Ajouter une catégorie</button>
             </div>
             <div class="actions-modale">
                 <span class="espace"></span>
@@ -112,7 +112,7 @@ function afficherCategories() {
             <td style="white-space:nowrap; text-align:right;">
                 <button type="button" class="bouton bouton-secondaire" style="padding:2px 6px;" onclick="deplacerCategorie('${c.id}', -1)" ${i === 0 ? "disabled" : ""}>▲</button>
                 <button type="button" class="bouton bouton-secondaire" style="padding:2px 6px;" onclick="deplacerCategorie('${c.id}', 1)" ${i === categoriesCache.length - 1 ? "disabled" : ""}>▼</button>
-                <button type="button" class="bouton bouton-danger" style="padding:2px 6px;" onclick="supprimerCategorie('${c.id}')">✕</button>
+                <button type="button" class="bouton bouton-danger" style="padding:2px 6px;" onclick="supprimerCategorie('${c.id}')" title="Supprimer cette ligne" aria-label="Supprimer">×</button>
             </td>
         </tr>`).join("");
 }

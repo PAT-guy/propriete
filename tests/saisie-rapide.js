@@ -46,7 +46,7 @@ const t=(n,c)=>{(c?ok++:ko++);console.log((c?'OK  ':'FAIL ')+n);};
  let pr=await prelevements();
  t('un appui : prélèvement créé (catégorie, battue, date, saison)', pr.length===1 && pr[0].battue_id===s.bt && pr[0].date_prelevement===DATE_BATTUE && pr[0].saison===SAISON_BATTUE);
  t('rattaché à la traque, au poste et au chasseur du poste', pr[0].traque_id===s.t1 && pr[0].poste==='Poste 1' && pr[0].chasseur_id===s.c1);
- t('message d\'enregistrement avec Annuler et Détails', await p.locator('#saisie-toast').isVisible() && (await p.locator('#saisie-toast').innerText()).includes('Cerf -8 enregistré · Poste 1'));
+ t('message d\'enregistrement avec Annuler et Détails', await p.locator('#saisie-toast').isVisible() && (await p.locator('#saisie-toast').innerText()).includes('Cerf -8 enregistré, Poste 1'));
  t('compteur du bouton : 1 / 2', (await p.locator('.saisie-animal:has-text("Cerf -8") .compte').innerText())==='1 / 2');
  await p.click('#toast-annuler'); await p.waitForTimeout(300);
  t('Annuler : le prélèvement est retiré', (await prelevements()).length===0 && (await p.locator('.saisie-animal:has-text("Cerf -8") .compte').innerText())==='0 / 2');

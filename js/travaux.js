@@ -68,7 +68,7 @@ function remplirTableauPrestataires() {
 
 function remplirSelectionPrestataires() {
     document.getElementById("champ-prestataire-chantier").innerHTML =
-        '<option value="">— Non précisé —</option>' +
+        '<option value="">Non précisé</option>' +
         prestatairesCache.map((p) => `<option value="${p.id}">${echapper(p.nom)}</option>`).join("");
 }
 
@@ -129,7 +129,7 @@ async function chargerParcellesPourChantier() {
     const { data } = await clientSupabase.from("parcelles").select().order("nom");
     parcellesPourChantierCache = data || [];
     document.getElementById("champ-parcelle-chantier").innerHTML =
-        '<option value="">— Non précisé —</option>' +
+        '<option value="">Non précisé</option>' +
         parcellesPourChantierCache.map((p) => `<option value="${p.id}">${echapper(p.nom)}</option>`).join("");
 }
 
@@ -159,7 +159,7 @@ function redessinerPointsInteret() {
         liste.innerHTML = '<em style="color:#888;">Aucun point placé. Clique sur la carte pour en ajouter.</em>';
     } else {
         liste.innerHTML = pointsInteretEnAttente.map((p, i) =>
-            `📍 ${echapper(p.nom)} <button type="button" class="bouton bouton-danger" style="padding:2px 6px; margin-left:6px;" onclick="retirerPointInteret(${i})">×</button>`
+            `${echapper(p.nom)} <button type="button" class="bouton bouton-danger" style="padding:2px 6px; margin-left:6px;" onclick="retirerPointInteret(${i})">×</button>`
         ).join("<br>");
     }
 }

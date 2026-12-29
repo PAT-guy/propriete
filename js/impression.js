@@ -72,7 +72,7 @@ const clesFacesDoc = () => clesFaces(typeDoc);
 
     const dateTexte = ctx.battue.date_battue ? parseDate(ctx.battue.date_battue).toLocaleDateString("fr-FR") : "";
     document.getElementById("titre-page").textContent = { fiche: "Fiche de gestion (A4)", livret: "Livret de battue (A4 plié)" }[typeDoc];
-    document.getElementById("sous-titre-page").textContent = `${dateTexte}${battue.secteur ? " · " + battue.secteur : ""}`;
+    document.getElementById("sous-titre-page").textContent = `${dateTexte}${battue.secteur ? ", " + battue.secteur : ""}`;
     document.getElementById("lien-plan").href = `plan-battue.html?id=${idBattue}`;
     document.getElementById("lien-fiche").href = `impression.html?id=${idBattue}&doc=fiche`;
     document.getElementById("lien-livret").href = `impression.html?id=${idBattue}&doc=livret`;
@@ -317,8 +317,8 @@ function htmlBloc(bloc, face, index, total) {
                 ${bloc.taille === "fixe" ? `<div><label class="etiquette">Hauteur fixe (mm)</label><input type="number" min="5" max="280" data-uid="${uid}" data-general="hauteurMm" value="${bloc.hauteurMm}"></div>` : ""}
             </div>
             <div class="ib-actions-bloc">
-                <button type="button" data-monter="${uid}" ${index === 0 ? "disabled" : ""}>↑ Monter</button>
-                <button type="button" data-descendre="${uid}" ${index === total - 1 ? "disabled" : ""}>↓ Descendre</button>
+                <button type="button" data-monter="${uid}" ${index === 0 ? "disabled" : ""}>Monter</button>
+                <button type="button" data-descendre="${uid}" ${index === total - 1 ? "disabled" : ""}>Descendre</button>
                 <select data-deplacer="${uid}" aria-label="Page où se trouve ce bloc">${clesFacesDoc().map((k) => `<option value="${k}" ${k === face ? "selected" : ""}>${FACES[k].replace(/ \(.*/, "")}</option>`).join("")}</select>
                 <button type="button" class="retirer" data-supprimer="${uid}">Retirer</button>
             </div>
@@ -390,7 +390,7 @@ function construirePanneau() {
             ${config.faces[face].length === 0 ? '<p class="ib-page-vide">Page vide.</p>' : ""}
             ${config.faces[face].map((b, i) => htmlBloc(b, face, i, config.faces[face].length)).join("")}
             <details class="ib-ajout" data-ajout="${face}">
-                <summary>+ Ajouter un bloc</summary>
+                <summary>Ajouter un bloc</summary>
                 <div>${Object.entries(BLOCS).map(([k, d]) => `<button type="button" data-ajouter="${face}" data-bloc="${k}"><strong>${echapper(d.libelle)}</strong><small>${echapper(d.description || "")}</small></button>`).join("")}</div>
             </details>
             ${ctx.traques.length >= 2 && (typeDoc !== "livret" || face === "page4") ? `<button type="button" class="ib-lien" data-une-carte-par-traque="${face}">${typeDoc === "livret" ? "Mettre une carte par traque sur la page 4" : "Mettre une carte par traque"} (${ctx.traques.length})</button>` : ""}

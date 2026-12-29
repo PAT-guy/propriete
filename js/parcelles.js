@@ -296,7 +296,7 @@ async function selectionnerParcelle(id) {
 
     const lignes = [];
     if (parcelle.reference_cadastrale) lignes.push(`Référence : ${parcelle.reference_cadastrale}`);
-    if (parcelle.commune) lignes.push(`Localisation : ${parcelle.commune}${parcelle.lieu_dit ? " — " + parcelle.lieu_dit : ""}`);
+    if (parcelle.commune) lignes.push(`Localisation : ${parcelle.commune}${parcelle.lieu_dit ? ", " + parcelle.lieu_dit : ""}`);
     if (parcelle.surface_ha) lignes.push(`Surface : ${parcelle.surface_ha.toFixed(2)} ha`);
     if (parcelle.type_peuplement) lignes.push(`Peuplement : ${parcelle.type_peuplement}`);
     if (parcelle.notes) lignes.push(`Notes : ${parcelle.notes}`);

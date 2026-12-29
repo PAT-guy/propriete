@@ -182,6 +182,15 @@ Le site fonctionne immédiatement sans aucune configuration : tant que `js/confi
 
 Pour un usage réel (accès partagé, multi-appareils), il faut créer un projet Supabase (gratuit) et publier le site. Voici comment, étape par étape.
 
+## Terrain, gestion du domaine et papiers de chasse
+
+- `pages/equipements.html` : équipements sur la carte, avec état, vérification, prochaine action et photos réduites à 1280 px. Un poste à moins de 15 m d'un mirador abîmé est signalé (`js/registre.js`).
+- Saisie rapide : animaux marqués (tombé, récupéré, blessé, non retrouvé), gardés sur l'appareil sans réseau. Table `animaux`, distincte des prélèvements.
+- `pages/gestion.html` : échéances des douze mois, baux, documents et bilan annuel. Les fichiers sont gardés dans la base (`documents_contenu`) : ils partent dans la sauvegarde et prennent sur les 500 Mo de l'offre gratuite.
+- Chasse : consignes signées par saison, rappel de déclaration au délai saisi par le propriétaire.
+
+Ces écrans restent cachés, ou affichent un message, tant que `schema.sql` n'a pas été relancé.
+
 ## Étape 1 — Créer le projet Supabase
 
 1. Va sur [supabase.com](https://supabase.com) et crée un compte gratuit.

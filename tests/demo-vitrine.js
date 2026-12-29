@@ -31,7 +31,7 @@ const B='http://localhost:8123/'; let ok=0,ko=0; const t=(n,c)=>{(c?ok++:ko++);c
  await aller('a[href*="plan-battue"]'); t('plan : deux traques, six postes affichés', await p.evaluate(()=>traquesEtat.length===2 && traquesEtat.every(x=>x.postes.length===6)));
  await p.screenshot({path:S+'/v-plan.png'});
  await aller('a[href*="chasse.html"]'); t('chasseurs', await p.locator('#corps-tableau-chasseurs tr').count()===14);
- await aller('.tout'); t('battue à venir et modèle', /Chênes et Pinède/.test(await p.innerText('body')) && /Trois Étangs/.test(await p.innerText('body')));
+ await aller('.tout'); t('battue à venir et modèle', /Chênes et Pinède/.test(await p.innerText('body')) && /Grands Chênes et Pinède/.test(await p.innerText('body')));
  await p.screenshot({path:S+'/v-battues.png'});
  // nouvel onglet depuis le menu d'impression : reste dans la démonstration
  await p.locator('details.menu-actions summary',{hasText:'Imprimer'}).first().click(); await p.waitForTimeout(150);

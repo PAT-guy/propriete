@@ -53,7 +53,7 @@ function chargerDonneesDemo() {
     if (brut) {
         const gardees = JSON.parse(brut);
         // la démonstration de vente se renouvelle quand sa prochaine battue est passée
-        if (!DEMO_VITRINE || gardees.vitrine_jusquau >= new Date().toISOString().slice(0, 10)) return gardees;
+        if (!DEMO_VITRINE || (gardees.vitrine_version === VERSION_VITRINE && gardees.vitrine_jusquau >= new Date().toISOString().slice(0, 10))) return gardees;
     }
     if (DEMO_VITRINE) {
         const vitrine = donneesVitrine();
@@ -301,6 +301,10 @@ class ClientSupabaseDemo {
                     return { traque_id: t.id, contour: parcelle && parcelle.contour };
                 }).filter((x) => x.contour), error: null };
             }
+            if (nom === "identite_par_jeton") {
+                const m = (donnees.modeles_impression || []).filter((x) => x.type === "identite").pop();
+                return { data: battue && m ? [{ config: m.config }] : [], error: null };
+            }
             if (nom === "categories_par_jeton") {
                 if (!battue) return { data: [], error: null };
                 return { data: [...(donnees.categories_chasse || [])].sort((a, b) => (a.ordre || 0) - (b.ordre || 0)), error: null };
@@ -321,6 +325,14 @@ function modeDemonstrationActif() {
 // ----------------------------------------------------------------------------
 
 const JETON_VITRINE = "de300000-0000-4000-8000-000000000001";
+const VERSION_VITRINE = 2;   // à augmenter quand les données changent : les visiteurs reçoivent les nouvelles
+
+// Blason inventé du domaine fictif : écu, feuille de chêne et trois étangs.
+const BLASON_VITRINE = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="460" viewBox="0 0 200 230">'
+    + '<path d="M10 10H190V118C190 172 150 206 100 222C50 206 10 172 10 118Z" fill="#23402c" stroke="#b8892f" stroke-width="7"/>'
+    + '<path d="M22 22H178V118C178 164 144 194 100 209C56 194 22 164 22 118Z" fill="none" stroke="#b8892f" stroke-width="1.5"/>'
+    + '<path d="M100 34c8 8 4 14 10 17s16-2 17 6-11 10-9 15 17 2 15 11-15 6-16 12 11 9 5 15-16-1-19 4l-1 10h-4l-1-10c-3-5-13 2-19-4s6-9 5-15-14-3-16-12 13-6 15-11-10-7-9-15 11-3 17-6 2-9 10-17Z" fill="#e8d7a8"/>'
+    + '<g fill="none" stroke="#8fb4c4" stroke-width="6" stroke-linecap="round"><path d="M50 143q12-9 25 0t25 0 25 0 25 0"/><path d="M58 160q11-9 21 0t21 0 21 0 21 0"/><path d="M72 177q9-9 19 0t18 0 19 0"/></g></svg>');
 
 function donneesVitrine() {
     const jour = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
@@ -379,7 +391,7 @@ function donneesVitrine() {
     journee("vit-passee", "vit-b", true);
     journee("vit-modele", "vit-c", false);
 
-    const battue = (id, o) => avec(id, { est_modele: false, nom_modele: null, secteur: "Domaine des Trois Étangs", parcelle_id: null,
+    const battue = (id, o) => avec(id, { est_modele: false, nom_modele: null, secteur: "Grands Chênes et Pinède", parcelle_id: null,
         responsable_id: "vit-ch4", lieu_rdv: "Pavillon de chasse", heure_rdv: "08:30", plan_jour: planJour,
         regles_securite: typeof MODELE_REGLES_SECURITE === "string" ? MODELE_REGLES_SECURITE : null,
         instructions: "- Café au pavillon à partir de 8 h.\n- Rond à 8 h 30, départ des véhicules à 9 h.\n- Déjeuner au pavillon entre les deux traques.",
@@ -387,9 +399,10 @@ function donneesVitrine() {
     const invites = ["1", "2", "3", "5", "6", "7", "8", "9", "10", "11", "12", "14"].map((n) => `vit-ch${n}`);
 
     return {
-        vitrine_jusquau: jour(prochain),
+        vitrine_jusquau: jour(prochain), vitrine_version: VERSION_VITRINE,
         proprietaires: [], essences_parcelle: [], cotisations: [], factures: [], baux_chasse: [], documents: [],
-        postes_chasse: [], versions_plan: [], modeles_impression: [],
+        postes_chasse: [], versions_plan: [],
+        modeles_impression: [avec("vit-identite", { type: "identite", nom: "identite", config: { nom: "Domaine des Trois Étangs", blason: BLASON_VITRINE } })],
         especes_gibier: ["Chevreuil", "Sanglier", "Cerf", "Daim", "Renard", "Lièvre", "Faisan"].map((nom, i) => avec(`vit-e${i}`, { nom })),
         chasseurs, categories_chasse: categories, parcelles, traques, postes_traque: postes,
         battues: [battue("vit-battue", { date_battue: jour(prochain), jeton_lecture: JETON_VITRINE }),

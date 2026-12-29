@@ -92,6 +92,7 @@
 .ib-entete-encadre { border: 0.6mm solid var(--ib-primaire); padding: 2mm 3.5mm; color: var(--ib-primaire); }
 .ib-entete-minimal { border-bottom: 0.3mm solid var(--ib-filet); padding-bottom: 1.2mm; color: var(--ib-primaire); }
 .ib-ornement { width: calc(9mm * var(--ib-echelle-titre, 1)); height: calc(9mm * var(--ib-echelle-titre, 1)); flex: none; color: var(--ib-accent); }
+.ib-ornement img { width: 100%; height: 100%; object-fit: contain; display: block; }
 .ib-ornement svg { width: 100%; height: 100%; display: block; fill: currentColor; }
 .ib-titre { font-size: calc(2.15em * var(--ib-echelle-titre, 1)); font-weight: 700; line-height: 1.05; letter-spacing: 0.02em; }
 .ib-sous-titre { font-size: 1.05em; margin-top: 0.8mm; opacity: 0.92; }

@@ -121,6 +121,10 @@ La page `demo.html` (https://pat-guy.github.io/propriete/demo.html) présente un
 
 Page Chasse, onglet « Bilan de saison » : plan de chasse (attribution, prélevé, reste), journées passées et participation de chaque chasseur. « Imprimer » sort le bilan seul. « Exporter pour Excel » télécharge un fichier CSV, une ligne par animal prélevé.
 
+## Mon domaine (nom et blason)
+
+Page « Mon domaine » (bouton en haut à droite) : le nom et le blason remplacent le logo du site sur le livret, la fiche de gestion et le lien des chasseurs. Pour le lien, `schema.sql` doit avoir été relancé (fonction `identite_par_jeton`).
+
 ## Sauvegarde et versions
 
 **Sauvegarde complète** (page Sauvegarde) : un bouton télécharge un fichier avec toutes les données (parcelles, chasseurs, battues, modèles, plans, prélèvements, chantiers...). Les documents déposés ne sont pas inclus. Le site rappelle de sauvegarder si la dernière date de plus de 30 jours. Pour rouvrir un fichier :

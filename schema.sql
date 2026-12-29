@@ -435,6 +435,18 @@ grant execute on function traques_par_jeton(uuid) to anon;
 grant execute on function postes_par_jeton(uuid) to anon;
 grant execute on function categories_par_jeton(uuid) to anon;
 
+-- Nom et blason du domaine (page « Mon domaine »), affichés en tête du lien des chasseurs.
+create or replace function identite_par_jeton(p_jeton uuid)
+returns table (config jsonb)
+language sql security definer set search_path = public stable as $$
+    select m.config from modeles_impression m
+    where m.type = 'identite' and exists (select 1 from battues b where b.jeton_lecture = p_jeton)
+    order by m.created_at desc
+    limit 1;
+$$;
+revoke all on function identite_par_jeton(uuid) from public;
+grant execute on function identite_par_jeton(uuid) to anon;
+
 -- ----------------------------------------------------------------------------
 -- Données de référence (espèces de gibier courantes)
 -- ----------------------------------------------------------------------------

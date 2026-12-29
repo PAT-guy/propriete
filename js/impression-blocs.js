@@ -66,9 +66,11 @@ const ORNEMENTS = {
     cor: { libelle: "Cor de chasse", svg: `<svg viewBox="0 0 24 24" aria-hidden="true"><g style="fill:none; stroke:currentColor; stroke-width:2.1; stroke-linecap:round; stroke-linejoin:round"><path d="M6.600 6.800C2.800 8.600 2.200 14.800 6.800 17.400 11 19.600 17 17.600 17 12.600 17 8.400 12.400 6.400 9.400 8.600 6.800 10.600 7.200 14.400 10.200 15"/><path d="M6.600 6.800 4.600 4.200"/></g><path d="M16.200 10.600 22.200 7.200v9.400l-5.200-3z"/></svg>` },
 };
 
-function ornementSvg(o) {
+function ornementSvg(o, ctx) {
     // Anciennes mises en page : « ornement » était une case à cocher (feuille de chêne).
     const cle = o.ornement === true ? "chene" : o.ornement === false || !o.ornement ? "aucun" : o.ornement;
+    // Le blason du domaine prend la place du logo du site.
+    if (cle === "logo" && ctx && ctx.identite && ctx.identite.blason) return `<span class="ib-ornement ib-blason"><img src="${esc(ctx.identite.blason)}" alt=""></span>`;
     return ORNEMENTS[cle] ? `<span class="ib-ornement">${ORNEMENTS[cle].svg}</span>` : "";
 }
 
@@ -273,10 +275,11 @@ const BLOCS = {
             { cle: "tailleTitre", type: "nombre", libelle: "Taille du titre (1 = normale)", defaut: 1.05, min: 0.6, max: 2, pas: 0.1 },
         ],
         rendre(ctx, o) {
-            const sousTitre = [o.afficherDate ? dateLonguePour(ctx) : "", o.afficherSecteur ? ctx.battue.secteur : ""].filter(Boolean).join(" · ");
+            const domaine = (ctx.identite && ctx.identite.nom) || "";
+            const sousTitre = [...new Set([o.afficherDate ? dateLonguePour(ctx) : "", domaine, o.afficherSecteur ? ctx.battue.secteur : ""].filter(Boolean))].join(" · ");
             const style = ["bandeau", "simple", "centre", "encadre", "minimal"].includes(o.style) ? o.style : "bandeau";
             const echelle = Number(o.tailleTitre) > 0 ? Number(o.tailleTitre) : 1;
-            const ornement = ornementSvg(o);
+            const ornement = ornementSvg(o, ctx);
             return `<header class="ib-entete ib-entete-${style}" style="--ib-echelle-titre:${echelle}">
                 ${ornement}
                 <div class="ib-entete-texte"><div class="ib-titre">${esc(majuscule(remplacerVariables(o.titre, ctx)))}</div>${sousTitre ? `<div class="ib-sous-titre">${esc(sousTitre)}</div>` : ""}</div>
@@ -676,7 +679,9 @@ const BLOCS = {
             { cle: "logoSansPhoto", type: "bool", libelle: "Sans photo : afficher le logo en grand", defaut: true },
         ],
         rendre(ctx, o) {
-            if (!o.image) return o.logoSansPhoto ? `<div class="ib-logo-grand"><img src="../img/logo-chene-complet.svg" alt="Forêt &amp; Chasse"></div>` : "";
+            const id = ctx.identite || {};
+            const grand = id.blason ? `<img src="${esc(id.blason)}" alt="${esc(id.nom || "")}">` : `<img src="../img/logo-chene-complet.svg" alt="Forêt &amp; Chasse">`;
+            if (!o.image) return o.logoSansPhoto ? `<div class="ib-logo-grand">${grand}</div>` : "";
             const h = Number(o.hauteurMm) || 60;
             return `<div class="ib-photo" style="height:${h}mm"><img src="${esc(o.image)}" alt="" style="object-fit:${o.ajustement === "contain" ? "contain" : "cover"}"></div>${o.legende ? `<div class="ib-photo-legende">${esc(o.legende)}</div>` : ""}`;
         },

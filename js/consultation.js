@@ -40,7 +40,8 @@ function formaterDate(date) {
     let donnees, copieDu = null;
     try {
         const demandes = Promise.all(["battue_par_jeton", "traques_par_jeton", "postes_par_jeton", "categories_par_jeton",
-            "contours_par_jeton"]   // absente si schema.sql n'a pas été relancé : pas de zone calculée
+            "contours_par_jeton",
+            "identite_par_jeton"]   // les deux dernières manquent si schema.sql n'a pas été relancé : pas de zone, pas de blason
             .map((f) => clientLecture.rpc(f, { p_jeton: jeton })));
         // avec une copie sous la main, inutile d'attendre un réseau trop faible
         const reponses = await (copie ? Promise.race([demandes,
@@ -60,7 +61,8 @@ function formaterDate(date) {
         donnees = copie.donnees;
         copieDu = copie.date;
     }
-    let [battue, traques, postes, categories, contours] = donnees;
+    let [battue, traques, postes, categories, contours, identites] = donnees;
+    const identite = (identites && identites[0] && identites[0].config) || {};
     battue = (battue || [])[0];
     if (!battue) {
         afficherErreur("Ce lien ne fonctionne plus : il a peut-être été remplacé par un nouveau lien, ou la battue a été supprimée. Demande un lien à jour à l'organisateur.");
@@ -79,6 +81,12 @@ function formaterDate(date) {
 
     document.title = `Battue du ${formaterDate(battue.date_battue)} · Forêt & Chasse`;
 
+    if (identite.blason) {
+        const image = document.getElementById("entete-blason");
+        image.src = identite.blason;
+        image.hidden = false;
+    }
+    document.getElementById("entete-domaine").textContent = identite.nom || "";
     document.getElementById("entete-titre").textContent = `Battue du ${formaterDate(battue.date_battue)}`;
     document.getElementById("entete-secteur").textContent = battue.secteur || "";
     document.getElementById("entete-secteur").style.display = battue.secteur ? "" : "none";

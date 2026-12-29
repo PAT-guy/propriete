@@ -26,6 +26,24 @@ const DEMO_VITRINE = (() => {
     } catch (e) { return false; }
 })();
 
+/** Propositions d'habillage (page designs.html), « &design=carnet » : dans la démonstration seulement. */
+const DESIGNS = { carnet: "Carnet", terrain: "Terrain", bureau: "Bureau" };
+const DESIGN_VITRINE = (() => {
+    if (!DEMO_VITRINE) return null;
+    try {
+        const choix = new URLSearchParams(window.location.search).get("design");
+        if (choix !== null) sessionStorage.setItem("foret_design", choix);
+        const design = sessionStorage.getItem("foret_design");
+        return Object.keys(DESIGNS).includes(design) ? design : null;
+    } catch (e) { return null; }
+})();
+if (DESIGN_VITRINE) {
+    const feuille = document.createElement("link");
+    feuille.rel = "stylesheet";
+    feuille.href = `${window.location.pathname.includes("/pages/") ? "../" : ""}css/designs/${DESIGN_VITRINE}.css`;
+    document.head.appendChild(feuille);
+}
+
 if (DEMO_VITRINE) {
     ["getItem", "setItem", "removeItem"].forEach((nom) => {
         const origine = Storage.prototype[nom];
@@ -435,6 +453,7 @@ if (DEMO_VITRINE) {
         if (!a || new URL(a.href).origin !== window.location.origin) return;
         const adresse = new URL(a.href);
         adresse.searchParams.set("demo", "1");
+        if (DESIGN_VITRINE) adresse.searchParams.set("design", DESIGN_VITRINE);
         a.href = adresse.href;
     }, true);
 
@@ -449,6 +468,12 @@ if (DEMO_VITRINE) {
             <a href="${racine}demo.html#contact" style="color:inherit; margin-left:10px;">Contact</a>
             <a href="#" data-recommencer style="color:inherit; margin-left:10px;">Recommencer</a>
             <a href="${racine}index.html?demo=0" style="color:inherit; margin-left:10px;">Quitter</a>`;
+        if (DESIGN_VITRINE) {
+            const lien = (cle) => { const u = new URL(window.location.href); u.searchParams.set("demo", "1"); u.searchParams.set("design", cle); return u.href; };
+            bandeau.innerHTML = "Design : " + Object.entries(DESIGNS).map(([cle, nom]) => cle === DESIGN_VITRINE
+                ? `<strong style="margin-left:10px;">${nom}</strong>` : `<a href="${lien(cle).replace(/"/g, "&quot;").replace(/&(?!quot;)/g, "&amp;")}" style="color:inherit; margin-left:10px;">${nom}</a>`).join("")
+                + `<a href="${racine}designs.html" style="color:inherit; margin-left:18px;">Comparer</a><a href="#" data-recommencer hidden></a>`;
+        }
         bandeau.querySelector("[data-recommencer]").addEventListener("click", (e) => {
             e.preventDefault();
             localStorage.removeItem(CLE_STOCKAGE_DEMO);

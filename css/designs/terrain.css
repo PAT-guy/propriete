@@ -1,0 +1,73 @@
+/* Terrain : pour le téléphone, dehors, avec des gants. Orange de battue sur vert très sombre. */
+@font-face { font-family: "Barlow"; font-weight: 400; font-display: swap; src: url("../polices/barlow-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Barlow"; font-weight: 600; font-display: swap; src: url("../polices/barlow-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Barlow"; font-weight: 700; font-display: swap; src: url("../polices/barlow-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "Barlow Semi Condensed"; font-weight: 700; font-display: swap; src: url("../polices/barlow-semi-condensed-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "Barlow Semi Condensed"; font-weight: 800; font-display: swap; src: url("../polices/barlow-semi-condensed-latin-800-normal.woff2") format("woff2"); }
+
+:root {
+    --couleur-fond: #e6e9e3; --couleur-panneau: #ffffff; --couleur-barre: #14211a; --couleur-barre-survol: #24372c;
+    --couleur-accent: #1c5b3a; --couleur-accent-fonce: #14462c; --couleur-texte: #101713; --couleur-bordure: #b4bdb3; --couleur-danger: #b3261e;
+    --orange: #ff7a1a;
+}
+body { font-family: Barlow, "Segoe UI", sans-serif; font-size: 17px; line-height: 1.4; }
+h1, h2, h3 { font-family: "Barlow Semi Condensed", Barlow, sans-serif; font-weight: 800; }
+header.barre-haut { position: relative; padding: 14px 20px; }
+header.barre-haut .titre { font: 800 23px "Barlow Semi Condensed", sans-serif; display: flex; align-items: center; }
+.barre-haut .titre .logo-barre { width: 44px; height: 48px; object-fit: contain; border-radius: 0; margin-right: 12px; }
+.bouton-deconnexion { font: 600 15px Barlow, sans-serif; padding: 9px 13px; border-color: #5d7266; }
+nav.navigation { padding: 0 12px; gap: 0; }
+nav.navigation a { display: flex; align-items: center; gap: 9px; font-size: 17px; font-weight: 600; padding: 13px 18px; border-radius: 0; }
+nav.navigation a.actif { background: var(--orange); color: #14211a; font-weight: 700; }
+nav.navigation a::before { content: ""; flex: none; width: 22px; height: 22px; background: currentColor; -webkit-mask: var(--icone) center / contain no-repeat; mask: var(--icone) center / contain no-repeat; }
+nav.navigation a[href*="battues.html"] { --icone: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.9%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M4%2020V5M4%205h11l-2.5%203.5L15%2012H4%22/%3E%3Ccircle%20cx%3D%2218%22%20cy%3D%2218%22%20r%3D%222.5%22/%3E%3C/svg%3E"); }
+nav.navigation a[href*="parcelles.html"] { --icone: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.9%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M3%206l6-2%206%202%206-2v14l-6%202-6-2-6%202zM9%204v14M15%206v14%22/%3E%3C/svg%3E"); }
+nav.navigation a[href*="chasse.html"] { --icone: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.9%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%227%22/%3E%3Cpath%20d%3D%22M12%202v6M12%2016v6M2%2012h6M16%2012h6%22/%3E%3C/svg%3E"); }
+nav.navigation a[href*="travaux.html"] { --icone: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.9%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M12%202l5%207h-3l4%206H6l4-6H7zM12%2015v7%22/%3E%3C/svg%3E"); }
+nav.navigation a[href*="sauvegarde.html"] { --icone: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.9%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M12%203v11M8%2010l4%204%204-4M4%2017v3h16v-3%22/%3E%3C/svg%3E"); }
+nav.navigation a[href*="aide.html"] { --icone: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.9%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%229%22/%3E%3Cpath%20d%3D%22M9.5%209.5a2.5%202.5%200%201%201%203.5%202.3c-.7.4-1%20.8-1%201.7M12%2017v.01%22/%3E%3C/svg%3E"); }
+
+.entete-page h1 { font-size: 34px; line-height: 1.05; } .entete-page p.sous-titre { font-size: 16px; color: #46524a; }
+h2 { font-size: 23px !important; }
+.carte, .bloc-panneau, .carte-traque, .saisie-bloc { border: 0; border-radius: 6px; }
+#zone-prochaine .carte { background: var(--couleur-barre); color: #fff; padding: 24px; }
+#zone-prochaine .carte > div { font-size: 17px !important; color: #dbe4dc !important; }
+#zone-prochaine .carte > div:first-child { color: var(--orange) !important; font-weight: 700; text-transform: none !important; }
+#zone-prochaine .carte > div:nth-child(2) { font: 800 clamp(28px, 4.5vw, 44px)/1.05 "Barlow Semi Condensed", sans-serif !important; color: #fff !important; margin: 6px 0 12px !important; }
+#zone-prochaine .bouton-principal { background: var(--orange); color: #14211a; }
+#zone-prochaine .actions-battue > .bouton-secondaire, #zone-prochaine .menu-actions > summary { color: #fff; border-color: #8ea396; }
+#zone-prochaine .actions-battue > .bouton-secondaire:hover, #zone-prochaine .menu-actions > summary:hover, #zone-prochaine .menu-actions[open] > summary { background: var(--couleur-barre-survol); }
+.bouton { font: 700 17px Barlow, sans-serif; padding: 12px 18px; min-height: 48px; border-radius: 6px; }
+.bouton-secondaire { border-width: 2px; } .bouton-principal { background: var(--couleur-accent); }
+.menu-actions > div > a, .menu-actions > div > button { font-size: 17px; padding: 14px; }
+table.tableau-donnees th { background: #dfe4dc; font-size: 15px; font-weight: 700; } table.tableau-donnees td { font-size: 16px; border-top-color: #d3d9d1; }
+label.etiquette { font-size: 16px; color: #26322b; }
+input[type="text"], input[type="number"], input[type="date"], input[type="time"], input[type="email"], input[type="password"], select, textarea { border: 2px solid #8c998f; border-radius: 6px; font-size: 17px; min-height: 48px; }
+.onglets { border-bottom: 0; gap: 6px; } .onglets button { font: 700 17px Barlow, sans-serif; color: #26322b; background: #d3d9d1; border-radius: 6px; padding: 12px 16px; border-bottom: 0; } .onglets button.actif { background: var(--couleur-barre); color: #fff; }
+.saisie-animal { background: var(--couleur-barre); min-height: 104px; border-radius: 6px; box-shadow: none; } .saisie-animal .nom { font: 800 24px/1.1 "Barlow Semi Condensed", sans-serif; } .saisie-animal .compte { font-size: 16px; } .saisie-animal.quota { background: var(--orange); color: #14211a; } .saisie-animal.depasse { background: #b3261e; }
+.saisie-traque.actif, .saisie-poste.actif { background: var(--couleur-barre); color: #fff; border-color: var(--couleur-barre); } .saisie-poste.actif small { color: #dbe4dc; }
+.entete-consultation { background: var(--couleur-barre) !important; border-radius: 6px !important; padding: 22px !important; } .entete-consultation h1 { font-size: 36px; line-height: 1.05; } .entete-consultation #entete-domaine { font: 700 19px Barlow, sans-serif; color: var(--orange); } .entete-consultation .consult-etiquette { text-transform: none; letter-spacing: 0; font-size: 15px; }
+#champ-mon-nom { border: 3px solid var(--orange) !important; font: 700 20px Barlow, sans-serif !important; min-height: 60px; }
+.mon-poste-numero { min-width: 64px !important; height: 64px !important; line-height: 64px !important; border-radius: 6px !important; font: 800 36px/64px "Barlow Semi Condensed", sans-serif !important; }
+@media (max-width: 760px) { header.barre-haut { padding: 10px 12px; } header.barre-haut .titre { font-size: 18px; line-height: 1.05; } .barre-haut .titre .logo-barre { width: 34px; height: 38px; margin-right: 9px; } .bouton-deconnexion { font-size: 13px; padding: 9px 8px; } table.tableau-donnees td::before { font-size: 14px; color: #46524a; } }
+
+/* Téléphone : la navigation passe en bas, sous le pouce */
+@media (max-width: 760px) {
+    nav.navigation { position: fixed; left: 0; right: 0; bottom: 0; top: auto; width: auto; z-index: 1500; margin: 0; padding: 4px 2px calc(4px + env(safe-area-inset-bottom)); gap: 0; justify-content: space-between; display: flex; flex-direction: row; overflow: visible; }
+    nav.navigation a { flex: 1 1 0; min-width: 0; flex-direction: column; justify-content: center; gap: 3px; padding: 7px 0; min-height: 52px; font-size: 11px; text-align: center; letter-spacing: 0; }
+    body:has(nav.navigation) { padding-bottom: 84px; }
+    .saisie-toast { bottom: 76px; }
+}
+
+.bouton:focus-visible, nav.navigation a:focus-visible, .onglets button:focus-visible, .menu-actions > summary:focus-visible { outline: 3px solid var(--couleur-accent); outline-offset: 2px; }
+#zone-prochaine .carte { border-left: 0 !important; }
+@media print { body { padding: 0 !important; background: #fff !important; } }
+
+@media (max-width: 680px) {
+    .barre-plan { gap: 5px; padding-left: 8px; padding-right: 8px; }
+    .barre-plan .bouton { padding: 9px 7px; font-size: 14px; letter-spacing: 0; }
+    .entete-plan h1 { font-size: 21px; }
+    .bouton-deconnexion { white-space: nowrap; }
+}
+@media (max-width: 385px) { .barre-plan { gap: 3px; padding-left: 5px; padding-right: 5px; } .barre-plan .bouton { padding: 9px 5px; font-size: 12.5px; } }
+@media (max-width: 680px) { header.barre-haut { gap: 8px; } header.barre-haut .titre { font-size: 16px; } .bouton-deconnexion { font-size: 12px; padding: 9px 6px; } .actions-haut { gap: 5px; } }

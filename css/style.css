@@ -72,7 +72,7 @@ nav.navigation a {
 nav.navigation a:hover { background-color: var(--couleur-barre-survol); }
 nav.navigation a.actif { background-color: var(--couleur-accent); color: white; font-weight: 600; }
 
-button.actions-haut { display: flex; gap: 8px; align-items: center; }
+.actions-haut { display: flex; gap: 8px; align-items: center; }
 a.bouton-deconnexion { text-decoration: none; }
 .bouton-deconnexion {
     background: none;

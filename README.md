@@ -125,6 +125,10 @@ Page Chasse, onglet « Bilan de saison » : plan de chasse (attribution, prélev
 
 Page « Mon domaine » (bouton en haut à droite) : le nom et le blason remplacent le logo du site sur le livret, la fiche de gestion et le lien des chasseurs. Pour le lien, `schema.sql` doit avoir été relancé (fonction `identite_par_jeton`).
 
+## Designs proposés (provisoire)
+
+`designs.html` compare trois habillages complets (`css/designs/`), visibles dans la démonstration seulement avec `&design=terrain`, `carnet` ou `bureau`. Le vrai site ne change pas tant qu'aucun n'est retenu ; les deux autres seront alors supprimés. Polices sous licence OFL dans `css/polices/`.
+
 ## Sauvegarde et versions
 
 **Sauvegarde complète** (page Sauvegarde) : un bouton télécharge un fichier avec toutes les données (parcelles, chasseurs, battues, modèles, plans, prélèvements, chantiers...). Les documents déposés ne sont pas inclus. Le site rappelle de sauvegarder si la dernière date de plus de 30 jours. Pour rouvrir un fichier :

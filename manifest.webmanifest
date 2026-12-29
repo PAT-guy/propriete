@@ -5,8 +5,8 @@
   "start_url": "pages/battues.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#2d3b2d",
-  "theme_color": "#2d3b2d",
+  "background_color": "#14211a",
+  "theme_color": "#14211a",
   "lang": "fr",
   "icons": [
     { "src": "img/icone-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },

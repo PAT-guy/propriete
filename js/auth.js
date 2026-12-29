@@ -35,6 +35,7 @@ async function deconnexion() {
     if (DEMO_VITRINE) { window.location.href = cheminRacine() + "index.html?demo=0"; return; }
     // Les données mises en cache pour le hors ligne ne doivent pas survivre à la session.
     if (window.caches) await caches.delete("foret-donnees-v1");
+    localStorage.removeItem(CLE_IDENTITE);
     await clientSupabase.auth.signOut();
     window.location.href = cheminRacine() + "index.html";
 }
@@ -50,15 +51,48 @@ function injecterNavigation(pageActiveFichier) {
         return `<a href="${chemin}" class="${estActif ? "actif" : ""}">${page.libelle}</a>`;
     }).join("");
 
-    const marque = DESIGN_VITRINE ? { image: BLASON_VITRINE, nom: "Domaine des Trois Étangs" } : { image: `${racine}img/logo-chene.svg`, nom: "Forêt &amp; Chasse" };
     zone.innerHTML = `
         <header class="barre-haut">
-            <span class="titre"><img class="logo-barre" src="${marque.image}" alt="" width="34" height="34">${marque.nom}</span>
+            <span class="titre"></span>
             <span class="actions-haut"><a class="bouton-deconnexion" href="${racine}pages/domaine.html">Mon domaine</a>
             <button class="bouton-deconnexion" onclick="deconnexion()">Déconnexion</button></span>
         </header>
         <nav class="navigation">${liensNav}</nav>
     `;
+    // La dernière identité connue s'affiche tout de suite, puis celle de la base si elle a changé.
+    let connue = {};
+    try { connue = JSON.parse(localStorage.getItem(CLE_IDENTITE)) || {}; } catch (e) { /* rien de gardé */ }
+    afficherIdentite(connue);
+    actualiserIdentite();
+}
+
+const CLE_IDENTITE = "foret_identite";
+
+function afficherIdentite(identite) {
+    const titre = document.querySelector(".barre-haut .titre");
+    if (!titre) return;
+    titre.innerHTML = `<img class="logo-barre" src="${echapper(identite.blason) || cheminRacine() + "img/logo-chene.svg"}" alt="" width="34" height="34"><span>${echapper(identite.nom) || "Forêt &amp; Chasse"}</span>`;
+}
+
+async function actualiserIdentite() {
+    try {
+        const { nom, blason, id } = await lireIdentite(clientSupabase);
+        if (id === null) return;   // base injoignable : on garde l'identité connue
+        afficherIdentite({ nom, blason });
+        localStorage.setItem(CLE_IDENTITE, JSON.stringify({ nom, blason }));
+    } catch (e) { /* hors ligne ou stockage plein */ }
+}
+
+/**
+ * Identité du domaine : son nom et son blason, affichés sur le livret, la fiche et le lien des chasseurs.
+ * Gardée dans la table modeles_impression (type « identite »), donc comprise dans les sauvegardes.
+ * « id: null » : la lecture a échoué, à distinguer d'une identité jamais saisie.
+ */
+async function lireIdentite(client) {
+    const { data, error } = await client.from("modeles_impression").select().eq("type", "identite");
+    if (error) return { id: null };
+    const derniere = (data || []).sort((a, b) => String(a.created_at).localeCompare(String(b.created_at))).pop();
+    return derniere ? { ...derniere.config, id: derniere.id } : {};
 }
 
 /** Petit menu : un bouton qui déplie une liste d'actions (liens ou boutons). */

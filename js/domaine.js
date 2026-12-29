@@ -34,6 +34,11 @@ function afficherBlason() {
     injecterNavigation("pages/domaine.html");
     afficherBandeauDemoSiBesoin();
     identite = await lireIdentite(clientSupabase);
+    if (identite.id === null) {
+        document.getElementById("message-domaine").textContent = "Lecture impossible : vérifie le réseau puis recharge la page.";
+        document.querySelector("#formulaire-domaine button[type=submit]").disabled = true;
+        return;
+    }
     blasonChoisi = identite.blason || "";
     document.getElementById("champ-nom-domaine").value = identite.nom || "";
     afficherBlason();
@@ -63,6 +68,7 @@ function afficherBlason() {
             : await clientSupabase.from("modeles_impression").insert(valeurs).select().single();
         if (error) { message.textContent = "Échec : " + error.message; return; }
         if (!identite.id) identite.id = data.id;
+        actualiserIdentite();
         message.textContent = "Enregistré. Le livret, la fiche et le lien des chasseurs l'utilisent.";
     });
 })();

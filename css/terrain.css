@@ -1,9 +1,9 @@
 /* Terrain : pour le téléphone, dehors, avec des gants. Orange de battue sur vert très sombre. */
-@font-face { font-family: "Barlow"; font-weight: 400; font-display: swap; src: url("../polices/barlow-latin-400-normal.woff2") format("woff2"); }
-@font-face { font-family: "Barlow"; font-weight: 600; font-display: swap; src: url("../polices/barlow-latin-600-normal.woff2") format("woff2"); }
-@font-face { font-family: "Barlow"; font-weight: 700; font-display: swap; src: url("../polices/barlow-latin-700-normal.woff2") format("woff2"); }
-@font-face { font-family: "Barlow Semi Condensed"; font-weight: 700; font-display: swap; src: url("../polices/barlow-semi-condensed-latin-700-normal.woff2") format("woff2"); }
-@font-face { font-family: "Barlow Semi Condensed"; font-weight: 800; font-display: swap; src: url("../polices/barlow-semi-condensed-latin-800-normal.woff2") format("woff2"); }
+@font-face { font-family: "Barlow"; font-weight: 400; font-display: swap; src: url("polices/barlow-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Barlow"; font-weight: 600; font-display: swap; src: url("polices/barlow-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Barlow"; font-weight: 700; font-display: swap; src: url("polices/barlow-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "Barlow Semi Condensed"; font-weight: 700; font-display: swap; src: url("polices/barlow-semi-condensed-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "Barlow Semi Condensed"; font-weight: 800; font-display: swap; src: url("polices/barlow-semi-condensed-latin-800-normal.woff2") format("woff2"); }
 
 :root {
     --couleur-fond: #e6e9e3; --couleur-panneau: #ffffff; --couleur-barre: #14211a; --couleur-barre-survol: #24372c;
@@ -71,3 +71,9 @@ input[type="text"], input[type="number"], input[type="date"], input[type="time"]
 }
 @media (max-width: 385px) { .barre-plan { gap: 3px; padding-left: 5px; padding-right: 5px; } .barre-plan .bouton { padding: 9px 5px; font-size: 12.5px; } }
 @media (max-width: 680px) { header.barre-haut { gap: 8px; } header.barre-haut .titre { font-size: 16px; } .bouton-deconnexion { font-size: 12px; padding: 9px 6px; } .actions-haut { gap: 5px; } }
+
+/* Liens et boutons : texte centré, quelle que soit la balise */
+.bouton { display: inline-flex; align-items: center; justify-content: center; }
+[hidden] { display: none !important; }
+.barre-outils select { width: auto; min-width: 200px; }
+.tableau-donnees td .bouton { min-height: 42px; margin: 2px 0; font-size: 15px; }

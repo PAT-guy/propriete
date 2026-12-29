@@ -292,7 +292,10 @@ async function enregistrerChantier(evenement) {
         description: document.getElementById("champ-description-chantier").value.trim() || null,
         points_interet: pointsInteretEnAttente,
     };
-    if (statut === "Terminé") valeurs.date_fin_reelle = new Date().toISOString().slice(0, 10);
+    // La date de fin se pose au passage à « Terminé » et ne bouge plus ensuite.
+    const avant = chantiersCache.find((c) => c.id === chantierEnEditionId);
+    if (statut !== "Terminé") valeurs.date_fin_reelle = null;
+    else if (!avant || avant.statut !== "Terminé" || !avant.date_fin_reelle) valeurs.date_fin_reelle = new Date().toLocaleDateString("sv-SE");
 
     if (chantierEnEditionId) {
         await clientSupabase.from("chantiers").update(valeurs).eq("id", chantierEnEditionId);

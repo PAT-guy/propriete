@@ -22,10 +22,6 @@ const PALETTES = {
     perso:     { libelle: "Personnalisée (je choisis les couleurs)", primaire: "#2f4a33", secondaire: "#6b4a2b", accent: "#b8892f", filet: "#c9b98f", papier: "#f7f1e3" },
 };
 
-// Propositions d'habillage de la démonstration : le livret prend les couleurs du design essayé.
-const PALETTE_DESIGN = typeof DESIGN_VITRINE === "undefined" ? null : { carnet: "venerie", terrain: "foret", bureau: "etang" }[DESIGN_VITRINE];
-if (PALETTE_DESIGN) PALETTES.sologne = { ...PALETTES[PALETTE_DESIGN], libelle: PALETTES.sologne.libelle };
-
 /** Couleurs effectives d'un style : la palette choisie, ou les trois couleurs personnalisées (le filet et le papier s'en déduisent). */
 function couleursDuStyle(style) {
     const base = PALETTES[style.palette] || PALETTES.sologne;
@@ -50,7 +46,6 @@ const POLICES = {
     condensee: { libelle: "Condensée (gain de place)", pile: '"Arial Narrow", "Roboto Condensed", "Helvetica Neue Condensed", "Segoe UI", sans-serif' },
     machine:   { libelle: "Machine à écrire", pile: '"Courier New", Courier, monospace' },
 };
-if (PALETTE_DESIGN) POLICES.serif.pile = { carnet: "Alegreya, Georgia, serif", terrain: "Barlow, sans-serif", bureau: '"IBM Plex Sans", sans-serif' }[DESIGN_VITRINE];
 
 /** Choix d'apparence proposés dans le panneau : [clé du style, libellé, valeurs possibles]. */
 const CHOIX_APPARENCE = [

@@ -125,9 +125,9 @@ Page Chasse, onglet « Bilan de saison » : plan de chasse (attribution, prélev
 
 Page « Mon domaine » (bouton en haut à droite) : le nom et le blason remplacent le logo du site sur le livret, la fiche de gestion et le lien des chasseurs. Pour le lien, `schema.sql` doit avoir été relancé (fonction `identite_par_jeton`).
 
-## Designs proposés (provisoire)
+## Habillage
 
-`designs.html` compare trois habillages complets (`css/designs/`), visibles dans la démonstration seulement avec `&design=terrain`, `carnet` ou `bureau`. Le vrai site ne change pas tant qu'aucun n'est retenu ; les deux autres seront alors supprimés. Polices sous licence OFL dans `css/polices/`.
+`css/style.css` pose la structure, `css/terrain.css` l'habillage « Terrain » (chargé en dernier). Polices Barlow dans `css/polices/`, licence OFL. Le nom et le blason de « Mon domaine » s'affichent en tête des pages.
 
 ## Sauvegarde et versions
 
@@ -270,7 +270,7 @@ Par défaut, toutes les traques d'une même battue suivent le plan de chasse du 
 
 ## Angle de tir (schéma de sécurité)
 
-Un nouveau bloc imprimable, « Angle de tir », rappelle par un schéma les 30° à respecter (5 pas vers le voisin ou le danger, puis 3 pas de côté) : la zone de tir est entre les deux limites. Il est présent d'office dans le livret. Comme pour les autres blocs, il s'ajoute depuis le panneau de mise en page (bouton « + Ajouter un bloc ») et son titre et son texte de légende se personnalisent ; le texte par défaut reste une base à adapter à la consigne de sécurité propre au club.
+Un nouveau bloc imprimable, « Angle de tir », rappelle par un schéma les 30° à respecter (5 pas vers le voisin ou le danger, puis 3 pas de côté) : la zone de tir est entre les deux limites. Il est présent d'office dans le livret. Comme pour les autres blocs, il s'ajoute depuis le panneau de mise en page (bouton « Ajouter un bloc ») et son titre et son texte de légende se personnalisent ; le texte par défaut reste une base à adapter à la consigne de sécurité propre au club.
 
 ## Règles de sécurité mises en forme
 

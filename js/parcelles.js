@@ -414,12 +414,19 @@ let contourEnAttenteCreation = null;
 let centreEnAttenteCreation = null;
 let parcelleEnEditionId = null;
 
+/** Surface d'un contour en hectares, au centième, mesurée à plat (sans tenir compte de la pente). */
+function surfaceContour(contour) {
+    if (!contour || contour.length < 3 || typeof L === "undefined") return null;
+    return Math.round(L.GeometryUtil.geodesicArea(contour.map(([lat, lng]) => L.latLng(lat, lng))) / 100) / 100;
+}
+
 function ouvrirCreationParcelle(contour, centre) {
     parcelleEnEditionId = null;
     contourEnAttenteCreation = contour;
     centreEnAttenteCreation = centre;
     document.getElementById("titre-modale-parcelle").textContent = "Nouvelle parcelle";
     document.getElementById("formulaire-parcelle").reset();
+    document.getElementById("champ-surface-parcelle").value = surfaceContour(contour) || "";
     document.getElementById("message-modale-parcelle").innerHTML = "";
     ouvrirModale("modale-parcelle");
 }
@@ -521,7 +528,13 @@ async function validerEditionContour() {
     const contour = polygoneEnEdition.getLatLngs()[0].map((p) => [p.lat, p.lng]);
     const centre = polygoneEnEdition.getBounds().getCenter();
     terminerEditionContour();
-    await clientSupabase.from("parcelles").update({ contour, centre: { lat: centre.lat, lng: centre.lng } }).eq("id", id);
+    const valeurs = { contour, centre: { lat: centre.lat, lng: centre.lng } };
+    // La surface notée peut venir du cadastre : elle n'est remplacée qu'avec l'accord de l'utilisateur.
+    const notee = (toutesLesParcelles.find((p) => p.id === id) || {}).surface_ha;
+    const mesuree = surfaceContour(contour);
+    if (mesuree && mesuree !== Number(notee)
+        && (!notee || confirm(`Le nouveau contour mesure ${hectares(mesuree)}, la fiche indique ${hectares(notee)}.\n\nMettre la fiche à jour ?`))) valeurs.surface_ha = mesuree;
+    await ecrireLigne("parcelles", valeurs, id);
     await chargerEtAfficherParcelles();
     await selectionnerParcelle(id);
 }

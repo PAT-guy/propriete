@@ -78,6 +78,17 @@ const jour=(n)=>{const d=new Date();d.setDate(d.getDate()+n);return d.toLocaleDa
  t('les inactifs en dernier', /Delorme/.test((await p.locator('#corps-tableau-chasseurs tr').allInnerTexts()).pop()));
  await aller('battues.html','.actions-battue'); await p.evaluate(()=>ouvrirModificationBattue('vit-passee')); await p.click('#formulaire-battue button[type=submit]'); await p.waitForTimeout(500);
  t('battue passée réenregistrée : le chasseur inactif y reste', (await table('participants_battue')).filter(x=>x.battue_id==='vit-passee').length===12);
+ // Surface calculée d'après le contour
+ await aller('parcelles.html','#legende-peuplements span'); await p.click('#bouton-dessiner'); const k=await p.locator('#carte-parcelles').boundingBox();
+ const coins=[[300,60],[420,60],[420,180],[300,180]]; for(const [x,y] of [...coins,coins[0]]){ await p.mouse.move(k.x+x,k.y+y); await p.mouse.click(k.x+x,k.y+y); await p.waitForTimeout(80); }
+ await p.waitForSelector('#modale-parcelle.ouverte');
+ const attendue=await p.evaluate(()=>{const c=contourEnAttenteCreation,r=Math.PI/180,m=c.map(([a,o])=>[o*r*6378137*Math.cos(47.58*r),a*r*6378137]);return Math.abs(m.reduce((s,[x,y],i)=>{const [u,v]=m[(i+1)%m.length];return s+x*v-u*y;},0))/20000;});
+ const lue=Number(await p.inputValue('#champ-surface-parcelle')); t('parcelle dessinée : surface remplie et juste', lue>0 && Math.abs(lue-attendue)/attendue<0.01, [lue,attendue]);
+ await p.fill('#champ-nom-parcelle','Dessinée'); await p.click('#formulaire-parcelle button[type=submit]'); await p.waitForTimeout(300);
+ const bouger=async(ok)=>{ accepter=ok; dialogues=[]; await p.evaluate(async()=>{ const q=toutesLesParcelles.find(x=>x.nom==='Dessinée'); await selectionnerParcelle(q.id); demarrerEditionContour(); const c=polygoneEnEdition.getLatLngs()[0].map(z=>[z.lat,z.lng]); c[0]=[c[0][0]+0.002,c[0][1]]; polygoneEnEdition.setLatLngs(c); await validerEditionContour(); }); await p.waitForTimeout(200); accepter=true; return (await table('parcelles')).find(x=>x.nom==='Dessinée').surface_ha; };
+ t('contour modifié, refus : surface de la fiche gardée', await bouger(false)===lue && /Mettre la fiche à jour/.test(dialogues[0]||''), dialogues);
+ const neuve=await bouger(true); t('contour modifié, accord : surface recalculée', neuve>lue, [lue,neuve]);
+ await p.evaluate(async()=>{ await clientSupabase.from('parcelles').delete().eq('nom','Dessinée'); });
  // Compléments (colonnes ajoutées à la base)
  await maj('chasseurs','vit-ch2',{permis_validation_saison:null}); await aller('battues.html','.actions-battue'); c=await texte('main');
  t('permis non validé signalé', /Permis non validé pour \d{4}-\d{4} : Claire Vasseur\./.test(c), c.slice(0,900));

@@ -13,6 +13,7 @@ const B='http://localhost:8123/'; let ok=0,ko=0; const t=(n,c)=>{(c?ok++:ko++);c
  await p.evaluate(()=>{ localStorage.setItem('foret_file_prelevements','VRAI'); localStorage.setItem('foret_impression_modele_livret','VRAI'); });
  const aller=async(sel)=>{ await p.goto(B+'demo.html'); await p.click(sel); await p.waitForTimeout(1200); };
  await p.goto(B+'demo.html'); await p.screenshot({path:S+'/v-accueil.png',fullPage:true});
+ t('bouton de contact', (await p.getAttribute('#bouton-contact','href')).startsWith('mailto:') && (await p.innerText('#adresse-contact')).includes('@'));
  await aller('a[href*="consultation"]');
  const noms=await p.locator('#champ-mon-nom option').allInnerTexts();
  t('lien invité : douze chasseurs à choisir', noms.length===13);

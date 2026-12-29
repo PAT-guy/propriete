@@ -433,6 +433,7 @@ if (DEMO_VITRINE) {
         bandeau.style.cssText = "background:#b8892f; color:#1f2a1c; text-align:center; padding:8px; font-size:13px; font-weight:600;";
         bandeau.innerHTML = `Démonstration, domaine fictif. Vos essais restent sur cet appareil.
             <a href="${racine}demo.html" style="color:inherit; margin-left:10px;">Visite guidée</a>
+            <a href="${racine}demo.html#contact" style="color:inherit; margin-left:10px;">Contact</a>
             <a href="#" data-recommencer style="color:inherit; margin-left:10px;">Recommencer</a>
             <a href="${racine}index.html?demo=0" style="color:inherit; margin-left:10px;">Quitter</a>`;
         bandeau.querySelector("[data-recommencer]").addEventListener("click", (e) => {

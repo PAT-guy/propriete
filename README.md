@@ -141,7 +141,15 @@ Page « Mon domaine » (bouton en haut à droite) : le nom et le blason remplace
 - Pas de `onclick="…"` ni de `<script>` écrit dans une page : le navigateur les refuserait. Un bouton porte `data-clic="maFonction('valeur')"` (voir `js/actions.js`).
 - Tout texte saisi passe par `echapper()` avant d'entrer dans du HTML. `tests/securite.js` remplit la base de textes piégés et parcourt les pages.
 - Leaflet, Leaflet.draw et Supabase sont dans `bibliotheques/`, à une version fixe. Pour les mettre à jour, remplacer les fichiers par ceux du paquet npm.
-- `_headers` ne sert que chez Cloudflare Pages.
+- `_headers` ne sert que chez Cloudflare.
+
+## Hébergement chez Cloudflare
+
+`wrangler.jsonc` contient tout : le nom du projet (`foret-et-chasse`, à garder identique dans Cloudflare), le dossier publié et l'adresse des pages. `outils/preparer-publication.sh` ne publie que les fichiers du site ; `schema.sql`, les tests et ce fichier restent privés. Une nouvelle page à la racine est prise d'office, un nouveau dossier doit être ajouté au script.
+
+## Sauvegarde automatique
+
+`.github/workflows/sauvegarde.yml` copie la base chaque nuit et garde chaque copie 30 jours (GitHub, onglet Actions, « Sauvegarde de la base », puis Artifacts). Le fichier s'ouvre dans la page Sauvegarde du site. Conditions : dépôt **privé** (sinon rien n'est copié) et secret `MOT_DE_PASSE_SITE`, à changer en même temps que le mot de passe du site.
 
 ## Habillage
 

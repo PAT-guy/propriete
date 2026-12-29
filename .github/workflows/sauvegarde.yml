@@ -1,0 +1,36 @@
+# Copie quotidienne de la base, gardée 30 jours. Voir « Sauvegarde automatique » dans README.md.
+name: Sauvegarde de la base
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  sauvegarde:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # Dans un dépôt public, tout le monde pourrait télécharger la copie : noms, téléphones, permis.
+      - id: depot
+        name: Vérifier que le dépôt est privé
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          prive=$(gh api "repos/$GITHUB_REPOSITORY" --jq .private)
+          echo "prive=$prive" >> "$GITHUB_OUTPUT"
+          [ "$prive" = "true" ] || echo "::warning::Dépôt public : aucune sauvegarde n'est faite."
+      - if: steps.depot.outputs.prive == 'true'
+        uses: actions/checkout@v4
+      - if: steps.depot.outputs.prive == 'true'
+        name: Lire la base
+        env:
+          MOT_DE_PASSE_SITE: ${{ secrets.MOT_DE_PASSE_SITE }}
+        run: node outils/sauvegarde.mjs "foret-sauvegarde-$(date +%F).json"
+      - if: steps.depot.outputs.prive == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: foret-sauvegarde
+          path: foret-sauvegarde-*.json
+          if-no-files-found: error
+          retention-days: 30

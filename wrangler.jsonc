@@ -1,0 +1,11 @@
+// Publication chez Cloudflare (Workers, fichiers statiques). Voir « Hébergement chez Cloudflare » dans README.md.
+{
+    "name": "foret-et-chasse",
+    "compatibility_date": "2026-12-01",
+    "build": { "command": "bash outils/preparer-publication.sh" },
+    "assets": {
+        "directory": "./publication",
+        // Adresses gardées telles quelles : sans cela « battues.html » devient « battues », et l'ouverture hors ligne échoue.
+        "html_handling": "none"
+    }
+}

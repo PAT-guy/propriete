@@ -161,7 +161,7 @@ function redessinerPointsInteret() {
     });
     const liste = document.getElementById("liste-points-interet");
     if (pointsInteretEnAttente.length === 0) {
-        liste.innerHTML = '<em style="color:#888;">Aucun point placé. Clique sur la carte pour en ajouter.</em>';
+        liste.innerHTML = '<em style="color:#888;">Aucun point placé. Cliquez sur la carte pour en ajouter.</em>';
     } else {
         liste.innerHTML = pointsInteretEnAttente.map((p, i) =>
             `${echapper(p.nom)} <button type="button" class="bouton bouton-danger" style="padding:2px 6px; margin-left:6px;" data-clic="retirerPointInteret(${i})">×</button>`

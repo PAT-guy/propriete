@@ -39,7 +39,7 @@ const clesFacesDoc = () => clesFaces(typeDoc);
     if (!idBattue) { zoneChargement.textContent = "Aucune battue indiquée."; return; }
 
     const { data: battue } = await clientSupabase.from("battues").select().eq("id", idBattue).single();
-    if (!battue || battue.est_modele) { zoneChargement.textContent = "Battue introuvable (les modèles de battue ne s'impriment pas : crée d'abord une battue datée)."; return; }
+    if (!battue || battue.est_modele) { zoneChargement.textContent = "Battue introuvable (les modèles de battue ne s'impriment pas : créez d'abord une battue datée)."; return; }
 
     const [chasseurs, participants, parcelles, especes, plans, prelevements, traques, categories] = await Promise.all([
         clientSupabase.from("chasseurs").select(),
@@ -274,7 +274,7 @@ function genererChampOption(def, valeur, uid) {
                 <button type="button" class="bouton bouton-secondaire" data-cadrer="${uid}" style="padding:3px 8px;">Cadrer</button>
                 <button type="button" class="bouton bouton-secondaire" data-auto="${uid}" style="padding:3px 8px;" ${valeur ? "" : "disabled"}>Automatique</button>
             </div>
-            <small style="color:#888;">Cadrer : déplace et zoome la carte dans l'aperçu (souris, molette ou doigt), puis clique sur « Figer ».</small>`;
+            <small style="color:#888;">Cadrer : déplacez et zoomez la carte dans l'aperçu (souris, molette ou doigt), puis cliquez sur « Figer ».</small>`;
     }
     const etiquette = `<label class="etiquette" for="${id}">${echapper(def.libelle)}</label>`;
     if (def.type === "texte") return `${etiquette}<input type="text" id="${id}" data-uid="${uid}" data-opt="${def.cle}" value="${echapper(valeur)}">`;
@@ -345,7 +345,7 @@ function construirePanneau() {
         <div class="ib-section ib-tete">
             <h3>${etatMiseEnPage(modifie)}</h3>
             <select id="select-modele" aria-label="Mise en page">${optionsModeles}</select>
-            ${tableAbsente ? '<p style="font-size:12px; color:#a3442f; margin:6px 0 0;">Pour enregistrer des mises en page, recopie schema.sql dans l\'éditeur SQL de Supabase (Run).</p>' : ""}
+            ${tableAbsente ? '<p style="font-size:12px; color:#a3442f; margin:6px 0 0;">Pour enregistrer des mises en page, recopiez schema.sql dans l\'éditeur SQL de Supabase (Run).</p>' : ""}
             <div class="ib-barre">
                 ${standard ? boutonSous : `<button type="button" class="bouton bouton-principal" id="bouton-enregistrer-modele" ${tableAbsente || !modifie ? "disabled" : ""}>Enregistrer</button>`}
                 <button type="button" class="ib-icone" id="bouton-annuler-action" title="Annuler la dernière modification (Ctrl+Z)" aria-label="Annuler" ${pileAnnuler.length ? "" : "disabled"}>↶</button>
@@ -429,7 +429,7 @@ function majIndicateurModifie() {
 function brancherPanneau() {
     const panneau = document.getElementById("panneau");
     document.getElementById("select-modele").addEventListener("change", (e) => {
-        if (estModifie() && !confirm("Tes changements non enregistrés seront perdus. Continuer ?")) { e.target.value = modeleCourantId; return; }
+        if (estModifie() && !confirm("Vos changements non enregistrés seront perdus. Continuer ?")) { e.target.value = modeleCourantId; return; }
         chargerConfig(e.target.value);
     });
     document.getElementById("bouton-annuler-action").addEventListener("click", annulerAction);
@@ -674,7 +674,7 @@ function majBoutonsCadrage() {
         zone.querySelector("[data-cadrer]").textContent = actif ? "Figer le cadrage" : "Cadrer";
         zone.querySelector("[data-cadrer]").classList.toggle("bouton-principal", actif);
         zone.querySelector("[data-cadrer]").classList.toggle("bouton-secondaire", !actif);
-        zone.querySelector(".cadrage-etat").textContent = actif ? "Déplace et zoome la carte, puis fige" : (t && t.bloc.options.cadrage ? "Cadrage figé" : "Cadrage automatique");
+        zone.querySelector(".cadrage-etat").textContent = actif ? "Déplacez et zoomez la carte, puis figez" : (t && t.bloc.options.cadrage ? "Cadrage figé" : "Cadrage automatique");
         zone.querySelector("[data-auto]").disabled = actif || !(t && t.bloc.options.cadrage);
     });
 }

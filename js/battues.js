@@ -112,8 +112,8 @@ function afficherGuideDebut() {
     if (ancien) ancien.remove();
     if (battuesCache.length > 0) return;
     const etapes = modelesCache.length === 0
-        ? "<strong>1.</strong> Crée un modèle avec « Nouveau modèle » (par exemple le nom de ta battue), puis dessine ses traques et ses postes avec le bouton « Plan ». <strong>2.</strong> Quand le modèle est prêt, « Nouvelle battue » en fait une journée datée."
-        : `<strong>Ton modèle est prêt.</strong> Pour organiser une vraie journée (impression du livret, saisie des animaux), clique sur « Nouvelle battue » ou sur « Créer une battue » à côté d'un modèle, et choisis la date.`;
+        ? "<strong>1.</strong> Créez un modèle avec « Nouveau modèle » (par exemple le nom de votre battue), puis dessinez ses traques et ses postes avec le bouton « Plan ». <strong>2.</strong> Quand le modèle est prêt, « Nouvelle battue » en fait une journée datée."
+        : `<strong>Votre modèle est prêt.</strong> Pour organiser une vraie journée (impression du livret, saisie des animaux), cliquez sur « Nouvelle battue » ou sur « Créer une battue » à côté d'un modèle, et choisissez la date.`;
     document.getElementById("zone-prochaine").insertAdjacentHTML("beforebegin", `
         <div class="carte sans-impression" id="guide-debut" style="background:#eef4e8; border-color:#c9dcbc; font-size:14px; line-height:1.55; margin-bottom:12px;">
             <strong>Pour commencer.</strong> ${etapes}
@@ -198,7 +198,7 @@ function afficherProchaine() {
     if (aVenir.length === 0) {
         zone.innerHTML = `
             <div class="carte" style="text-align:center; color:#666;">
-                Aucune battue prévue. Clique sur « Nouvelle battue » pour en créer une à partir d'un modèle.
+                Aucune battue prévue. Cliquez sur « Nouvelle battue » pour en créer une à partir d'un modèle.
             </div>`;
         return;
     }
@@ -225,7 +225,7 @@ function afficherProchaine() {
 function afficherModeles() {
     const corps = document.getElementById("corps-tableau-modeles");
     if (modelesCache.length === 0) {
-        corps.innerHTML = `<tr><td colspan="5" style="text-align:center; color:#888;">Aucun modèle. Crée-en un avec « Nouveau modèle », ou enregistre une battue existante comme modèle.</td></tr>`;
+        corps.innerHTML = `<tr><td colspan="5" style="text-align:center; color:#888;">Aucun modèle. Créez-en un avec « Nouveau modèle », ou enregistrez une battue existante comme modèle.</td></tr>`;
         return;
     }
     corps.innerHTML = modelesCache.map((m) => `
@@ -376,7 +376,7 @@ function remplirListeParticipantsCochables(idsCoches) {
     // Un chasseur devenu inactif reste listé là où il a participé : sinon l'enregistrement le retirerait.
     const actifs = chasseursCache.filter((c) => c.actif || idsCoches.includes(c.id));
     if (actifs.length === 0) {
-        zone.innerHTML = '<em style="color:#888;">Aucun chasseur actif. Ajoute des chasseurs dans la page Chasse.</em>';
+        zone.innerHTML = '<em style="color:#888;">Aucun chasseur actif. Ajoutez des chasseurs dans la page Chasse.</em>';
         return;
     }
     zone.innerHTML = actifs.map((c) => `
@@ -525,7 +525,7 @@ async function supprimerBattue(id) {
 function remplirPlanJour(planJour) {
     const zone = document.getElementById("liste-plan-jour");
     if (categoriesCache.length === 0) {
-        zone.innerHTML = '<em style="color:#888;">Aucune catégorie : ajoute-en avec « Gérer le gibier et les sonneries ».</em>';
+        zone.innerHTML = '<em style="color:#888;">Aucune catégorie : ajoutez-en avec « Gérer le gibier et les sonneries ».</em>';
         return;
     }
     const parId = new Map((planJour || []).map((l) => [l.id, l]));

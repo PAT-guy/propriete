@@ -12,7 +12,7 @@
  * Incrémenter VERSION_SITE à chaque déploiement qui doit forcer un rafraîchissement.
  */
 
-const VERSION_SITE = "v6";
+const VERSION_SITE = "v7";
 const CACHE_SITE = `foret-site-${VERSION_SITE}`;
 const CACHE_TUILES = "foret-tuiles-v1";
 const CACHE_DONNEES = "foret-donnees-v1";

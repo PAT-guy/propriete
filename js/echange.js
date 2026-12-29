@@ -49,7 +49,7 @@ async function decoderPaquet(code) {
     if (!m) throw new Error("ce code n'est pas un code d'échange valide");
     let octets = base64UrlEnOctets(m[2]);
     if (m[1] === "1") {
-        if (typeof DecompressionStream !== "function") throw new Error("ce navigateur ne sait pas décompresser le code : utilise un navigateur récent");
+        if (typeof DecompressionStream !== "function") throw new Error("ce navigateur ne sait pas décompresser le code : utilisez un navigateur récent");
         octets = await fluxEnOctets(new Blob([octets]).stream().pipeThrough(new DecompressionStream("deflate-raw")));
     }
     let paquet;

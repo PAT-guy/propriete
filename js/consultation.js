@@ -29,7 +29,7 @@ function formaterDate(date) {
     const parametres = new URLSearchParams(window.location.search);
     const jeton = parametres.get("jeton");
     if (!jeton) {
-        afficherErreur("Lien incomplet : il manque la partie « jeton » de l'adresse. Demande un nouveau lien à l'organisateur.");
+        afficherErreur("Lien incomplet : il manque la partie « jeton » de l'adresse. Demandez un nouveau lien à l'organisateur.");
         return;
     }
 
@@ -55,7 +55,7 @@ function formaterDate(date) {
         } catch (e) { /* navigation privée : pas de copie */ }
     } catch (erreur) {
         if (!copie) {
-            afficherErreur("Impossible de charger cette battue : pas de réseau, ou réseau trop faible. Ouvre ce lien une première fois avec du réseau, la veille par exemple : il restera ensuite lisible sans.");
+            afficherErreur("Impossible de charger cette battue : pas de réseau, ou réseau trop faible. Ouvrez ce lien une première fois avec du réseau, la veille par exemple : il restera ensuite lisible sans.");
             return;
         }
         donnees = copie.donnees;
@@ -65,7 +65,7 @@ function formaterDate(date) {
     const identite = (identites && identites[0] && identites[0].config) || {};
     battue = (battue || [])[0];
     if (!battue) {
-        afficherErreur("Ce lien ne fonctionne plus : il a peut-être été remplacé par un nouveau lien, ou la battue a été supprimée. Demande un lien à jour à l'organisateur.");
+        afficherErreur("Ce lien ne fonctionne plus : il a peut-être été remplacé par un nouveau lien, ou la battue a été supprimée. Demandez un lien à jour à l'organisateur.");
         return;
     }
     if (copieDu) {
@@ -266,12 +266,12 @@ function formaterDate(date) {
         const sans = {
             contour: "Zone de tir non calculée : le contour de la traque n'est pas disponible.",
             interieur: "Zone de tir non calculée : ce poste est à l'intérieur de la traque.",
-            mouvant: "Zone de tir non calculée : tu te déplaces pendant la traque.",
+            mouvant: "Zone de tir non calculée : vous vous déplacez pendant la traque.",
             aucune: "Aucune direction ne respecte les 30° d'après le plan.",
         }[zone.raison];
-        if (sans) return `<div class="mon-poste-tir sans"><strong style="font-size:14px;">${sans}</strong><small>Demande ton angle de tir au chef de ligne avant de charger.</small></div>`;
+        if (sans) return `<div class="mon-poste-tir sans"><strong style="font-size:14px;">${sans}</strong><small>Demandez votre angle de tir au chef de ligne avant de charger.</small></div>`;
         return `<div class="mon-poste-tir"><strong style="font-size:14px;">Zone de tir en vert sur la carte, interdit en rouge</strong>
-            <small>Calcul indicatif, à 30° des autres postes, des parkings, des repères « Autre » et de la traque. <strong style="font-size:inherit;">Il ne voit ni les maisons, ni les routes, ni le relief.</strong> Au poste, vérifie tes 30° (5 pas, 3 pas) et suis le chef de ligne.</small></div>`;
+            <small>Calcul indicatif, à 30° des autres postes, des parkings, des repères « Autre » et de la traque. <strong style="font-size:inherit;">Il ne voit ni les maisons, ni les routes, ni le relief.</strong> Au poste, vérifiez vos 30° (5 pas, 3 pas) et suivez le chef de ligne.</small></div>`;
     }
 
     function montrer(nom) {
@@ -281,7 +281,7 @@ function formaterDate(date) {
         zone.innerHTML = nom ? traques.map((t) => {
             const ici = miens.filter((a) => a.traque === t);
             const titre = `Traque ${echapper(t.numero)}${t.nom ? ", " + echapper(t.nom) : ""}`;
-            if (!ici.length) return `<div class="mon-poste-ligne"><div class="mon-poste-texte"><small>${titre}</small><div>Pas de poste à ton nom</div></div></div>`;
+            if (!ici.length) return `<div class="mon-poste-ligne"><div class="mon-poste-texte"><small>${titre}</small><div>Pas de poste à votre nom</div></div></div>`;
             return ici.map((a) => `<div class="mon-poste-ligne">
                 <span class="mon-poste-numero" style="background:${a.couleur};">${echapper(a.num)}</span>
                 <div class="mon-poste-texte"><small>${titre}</small><strong>${echapper(a.poste)}</strong>

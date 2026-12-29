@@ -33,7 +33,7 @@ const t=(n,c)=>{(c?ok++:ko++);console.log((c?'OK  ':'FAIL ')+n);};
  await p.click('#bouton-chercher-cadastre'); await p.waitForTimeout(600);
  t('parcelle introuvable : message clair', (await p.locator('#message-modale-cadastre').innerText()).includes('Aucune parcelle'));
  await p.fill('#champ-commune-cadastre','Inconnue'); await p.click('#bouton-chercher-cadastre'); await p.waitForTimeout(300);
- t('commune non choisie : message clair', (await p.locator('#message-modale-cadastre').innerText()).includes('Choisis la commune'));
+ t('commune non choisie : message clair', (await p.locator('#message-modale-cadastre').innerText()).includes('Choisissez la commune'));
  await ctx.setOffline(true);
  await p.fill('#champ-commune-cadastre','Blois (41000)'); await p.click('#bouton-chercher-cadastre'); await p.waitForTimeout(500);
  t('hors ligne : message clair', (await p.locator('#message-modale-cadastre').innerText()).length>0);

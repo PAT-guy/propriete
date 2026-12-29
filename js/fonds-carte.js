@@ -82,7 +82,7 @@ async function telechargerZoneHorsLigne(carte, fonctionProgression) {
     ];
     const listes = modeles.map((m) => listerTuilesZone(carte, m));
     if (listes.some((l) => l.length > PLAFOND_TUILES_PAR_FOND)) {
-        throw new Error(`Zone trop grande (${Math.max(...listes.map((l) => l.length))} tuiles par fond, maximum ${PLAFOND_TUILES_PAR_FOND}). Zoome davantage sur le secteur à emporter.`);
+        throw new Error(`Zone trop grande (${Math.max(...listes.map((l) => l.length))} tuiles par fond, maximum ${PLAFOND_TUILES_PAR_FOND}). Zoomez davantage sur le secteur à emporter.`);
     }
     const adresses = listes.flat();
     const cache = await caches.open("foret-tuiles-v1");

@@ -23,7 +23,7 @@ const t=(n,c)=>{(c?ok++:ko++);console.log((c?'OK  ':'FAIL ')+n);};
   await ins('postes_traque',{traque_id:tB,nom:'Poste 1',lat:46.05,lng:2.05});
   return {mA,mB,tA,tB,c1}; });
  await p.reload(); await p.waitForTimeout(500);
- t('modèle prêt mais aucune battue : le guide invite à créer une battue', (await p.locator('#guide-debut').innerText()).includes('Ton modèle est prêt'));
+ t('modèle prêt mais aucune battue : le guide invite à créer une battue', (await p.locator('#guide-debut').innerText()).includes('Votre modèle est prêt'));
  s.bj=await p.evaluate(async()=>(await clientSupabase.from('battues').insert({date_battue:'2026-12-05',secteur:'Mixte'}).select().single()).data.id);
  await p.reload(); await p.waitForTimeout(500);
  t('dès qu\'une battue existe, le guide disparaît', (await p.locator('#guide-debut').count())===0);

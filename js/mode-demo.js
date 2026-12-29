@@ -244,7 +244,7 @@ class ClientSupabaseDemo {
                 }
                 return {
                     data: { session: null },
-                    error: { message: `En mode démonstration, utilise ${COMPTE_DEMO.email} / ${COMPTE_DEMO.motDePasse}` },
+                    error: { message: `En mode démonstration, utilisez ${COMPTE_DEMO.email} / ${COMPTE_DEMO.motDePasse}` },
                 };
             },
             signOut: async () => {

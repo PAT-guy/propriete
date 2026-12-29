@@ -208,7 +208,7 @@ async function restaurer() {
         await afficherContenu();
     } catch (erreur) {
         progression.textContent = "";
-        message.innerHTML = `<div class="message-alerte">La restauration s'est arrêtée : ${echapper(erreur.message)}. ${mode === "remplacer" ? "Une copie de sécurité a été téléchargée avant la suppression : tu peux la rouvrir avec « Tout remplacer »." : ""}</div>`;
+        message.innerHTML = `<div class="message-alerte">La restauration s'est arrêtée : ${echapper(erreur.message)}. ${mode === "remplacer" ? "Une copie de sécurité a été téléchargée avant la suppression : vous pouvez la rouvrir avec « Tout remplacer »." : ""}</div>`;
     } finally {
         bouton.disabled = false;
     }

@@ -15,7 +15,7 @@ const clientSupabase = modeDemonstrationActif()
 function fetchSansEcritureHorsLigne(url, options) {
     const methode = ((options && options.method) || "GET").toUpperCase();
     if (!navigator.onLine && methode !== "GET" && methode !== "HEAD") {
-        alert("Pas de réseau : cette modification n'a pas été enregistrée. Réessaie quand la connexion est revenue.");
+        alert("Pas de réseau : cette modification n'a pas été enregistrée. Réessayez quand la connexion est revenue.");
         return Promise.reject(new TypeError("Hors ligne"));
     }
     const ecriture = methode !== "GET" && methode !== "HEAD";
@@ -25,7 +25,7 @@ function fetchSansEcritureHorsLigne(url, options) {
     }, (erreur) => {
         // Réseau perdu alors que l'appareil se croit connecté. La saisie rapide met elle-même en attente.
         if (ecriture && String(url).includes("/rest/v1/") && !window.location.pathname.endsWith("saisie.html")) {
-            alert("Le réseau a lâché : cette modification n'a peut-être pas été enregistrée. Vérifie et recommence.");
+            alert("Le réseau a lâché : cette modification n'a peut-être pas été enregistrée. Vérifiez et recommencez.");
         }
         throw erreur;
     });
@@ -37,7 +37,7 @@ async function signalerEchecEcriture(reponse) {
     try { detail = (await reponse.clone().json()).message || ""; } catch (e) { /* réponse sans JSON */ }
     const baseObsolete = /column|schema cache|does not exist|relation/i.test(detail);
     alert("L'enregistrement a échoué" + (detail ? " : " + detail : ` (erreur ${reponse.status})`) +
-        (baseObsolete ? "\n\nLa base de données n'est probablement pas à jour : recopie le fichier schema.sql dans l'éditeur SQL de Supabase puis clique sur Run." : ""));
+        (baseObsolete ? "\n\nLa base de données n'est probablement pas à jour : recopiez le fichier schema.sql dans l'éditeur SQL de Supabase puis cliquez sur Run." : ""));
 }
 
 /** Enregistre le service worker (mode hors ligne) : seulement en https ou sur localhost. */

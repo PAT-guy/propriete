@@ -28,10 +28,10 @@ let detailEnEdition = null;
 
     d = await chargerDonnees(idBattue);
     if (!d) {
-        zone.innerHTML = "Impossible de charger la battue. Sans réseau, ouvre d'abord cette page une fois avec du réseau avant de partir.";
+        zone.innerHTML = "Impossible de charger la battue. Sans réseau, ouvrez d'abord cette page une fois avec du réseau avant de partir.";
         return;
     }
-    if (d.battue.est_modele || !d.battue.date_battue) { zone.textContent = "Les modèles de battue n'ont pas de prélèvements : ouvre une battue datée."; return; }
+    if (d.battue.est_modele || !d.battue.date_battue) { zone.textContent = "Les modèles de battue n'ont pas de prélèvements : ouvrez une battue datée."; return; }
 
     restaurerSelection();
     document.getElementById("zone-chargement").style.display = "none";
@@ -346,7 +346,7 @@ function rendreCategories() {
     const autres = cochees.length > 0 ? categoriesCache.filter((c) => !cochees.some((l) => l.id === c.id)) : [];
     document.getElementById("saisie-categories").innerHTML = principales.length
         ? principales.map((x) => boutonAnimal(x.c, x.ligne, null, par[x.c.id] || 0, false)).join("")
-        : '<em style="color:#888;">Aucune catégorie : ajoute du gibier dans la page Chasse.</em>';
+        : '<em style="color:#888;">Aucune catégorie : ajoutez du gibier dans la page Chasse.</em>';
     const blocAutres = document.getElementById("saisie-autres");
     blocAutres.style.display = autres.length ? "" : "none";
     document.getElementById("saisie-categories-autres").innerHTML = autres.map((c) => boutonAnimal(c, null, null, par[c.id] || 0, true)).join("");
@@ -527,11 +527,11 @@ async function copierEchange() {
     const lien = document.getElementById("champ-lien-echange").value;
     try {
         await navigator.clipboard.writeText(lien);
-        document.getElementById("message-echange").textContent = "Lien copié : colle-le dans un message.";
+        document.getElementById("message-echange").textContent = "Lien copié : collez-le dans un message.";
     } catch (e) {
         const champ = document.getElementById("champ-lien-echange");
         champ.focus(); champ.select();
-        document.getElementById("message-echange").textContent = "Sélectionne le lien et copie-le (appui long, puis Copier).";
+        document.getElementById("message-echange").textContent = "Sélectionnez le lien et copiez-le (appui long, puis Copier).";
     }
 }
 
@@ -551,5 +551,5 @@ async function enregistrerFichierEchange() {
     lien.click();
     lien.remove();
     setTimeout(() => URL.revokeObjectURL(lien.href), 5000);
-    document.getElementById("message-echange").textContent = "Fichier enregistré : envoie-le par message ou courriel, puis ouvre-le dans « Importer d'un autre appareil » sur le PC.";
+    document.getElementById("message-echange").textContent = "Fichier enregistré : envoyez-le par message ou courriel, puis ouvrez-le dans « Importer d'un autre appareil » sur le PC.";
 }

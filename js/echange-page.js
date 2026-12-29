@@ -74,7 +74,7 @@ async function analyser(texte) {
     document.getElementById("resultat-echange").innerHTML = "";
     document.getElementById("bloc-apercu").style.display = "none";
     const code = extraireCode(texte);
-    if (!code) { alerteEchange("Colle d'abord un lien ou un code."); return; }
+    if (!code) { alerteEchange("Collez d'abord un lien ou un code."); return; }
     try {
         paquetCourant = await decoderPaquet(code);
         analyseCourante = await analyserPaquet(paquetCourant);

@@ -170,7 +170,7 @@ async function supprimerChasseur(id) {
     const [participations, prises, postes] = await Promise.all(["participants_battue", "prelevements", "postes_traque"]
         .map((table) => clientSupabase.from(table).select().eq("chasseur_id", id)));
     if (participations.error || prises.error || postes.error) {
-        alert("Suppression annulée : impossible de vérifier ses battues passées. Réessaie avec du réseau.");
+        alert("Suppression annulée : impossible de vérifier ses battues passées. Réessayez avec du réseau.");
         return;
     }
     const traces = [participations.data.length && accorder(participations.data.length, "battue"),
@@ -315,7 +315,7 @@ async function enregistrerPlan(evenement) {
     }
     const gibier = lireGibier("champ-espece-plan");
     if (gibier.categorie_id && plansCache.some((p) => p.id !== planEnEditionId && p.saison === saison && p.categorie_id === gibier.categorie_id)) {
-        message.innerHTML = '<div class="message-alerte">Ce gibier a déjà une attribution pour cette saison : modifie-la plutôt que d\'en ajouter une.</div>';
+        message.innerHTML = '<div class="message-alerte">Ce gibier a déjà une attribution pour cette saison : modifiez-la plutôt que d\'en ajouter une.</div>';
         return;
     }
     const valeurs = { saison, ...gibier, attribution: parseInt(document.getElementById("champ-attribution-plan").value) || 0 };

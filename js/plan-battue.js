@@ -43,10 +43,10 @@ let edition = null;           // élément ouvert dans la fenêtre de descriptio
 let editionForme = null;      // élément dont on déplace les points
 
 const AIDES_OUTIL = {
-    point: "Outil Point : clique sur la carte pour placer un poste, un parking, un accès ou un autre repère. Échap pour arrêter.",
-    ligne: "Outil Ligne : clique chaque angle du tracé. Double-clic ou « Terminer » pour finir.",
-    courbe: "Outil Courbe : clique quelques points, la courbe lissée passe par chacun. Double-clic ou « Terminer » pour finir.",
-    polygone: "Outil Polygone : clique chaque sommet. Clique sur le premier point, double-clic ou « Terminer » pour fermer la zone.",
+    point: "Outil Point : cliquez sur la carte pour placer un poste, un parking, un accès ou un autre repère. Échap pour arrêter.",
+    ligne: "Outil Ligne : cliquez chaque angle du tracé. Double-clic ou « Terminer » pour finir.",
+    courbe: "Outil Courbe : cliquez quelques points, la courbe lissée passe par chacun. Double-clic ou « Terminer » pour finir.",
+    polygone: "Outil Polygone : cliquez chaque sommet. Cliquez sur le premier point, double-clic ou « Terminer » pour fermer la zone.",
 };
 
 const TYPES_POINT = {
@@ -137,7 +137,7 @@ const TYPES_POINT = {
     } catch (erreur) {
         console.error("Carte indisponible :", erreur);
         document.getElementById("carte-plan").innerHTML =
-            '<div class="message-alerte" style="margin:0;">Carte indisponible (connexion internet nécessaire pour charger le fond de carte). Rien n\'est perdu : reviens quand tu as du réseau.</div>';
+            '<div class="message-alerte" style="margin:0;">Carte indisponible (connexion internet nécessaire pour charger le fond de carte). Rien n\'est perdu : revenez quand vous avez du réseau.</div>';
         document.querySelectorAll("#outils-dessin .outil").forEach((b) => { b.disabled = true; });
         carte = null;
     }
@@ -396,7 +396,7 @@ function quitterOutil() {
     document.querySelectorAll("#outils-dessin .outil").forEach((b) => b.classList.remove("actif"));
     document.getElementById("carte-plan").classList.remove("dessin-actif");
     document.getElementById("actions-dessin").style.display = "none";
-    definirAide("Choisis un outil ci-dessus pour dessiner. Clique sur un élément déjà dessiné pour le modifier.");
+    definirAide("Choisissez un outil ci-dessus pour dessiner. Cliquez sur un élément déjà dessiné pour le modifier.");
     majEtape(1);
 }
 
@@ -454,7 +454,7 @@ async function ouvrirLienConsultation() {
         const champ = document.getElementById("champ-lien-consultation");
         const message = document.getElementById("message-lien-consultation");
         try { await navigator.clipboard.writeText(champ.value); message.textContent = "Lien copié : partage-le aux chasseurs concernés."; }
-        catch (e) { champ.focus(); champ.select(); message.textContent = "Sélectionne le lien et copie-le (appui long, puis Copier)."; }
+        catch (e) { champ.focus(); champ.select(); message.textContent = "Sélectionnez le lien et copiez-le (appui long, puis Copier)."; }
     };
     ouvrirModale("modale-lien-consultation");
 }
@@ -505,8 +505,8 @@ async function ouvrirPartagePlan() {
     }
     document.getElementById("bouton-copier-lien-plan").onclick = async () => {
         const champ = document.getElementById("champ-lien-partage-plan");
-        try { await navigator.clipboard.writeText(champ.value); message.textContent = "Lien copié : colle-le dans un message."; }
-        catch (e) { champ.focus(); champ.select(); message.textContent = "Sélectionne le lien et copie-le (appui long, puis Copier)."; }
+        try { await navigator.clipboard.writeText(champ.value); message.textContent = "Lien copié : collez-le dans un message."; }
+        catch (e) { champ.focus(); champ.select(); message.textContent = "Sélectionnez le lien et copiez-le (appui long, puis Copier)."; }
     };
     const fichier = () => new File([JSON.stringify(paquetPartage)], `foret-echange-${paquetPartage.battue.date_battue}.json`, { type: "application/json" });
     document.getElementById("bouton-partager-fichier-plan").onclick = async () => {
@@ -514,7 +514,7 @@ async function ouvrirPartagePlan() {
         if (navigator.canShare && navigator.canShare({ files: [f] })) {
             try { await navigator.share({ files: [f], title: "Battue " + paquetPartage.battue.date_battue }); } catch (e) { /* partage annulé */ }
         } else {
-            message.textContent = "Le partage de fichier n'est pas disponible ici : utilise « Enregistrer un fichier ».";
+            message.textContent = "Le partage de fichier n'est pas disponible ici : utilisez « Enregistrer un fichier ».";
         }
     };
     document.getElementById("bouton-telecharger-plan").onclick = () => {
@@ -523,7 +523,7 @@ async function ouvrirPartagePlan() {
         a.href = URL.createObjectURL(f); a.download = f.name;
         document.body.appendChild(a); a.click(); a.remove();
         setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-        message.textContent = "Fichier enregistré : envoie-le, puis ouvre-le dans « Importer d'un autre appareil » sur l'autre appareil.";
+        message.textContent = "Fichier enregistré : envoyez-le, puis ouvrez-le dans « Importer d'un autre appareil » sur l'autre appareil.";
     };
 }
 
@@ -537,7 +537,7 @@ function utiliserMaPosition() {
     }
     const bouton = document.getElementById("bouton-ma-position");
     bouton.disabled = true;
-    definirAide("Recherche de ta position GPS, patiente quelques secondes en terrain dégagé.");
+    definirAide("Recherche de votre position GPS, patientez quelques secondes en terrain dégagé.");
     navigator.geolocation.getCurrentPosition((pos) => {
         bouton.disabled = false;
         const latlng = L.latLng(pos.coords.latitude, pos.coords.longitude);
@@ -547,7 +547,7 @@ function utiliserMaPosition() {
         coucheGps.addLayer(L.circleMarker(latlng, { radius: 6, color: "#fff", weight: 2, fillColor: "#1a73e8", fillOpacity: 1, interactive: false }));
         carte.setView(latlng, Math.max(carte.getZoom(), 18));
         if (!outil || editionForme) {
-            definirAide(`Position trouvée, précision d'environ ${precision} m. Choisis un outil puis clique sur « Ma position » pour y placer un point.`);
+            definirAide(`Position trouvée, précision d'environ ${precision} m. Choisissez un outil puis cliquez sur « Ma position » pour y placer un point.`);
             return;
         }
         if (precision > 25 && !confirm(`La précision GPS n'est que de ${precision} m. Placer quand même le point ici ?`)) {
@@ -555,10 +555,10 @@ function utiliserMaPosition() {
             return;
         }
         clicCarte(latlng, true);
-        if (outil && outil !== "point") definirAide(`Sommet ajouté à ta position (précision ${precision} m). ${AIDES_OUTIL[outil]}`);
+        if (outil && outil !== "point") definirAide(`Sommet ajouté à votre position (précision ${precision} m). ${AIDES_OUTIL[outil]}`);
     }, (erreur) => {
         bouton.disabled = false;
-        const motifs = { 1: "Autorisation refusée : active la localisation pour ce site dans le navigateur.", 2: "Position indisponible (pas de signal).", 3: "Délai dépassé, réessaie en terrain dégagé." };
+        const motifs = { 1: "Autorisation refusée : activez la localisation pour ce site dans le navigateur.", 2: "Position indisponible (pas de signal).", 3: "Délai dépassé, réessayez en terrain dégagé." };
         definirAide(motifs[erreur.code] || "Position impossible à obtenir.");
     }, { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
 }
@@ -636,7 +636,7 @@ function ouvrirDescription(contexte) {
     const choix = forme === "point" ? Object.keys(TYPES_POINT) : typesPourForme(forme);
     const typeInitial = contexte.type || choix[0];
 
-    document.getElementById("titre-modale-element").textContent = contexte.nouveau ? "Décrire ce que tu viens de tracer" : "Modifier cet élément";
+    document.getElementById("titre-modale-element").textContent = contexte.nouveau ? "Décrire ce que vous venez de tracer" : "Modifier cet élément";
     document.getElementById("message-modale-element").innerHTML = "";
     document.getElementById("choix-type").innerHTML = choix.map((cle) => {
         const libelle = (forme === "point" ? TYPES_POINT : TYPES_ELEMENT)[cle].libelle;
@@ -774,7 +774,7 @@ function demarrerEditionForme(element) {
     quitterOutil();
     editionForme = element;
     document.getElementById("actions-edition-forme").style.display = "";
-    definirAide("Déplace les points noirs. Clique un point pâle pour en ajouter un, double-clique un point noir pour le retirer.");
+    definirAide("Déplacez les points noirs. Cliquez un point pâle pour en ajouter un, double-cliquez un point noir pour le retirer.");
     majEtape(2);
     redessinerPoignees();
 }
@@ -784,7 +784,7 @@ function terminerEditionForme() {
     editionForme = null;
     coucheEdition.clearLayers();
     document.getElementById("actions-edition-forme").style.display = "none";
-    definirAide("Choisis un outil ci-dessus pour dessiner. Clique sur un élément déjà dessiné pour le modifier.");
+    definirAide("Choisissez un outil ci-dessus pour dessiner. Cliquez sur un élément déjà dessiné pour le modifier.");
     majEtape(1);
 }
 
@@ -1050,7 +1050,7 @@ function majChampTraque(champ, valeur) {
 // ----------------------------------------------------------------------------
 
 function rendrePlanJourTraque(planJour) {
-    if (categoriesCache.length === 0) return '<em style="color:#888;">Aucune catégorie : ajoute-en avec « Gérer le gibier et les sonneries ».</em>';
+    if (categoriesCache.length === 0) return '<em style="color:#888;">Aucune catégorie : ajoutez-en avec « Gérer le gibier et les sonneries ».</em>';
     const parId = new Map((planJour || []).map((l) => [l.id, l]));
     return categoriesCache.map((c) => {
         const ligne = parId.get(c.id) || {};
@@ -1139,7 +1139,7 @@ function ouvrirBibliothequePostes() {
 function rendreTableauBibliotheque() {
     const corps = document.getElementById("corps-tableau-bibliotheque");
     if (postesChasseCache.length === 0) {
-        corps.innerHTML = '<tr><td style="text-align:center; color:#888;">Aucun poste enregistré pour l\'instant. Coche « Enregistrer dans la bibliothèque » en décrivant un poste.</td></tr>';
+        corps.innerHTML = '<tr><td style="text-align:center; color:#888;">Aucun poste enregistré pour l\'instant. Cochez « Enregistrer dans la bibliothèque » en décrivant un poste.</td></tr>';
         return;
     }
     corps.innerHTML = postesChasseCache.map((p) => `
@@ -1170,9 +1170,9 @@ async function enregistrerPlan() {
     try {
         const distant = await lireEnBase();
         if (empreinteBase && empreinte(distant) !== empreinteBase) {
-            if (!confirm("Ce plan a été modifié ailleurs (autre appareil ou autre onglet) depuis que tu l'as ouvert.\n\n"
-                + "OK : enregistrer quand même ton plan. L'autre version est gardée dans « Versions ».\n"
-                + "Annuler : ne rien enregistrer. Recharge la page pour voir l'autre version.")) {
+            if (!confirm("Ce plan a été modifié ailleurs (autre appareil ou autre onglet) depuis que vous l'avez ouvert.\n\n"
+                + "OK : enregistrer quand même votre plan. L'autre version est gardée dans « Versions ».\n"
+                + "Annuler : ne rien enregistrer. Rechargez la page pour voir l'autre version.")) {
                 bouton.textContent = texteInitial;
                 return;
             }
@@ -1196,7 +1196,7 @@ async function enregistrerPlan() {
         setTimeout(() => { bouton.textContent = texteInitial; }, 2200);
     } catch (erreur) {
         console.error(erreur);
-        alert("L'enregistrement a échoué : " + (erreur.message || erreur) + "\n\nRien n'est perdu : réessaie quand le réseau est revenu.");
+        alert("L'enregistrement a échoué : " + (erreur.message || erreur) + "\n\nRien n'est perdu : réessayez quand le réseau est revenu.");
         // ce qui a pu être écrit avant la panne vient d'ici : ne pas le prendre pour une modification d'ailleurs
         try { empreinteBase = empreinte(await lireEnBase()); } catch (e) { /* toujours pas de réseau */ }
         sauvegarderBrouillon();
@@ -1332,7 +1332,7 @@ async function supprimerTraque() {
 async function ajouterPrelevementTraque() {
     const etat = traqueActive();
     if (!etat.id) {
-        alert("Enregistre d'abord le plan (bouton « Enregistrer le plan ») avant d'ajouter un prélèvement.");
+        alert("Enregistrez d'abord le plan (bouton « Enregistrer le plan ») avant d'ajouter un prélèvement.");
         return;
     }
     const categorieId = document.getElementById("champ-espece-traque").value;
@@ -1356,7 +1356,7 @@ async function rafraichirTallyPrelevements(etat) {
     const zone = document.getElementById("tally-prelevements");
     if (!zone) return;
     if (!etat.id) {
-        zone.innerHTML = '<em style="color:#888;">Enregistre le plan pour pouvoir noter des prélèvements.</em>';
+        zone.innerHTML = '<em style="color:#888;">Enregistrez le plan pour pouvoir noter des prélèvements.</em>';
         return;
     }
     const { data } = await clientSupabase.from("prelevements").select().eq("traque_id", etat.id);
@@ -1586,7 +1586,7 @@ function afficherTraquesExistantes() {
     const visibles = traquesProposees.filter((x) => !terme ||
         `${x.traque.nom || ""} ${libelleSource(x.battue)} ${x.traque.numero}`.toLowerCase().includes(terme));
     if (traquesProposees.length === 0) {
-        zone.innerHTML = '<em style="color:#888;">Aucune autre traque pour l\'instant : dessine d\'abord une traque dans un autre modèle ou une autre battue.</em>';
+        zone.innerHTML = '<em style="color:#888;">Aucune autre traque pour l\'instant : dessinez d\'abord une traque dans un autre modèle ou une autre battue.</em>';
         return;
     }
     if (visibles.length === 0) { zone.innerHTML = '<em style="color:#888;">Aucun résultat.</em>'; return; }

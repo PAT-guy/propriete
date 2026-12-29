@@ -35,7 +35,7 @@ function afficherBlason() {
     afficherBandeauDemoSiBesoin();
     identite = await lireIdentite(clientSupabase);
     if (identite.id === null) {
-        document.getElementById("message-domaine").textContent = "Lecture impossible : vérifie le réseau puis recharge la page.";
+        document.getElementById("message-domaine").textContent = "Lecture impossible : vérifiez le réseau puis rechargez la page.";
         document.querySelector("#formulaire-domaine button[type=submit]").disabled = true;
         return;
     }
@@ -48,7 +48,7 @@ function afficherBlason() {
         if (!e.target.files[0]) return;
         try {
             blasonChoisi = await reduireBlason(e.target.files[0]);
-            message.textContent = "Pense à enregistrer.";
+            message.textContent = "Pensez à enregistrer.";
         } catch (erreur) {
             message.textContent = "Ce fichier n'est pas une image lisible.";
         }
@@ -57,7 +57,7 @@ function afficherBlason() {
     document.getElementById("bouton-retirer-blason").addEventListener("click", () => {
         blasonChoisi = "";
         document.getElementById("champ-blason").value = "";
-        message.textContent = "Pense à enregistrer.";
+        message.textContent = "Pensez à enregistrer.";
         afficherBlason();
     });
     document.getElementById("formulaire-domaine").addEventListener("submit", async (e) => {

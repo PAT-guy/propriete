@@ -133,7 +133,7 @@ async function rechercherParcelleCadastre(evenement) {
 
     const saisieCommune = document.getElementById("champ-commune-cadastre").value.trim();
     const commune = communesProposees.find((c) => libelleCommune(c) === saisieCommune);
-    if (!commune) return alerte("Choisis la commune dans la liste proposée (tape au moins 3 lettres).");
+    if (!commune) return alerte("Choisissez la commune dans la liste proposée (tapez au moins 3 lettres).");
 
     const section = document.getElementById("champ-section-cadastre").value.trim().toUpperCase();
     const numeroSaisi = document.getElementById("champ-numero-cadastre").value.trim();
@@ -154,7 +154,7 @@ async function rechercherParcelleCadastre(evenement) {
         if (!reponse.ok) throw new Error(`Le service cadastre a répondu par une erreur (${reponse.status}).`);
         const resultat = await reponse.json();
         if (!resultat.features || resultat.features.length === 0) {
-            return alerte(`Aucune parcelle ${section} ${numeroSaisi} trouvée sur ${commune.nom}. Vérifie la section et le numéro, ou essaie un préfixe si la commune a fusionné.`);
+            return alerte(`Aucune parcelle ${section} ${numeroSaisi} trouvée sur ${commune.nom}. Vérifiez la section et le numéro, ou essayez un préfixe si la commune a fusionné.`);
         }
         const parcelle = resultat.features[0];
         const { contour, morceaux } = contourDepuisGeometrie(parcelle.geometry);
@@ -179,7 +179,7 @@ async function rechercherParcelleCadastre(evenement) {
         }
     } catch (erreur) {
         alerte(erreur instanceof TypeError
-            ? "Impossible de joindre le service du cadastre (vérifie ta connexion internet)."
+            ? "Impossible de joindre le service du cadastre (vérifiez votre connexion internet)."
             : erreur.message);
     } finally {
         bouton.disabled = false;
@@ -500,7 +500,7 @@ let contourAvantEdition = null;
 
 function demarrerEditionContour() {
     if (!parcelleSelectionneeId || !carteParcelles) {
-        alert("Sélectionne d'abord une parcelle, la carte doit être disponible.");
+        alert("Sélectionnez d'abord une parcelle, la carte doit être disponible.");
         return;
     }
     const polygone = coucheParcellesExistantes.getLayers().find((l) => l._parcelleId === parcelleSelectionneeId);
@@ -561,7 +561,7 @@ async function supprimerParcelleSelectionnee() {
 
 function ouvrirAjoutEssence() {
     if (!parcelleSelectionneeId) {
-        alert("Sélectionne d'abord une parcelle dans la liste.");
+        alert("Sélectionnez d'abord une parcelle dans la liste.");
         return;
     }
     document.getElementById("formulaire-essence").reset();

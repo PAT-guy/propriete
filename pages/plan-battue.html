@@ -65,7 +65,7 @@
                 <div class="outils-dessin" id="outils-dessin">
                     <button type="button" class="outil" data-outil="point" title="Un seul clic : poste, parking, accès ou autre repère">
                         <span class="icone"><svg viewBox="0 0 24 24"><path d="M12 21s6.5-6.6 6.5-11.2a6.5 6.5 0 0 0-13 0C5.5 14.4 12 21 12 21z"/><circle cx="12" cy="9.8" r="2.2"/></svg></span><span>Point</span><small>poste, parking, autre</small></button>
-                    <button type="button" class="outil" data-outil="ligne" title="Clique chaque angle du tracé">
+                    <button type="button" class="outil" data-outil="ligne" title="Cliquez chaque angle du tracé">
                         <span class="icone"><svg viewBox="0 0 24 24"><path d="M4 18l6-9 5 5 5-9"/><circle cx="4" cy="18" r="1.6"/><circle cx="10" cy="9" r="1.6"/><circle cx="15" cy="14" r="1.6"/><circle cx="20" cy="5" r="1.6"/></svg></span><span>Ligne</span><small>point par point</small></button>
                     <button type="button" class="outil" data-outil="courbe" title="Courbe lissée qui passe par chaque point cliqué">
                         <span class="icone"><svg viewBox="0 0 24 24"><path d="M3 16c4-12 7-10 9-4s5 6 9-5"/></svg></span><span>Courbe</span><small>lissée</small></button>
@@ -83,9 +83,9 @@
                 </div>
 
                 <div class="aide-dessin" id="aide-dessin">
-                    <span id="texte-aide">Commence par choisir un outil ci-dessus. Clique sur un élément déjà dessiné pour le modifier.</span>
+                    <span id="texte-aide">Commencez par choisir un outil ci-dessus. Cliquez sur un élément déjà dessiné pour le modifier.</span>
                     <span class="espace"></span>
-                    <button type="button" class="bouton bouton-secondaire" id="bouton-ma-position" title="Place le point (ou le sommet du tracé) à l'endroit où tu te trouves">Ma position</button>
+                    <button type="button" class="bouton bouton-secondaire" id="bouton-ma-position" title="Place le point (ou le sommet du tracé) à l'endroit où vous vous trouvez">Ma position</button>
                     <span id="actions-dessin" style="display:none;">
                         <button type="button" class="bouton bouton-secondaire" id="bouton-annuler-point">Annuler le dernier point</button>
                         <button type="button" class="bouton bouton-principal" id="bouton-terminer-dessin">Terminer</button>
@@ -157,7 +157,7 @@
 <div class="fond-modale" id="modale-traques-existantes">
     <div class="boite-modale" style="max-width:640px;">
         <h2>Reprendre une traque déjà faite</h2>
-        <p style="font-size:13px; color:#6b6b60; margin-top:0;">Coche les traques à recopier ici. Elles viennent sans leurs chasseurs, et l'original ne bouge pas.</p>
+        <p style="font-size:13px; color:#6b6b60; margin-top:0;">Cochez les traques à recopier ici. Elles viennent sans leurs chasseurs, et l'original ne bouge pas.</p>
         <input type="text" id="recherche-traques" placeholder="Rechercher (nom de traque, modèle, secteur)…" style="margin-bottom:8px;">
         <div id="liste-traques-existantes" style="max-height:50vh; overflow-y:auto;"></div>
         <div class="actions-modale">
@@ -187,7 +187,7 @@
 <div class="fond-modale" id="modale-partage-plan">
     <div class="boite-modale">
         <h2>Envoyer cette battue à un autre appareil</h2>
-        <p style="font-size:14px;">Le plan, les traques et les postes sont envoyés. Sur l'autre appareil, ouvre le lien (ou le fichier) : la page « Importer d'un autre appareil » crée la battue. Après avoir pris tes points GPS, renvoie-la de la même façon dans l'autre sens.</p>
+        <p style="font-size:14px;">Le plan, les traques et les postes sont envoyés. Sur l'autre appareil, ouvrez le lien (ou le fichier) : la page « Importer d'un autre appareil » crée la battue. Après avoir pris vos points GPS, renvoyez-la de la même façon dans l'autre sens.</p>
         <div id="resume-partage-plan" style="font-size:14px; margin-bottom:8px;"></div>
         <textarea id="champ-lien-partage-plan" rows="3" readonly style="font-size:12px;" data-clic="selectionnerTexte(this)"></textarea>
         <div id="taille-partage-plan" style="font-size:12px; color:#6b6b60; margin:4px 0 8px 0;"></div>
@@ -206,7 +206,7 @@
 <div class="fond-modale" id="modale-versions">
     <div class="boite-modale" style="max-width:560px;">
         <h2>Versions du plan</h2>
-        <p style="font-size:13px; color:#6b6b60; margin-top:0;">Garde le plan tel qu'il est à l'écran, pour y revenir plus tard.</p>
+        <p style="font-size:13px; color:#6b6b60; margin-top:0;">Gardez le plan tel qu'il est à l'écran, pour y revenir plus tard.</p>
         <div id="message-versions"></div>
         <div style="display:flex; gap:6px; margin-bottom:12px;">
             <input type="text" id="champ-nom-version" placeholder="Nom de la version (facultatif)" style="flex:1;">
@@ -225,7 +225,7 @@
         <h2>Bibliothèque de postes</h2>
         <p style="font-size:13px; color:#6b6b60;">
             Les postes habituels du territoire, réutilisables d'une traque à l'autre. Un poste s'ajoute à cette
-            bibliothèque quand tu choisis de l'enregistrer au moment de le placer sur une traque.
+            bibliothèque quand vous choisissez de l'enregistrer au moment de le placer sur une traque.
         </p>
         <table class="tableau-donnees">
             <thead><tr><th>Nom</th><th></th></tr></thead>

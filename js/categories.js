@@ -129,7 +129,7 @@ async function majCategorie(id) {
     };
     const { error } = await clientSupabase.from("categories_chasse").update(valeurs).eq("id", id);
     if (error) {
-        alert(estErreurDoublon(error) ? `Une catégorie nommée « ${nom} » existe déjà : choisis un autre nom.` : "Impossible d'enregistrer : " + error.message);
+        alert(estErreurDoublon(error) ? `Une catégorie nommée « ${nom} » existe déjà : choisissez un autre nom.` : "Impossible d'enregistrer : " + error.message);
         afficherCategories();
         return;
     }

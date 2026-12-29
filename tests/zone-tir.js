@@ -49,7 +49,7 @@ const t=(n,c)=>{(c?ok++:ko++);console.log((c?'OK  ':'FAIL ')+n);};
  t('zone affichée sur la carte, avec l\'avertissement', await p.locator('path.zone-tir').count()===1 && await p.locator('path.zone-interdite').count()===1 && /ni les maisons, ni les routes/.test(await tir()));
  t('rien ne dépasse à 390 px', await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  await p.evaluate(()=>scrollTo(0,0)); await p.screenshot({path:S+'/z-haut.png'}); await p.locator('[data-carte]').first().click(); await p.waitForTimeout(200); await p.screenshot({path:S+'/z-carte.png'});
- for (const [n,m] of [['Milieu',/intérieur de la traque/],['Mobile',/tu te déplaces/],['Seul',/contour de la traque/]]) { await p.selectOption('#champ-mon-nom',n); await p.waitForTimeout(100); t(n+' : raison donnée, aucune zone verte', m.test(await tir()) && /chef de ligne/.test(await tir()) && await p.locator('path.zone-tir').count()===0); }
+ for (const [n,m] of [['Milieu',/intérieur de la traque/],['Mobile',/vous vous déplacez/],['Seul',/contour de la traque/]]) { await p.selectOption('#champ-mon-nom',n); await p.waitForTimeout(100); t(n+' : raison donnée, aucune zone verte', m.test(await tir()) && /chef de ligne/.test(await tir()) && await p.locator('path.zone-tir').count()===0); }
  // base pas encore mise à jour : la fonction manque
  await p.evaluate(()=>localStorage.setItem('foret_mon_nom','Sud'));
  await p.route(/mode-demo\.js/, async r=>{const x=await r.fetch(); r.fulfill({response:x,body:(await x.text()).replace('nom === "contours_par_jeton"','false')});});

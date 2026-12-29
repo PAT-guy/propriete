@@ -19,7 +19,7 @@ const PALETTES = {
     ardoise:   { libelle: "Ardoise (gris, orange)", primaire: "#34414a", secondaire: "#5b6b73", accent: "#c4693a", filet: "#c3cbd0", papier: "#f1f3f4" },
     venerie:   { libelle: "Rouge vénerie", primaire: "#7a1f27", secondaire: "#3b4a30", accent: "#b88a2a", filet: "#d9c2b8", papier: "#faf1ec" },
     noirblanc: { libelle: "Noir et blanc (photocopie)", primaire: "#222222", secondaire: "#444444", accent: "#666666", filet: "#999999", papier: "#ffffff" },
-    perso:     { libelle: "Personnalisée (je choisis les couleurs)", primaire: "#2f4a33", secondaire: "#6b4a2b", accent: "#b8892f", filet: "#c9b98f", papier: "#f7f1e3" },
+    perso:     { libelle: "Personnalisée (couleurs au choix)", primaire: "#2f4a33", secondaire: "#6b4a2b", accent: "#b8892f", filet: "#c9b98f", papier: "#f7f1e3" },
 };
 
 /** Couleurs effectives d'un style : la palette choisie, ou les trois couleurs personnalisées (le filet et le papier s'en déduisent). */
@@ -210,7 +210,7 @@ function styleLigne(o) {
 }
 
 function aucuneTraque() {
-    return '<div class="ib-texte" style="color:#888;">Aucune traque : ajoute-les dans le plan de battue.</div>';
+    return '<div class="ib-texte" style="color:#888;">Aucune traque : ajoutez-les dans le plan de battue.</div>';
 }
 
 function lignesVidesTable(n, colonnes) {
@@ -221,7 +221,7 @@ function lignesVidesTable(n, colonnes) {
 // Catalogue des blocs
 // ----------------------------------------------------------------------------
 
-const TEXTE_ANGLE_TIR = "Depuis ton poste, fais 5 pas vers ton voisin, puis 3 pas de côté : la ligne entre ton poste et ce point marque les 30°. Recommence de l'autre côté, vers l'autre voisin ou vers un danger (maison, route). Ne tire qu'entre ces deux limites, jamais dans la traque.";
+const TEXTE_ANGLE_TIR = "Depuis votre poste, faites 5 pas vers votre voisin, puis 3 pas de côté : la ligne entre votre poste et ce point marque les 30°. Recommencez de l'autre côté, vers l'autre voisin ou vers un danger (maison, route). Ne tirez qu'entre ces deux limites, jamais dans la traque.";
 /** Textes par défaut des premières versions du schéma, remplacés à la relecture d'une mise en page. */
 const ANCIENS_TEXTES_ANGLE_TIR = [
     "Angle minimum de 30° par rapport à la ligne de traque. Vers une habitation : angle plus large et recul d'au moins 5 pas supplémentaires.",
@@ -397,7 +397,7 @@ const BLOCS = {
                 : [{ traques: [], lignes: lignesDuPlan(planChasseCombine(ctx.battue.plan_jour, traques, ctx.categories)) }];
             const lignes = groupes.flatMap((g) => g.lignes);
             if (lignes.length === 0) {
-                return titreDuBloc(o, "Plan de chasse du jour") + '<div class="ib-texte" style="color:#888;">Plan de chasse du jour non renseigné : coche les catégories dans la fiche de la battue.</div>';
+                return titreDuBloc(o, "Plan de chasse du jour") + '<div class="ib-texte" style="color:#888;">Plan de chasse du jour non renseigné : cochez les catégories dans la fiche de la battue.</div>';
             }
             // nom court de la catégorie, précisions (chevrette, chevrillard…) en petit dessous
             const libelle = (x) => libelleGibier(x) + (x.l.note ? `<br><span class="ib-precisions ib-note-traque">${esc(x.l.note)}</span>` : "");
@@ -678,7 +678,7 @@ const BLOCS = {
 
     photo: {
         libelle: "Photo",
-        description: "Une photo de ton choix (couverture, tableau de chasse, logo de la société). Elle est réduite automatiquement pour rester légère. Sans photo, le logo prend la place libre.",
+        description: "Une photo de votre choix (couverture, tableau de chasse, logo de la société). Elle est réduite automatiquement pour rester légère. Sans photo, le logo prend la place libre.",
         options: [
             { cle: "image", type: "image", libelle: "Photo", defaut: "" },
             { cle: "hauteurMm", type: "nombre", libelle: "Hauteur (mm)", defaut: 60, min: 15, max: 200 },
@@ -697,7 +697,7 @@ const BLOCS = {
 
     texte_libre: {
         libelle: "Texte libre",
-        description: "Un texte de ton choix ({date}, {secteur}, {rdv_lieu}, {rdv_heure}, {responsable} sont remplacés).",
+        description: "Un texte de votre choix ({date}, {secteur}, {rdv_lieu}, {rdv_heure}, {responsable} sont remplacés).",
         options: [
             { cle: "titre", type: "texte", libelle: "Titre (facultatif)", defaut: "" },
             { cle: "texte", type: "zone", libelle: "Texte (**gras**, __souligné__, !!rouge!!)", defaut: "" },

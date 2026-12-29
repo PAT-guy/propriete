@@ -73,7 +73,7 @@ input[type="text"], input[type="number"], input[type="date"], input[type="time"]
 @media (max-width: 680px) { header.barre-haut { gap: 8px; } header.barre-haut .titre { font-size: 16px; } .bouton-deconnexion { font-size: 12px; padding: 9px 6px; } .actions-haut { gap: 5px; } }
 
 /* Liens et boutons : texte centré, quelle que soit la balise */
-.bouton { display: inline-flex; align-items: center; justify-content: center; }
+.bouton { display: inline-flex; align-items: center; justify-content: center; gap: 0.28em; }
 [hidden] { display: none !important; }
 .barre-outils select { width: auto; min-width: 200px; }
 .tableau-donnees td .bouton { min-height: 42px; margin: 2px 0; font-size: 15px; }

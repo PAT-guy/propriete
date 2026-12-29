@@ -4,6 +4,7 @@ const S = process.argv[3], R=path.join(__dirname,'..');
 const B='http://localhost:8123/'; let ok=0,ko=0; const t=(n,c,v)=>{(c?ok++:ko++);console.log((c?'OK  ':'FAIL ')+n+(c||v===undefined?'':' : '+JSON.stringify(v).slice(0,1500)));};
 const html=[...fs.readdirSync(R).filter(f=>f.endsWith('.html')),...fs.readdirSync(R+'/pages').map(f=>'pages/'+f)];
 const lire=(f)=>fs.readFileSync(R+'/'+f,'utf8');
+t('la règle autorise la base de config.js', lire('js/config.js').includes('VOTRE-PROJET') || html.every(f=>lire(f).includes('connect-src \'self\' '+lire('js/config.js').match(/CONFIG_SUPABASE_URL = "([^"]+)"/)[1]+' ')));
 t('règle de sécurité identique et stricte sur toutes les pages', new Set(html.map(f=>(lire(f).match(/Content-Security-Policy" content="([^"]+)"/)||[])[1])).size===1 && /script-src 'self';/.test(lire('index.html')));
 t('aucun code dans les pages', !html.some(f=>/<script>|<script [^>]*>\s*\S|\son[a-z]+="/.test(lire(f).replace(/<script src="[^"]+"><\/script>/g,''))));
 t('aucun fichier chargé ailleurs que sur le site', !html.some(f=>/(src|href)="https?:[^"]*\.(js|css)/.test(lire(f))));
@@ -39,7 +40,7 @@ const pages=['battues.html','chasse.html','parcelles.html','travaux.html','sauve
   for(const f of faire){ await p.evaluate(f).catch(()=>{}); await p.waitForTimeout(250); await verifier(nom+' '+f); }
   if(nom==='impression'){ const v=await p.evaluate(()=>{const s=[...document.querySelectorAll('select')].find(s=>[...s.options].some(o=>o.value==='mal')); if(!s) return false; s.value='mal'; s.dispatchEvent(new Event('change',{bubbles:true})); return true;}); await p.waitForTimeout(600); await verifier(u+' mise en page piégée '+v); if(/livret/.test(u)) t('mise en page piégée appliquée',v); }
   if(nom==='consultation'){ await p.evaluate(()=>{const s=document.querySelector('select'); s.selectedIndex=1; s.dispatchEvent(new Event('change',{bubbles:true}));}); await p.waitForTimeout(300); await verifier('consultation poste'); }
-  if(nom==='plan'+'-battue'){ for(const x of await p.$$('.pastille-traque')) { await x.click().catch(()=>{}); await p.waitForTimeout(200); await verifier('plan pastille'); } }
+  if(nom==='plan-battue'){ await p.evaluate(()=>fermerModale('modale-bibliotheque')); for(const x of await p.$$('.pastille-traque')) { await x.click({timeout:2000}).catch(()=>{}); await p.waitForTimeout(200); await verifier('plan pastille'); } }
  }
  t('aucun texte saisi ne devient du HTML', intrus.length===0, intrus);
  t('aucun code injecté exécuté', refus.filter(r=>/script/.test(r)).length===0, refus);

@@ -135,6 +135,14 @@ Page Chasse, onglet « Bilan de saison » : plan de chasse (attribution, prélev
 
 Page « Mon domaine » (bouton en haut à droite) : le nom et le blason remplacent le logo du site sur le livret, la fiche de gestion et le lien des chasseurs. Pour le lien, `schema.sql` doit avoir été relancé (fonction `identite_par_jeton`).
 
+## Sécurité des pages
+
+- Chaque page porte une règle `Content-Security-Policy` : seuls les scripts du site s'exécutent, et les données ne partent que vers la base Supabase et les services de l'IGN et des communes. **Changer de projet Supabase demande donc de remplacer son adresse dans `js/config.js` et dans l'en-tête de toutes les pages HTML.**
+- Pas de `onclick="…"` ni de `<script>` écrit dans une page : le navigateur les refuserait. Un bouton porte `data-clic="maFonction('valeur')"` (voir `js/actions.js`).
+- Tout texte saisi passe par `echapper()` avant d'entrer dans du HTML. `tests/securite.js` remplit la base de textes piégés et parcourt les pages.
+- Leaflet, Leaflet.draw et Supabase sont dans `bibliotheques/`, à une version fixe. Pour les mettre à jour, remplacer les fichiers par ceux du paquet npm.
+- `_headers` ne sert que chez Cloudflare Pages.
+
 ## Habillage
 
 `css/style.css` pose la structure, `css/terrain.css` l'habillage « Terrain » (chargé en dernier). Polices Barlow dans `css/polices/`, licence OFL. Le nom et le blason de « Mon domaine » s'affichent en tête des pages.

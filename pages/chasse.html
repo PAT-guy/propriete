@@ -45,7 +45,8 @@
 
     <!-- Onglet Plan de chasse -->
     <div class="panneau-onglet" id="onglet-plan">
-        <div class="barre-outils"><span class="espace"></span>
+        <div class="barre-outils"><select class="choix-saison" aria-label="Saison" onchange="changerSaison(this.value)"></select>
+            <span class="espace"></span>
             <button class="bouton bouton-secondaire" onclick="ouvrirCategories(rechargerGibier)">Gérer le gibier et les sonneries</button>
             <button class="bouton bouton-principal" onclick="ouvrirCreationPlan()">Nouvelle attribution</button>
         </div>
@@ -59,7 +60,8 @@
 
     <!-- Onglet Prélèvements -->
     <div class="panneau-onglet" id="onglet-prelevements">
-        <div class="barre-outils"><span class="espace"></span>
+        <div class="barre-outils"><select class="choix-saison" aria-label="Saison" onchange="changerSaison(this.value)"></select>
+            <span class="espace"></span>
             <button class="bouton bouton-principal" onclick="ouvrirCreationPrelevement()">Nouveau prélèvement</button>
         </div>
         <div class="carte">
@@ -113,7 +115,7 @@
 <!-- Modale Plan de chasse -->
 <div class="fond-modale" id="modale-plan">
     <div class="boite-modale">
-        <h2>Attribution</h2>
+        <h2 id="titre-modale-plan">Attribution</h2>
         <div id="message-modale-plan"></div>
         <form id="formulaire-plan">
             <label class="etiquette">Saison *</label><input type="text" id="champ-saison-plan" required>
@@ -130,7 +132,7 @@
 <!-- Modale Prélèvement -->
 <div class="fond-modale" id="modale-prelevement">
     <div class="boite-modale">
-        <h2>Prélèvement</h2>
+        <h2 id="titre-modale-prelevement">Prélèvement</h2>
         <div id="message-modale-prelevement"></div>
         <form id="formulaire-prelevement">
             <div class="ligne-champs">
@@ -139,7 +141,10 @@
             </div>
             <label class="etiquette">Gibier *</label><select id="champ-espece-prelevement" required></select>
             <label class="etiquette">Chasseur</label><select id="champ-chasseur-prelevement"></select>
-            <label class="etiquette">Battue</label><select id="champ-battue-prelevement"></select>
+            <div class="ligne-champs">
+                <div><label class="etiquette">Battue</label><select id="champ-battue-prelevement"></select></div>
+                <div><label class="etiquette">Poste</label><input type="text" id="champ-poste-prelevement"></div>
+            </div>
             <div class="ligne-champs">
                 <div>
                     <label class="etiquette">Sexe</label>
@@ -149,6 +154,7 @@
                 </div>
                 <div><label class="etiquette">Poids (kg)</label><input type="number" step="0.1" min="0" id="champ-poids-prelevement"></div>
             </div>
+            <label class="etiquette">Précision, commentaire</label><input type="text" id="champ-commentaire-prelevement">
             <div class="actions-modale">
                 <button type="button" class="bouton bouton-secondaire" onclick="fermerModale('modale-prelevement')">Annuler</button>
                 <button type="submit" class="bouton bouton-principal">Enregistrer</button>
@@ -162,6 +168,7 @@
 <script src="../js/mode-demo.js"></script>
 <script src="../js/supabase-client.js"></script>
 <script src="../js/auth.js"></script>
+<script src="../js/suivi.js"></script>
 <script src="../js/modales.js"></script>
 <script src="../js/onglets.js"></script>
 <script src="../js/categories.js"></script>

@@ -40,6 +40,7 @@
     </div>
 
     <div id="carte-parcelles" class="conteneur-carte"></div>
+    <div id="legende-peuplements" class="legende-peuplements"></div>
 
     <div class="barre-outils" style="margin-top:18px;">
         <input type="text" id="champ-recherche" placeholder="Rechercher une parcelle...">
@@ -52,6 +53,7 @@
             </thead>
             <tbody id="corps-tableau-parcelles"></tbody>
         </table>
+        <p id="total-parcelles" style="margin:12px 0 0; font-weight:600;"></p>
     </div>
 
     <div class="carte" id="panneau-detail" style="display:none;">
@@ -71,6 +73,7 @@
             <thead><tr><th>Essence</th><th>Surface</th><th>Âge moyen</th><th></th></tr></thead>
             <tbody id="corps-tableau-essences"></tbody>
         </table>
+        <div id="historique-parcelle"></div>
     </div>
 </main>
 
@@ -140,7 +143,8 @@
             <div class="ligne-champs">
                 <div>
                     <label class="etiquette">Type de peuplement</label>
-                    <input type="text" id="champ-peuplement-parcelle">
+                    <input type="text" id="champ-peuplement-parcelle" list="liste-peuplements">
+                    <datalist id="liste-peuplements"></datalist>
                 </div>
                 <div>
                     <label class="etiquette">Date d'acquisition</label>
@@ -190,6 +194,7 @@
 <script src="../js/mode-demo.js"></script>
 <script src="../js/supabase-client.js"></script>
 <script src="../js/auth.js"></script>
+<script src="../js/suivi.js"></script>
 <script src="../js/modales.js"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.js"></script>

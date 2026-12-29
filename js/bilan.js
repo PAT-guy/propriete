@@ -5,12 +5,6 @@
 
 let donneesBilan = null;
 
-/** La saison va du 1er juillet au 30 juin. */
-function saisonDeDate(dateISO) {
-    const [a, m] = String(dateISO).split("-").map(Number);
-    return m >= 7 ? `${a}-${a + 1}` : `${a - 1}-${a}`;
-}
-
 async function chargerBilan() {
     const tout = async (table) => (await clientSupabase.from(table).select()).data || [];
     const [prelevements, plans, battues, participants, traques] = await Promise.all(

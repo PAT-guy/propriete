@@ -9,6 +9,10 @@ let battuesCache = [];
 
 let chasseurEnEditionId = null;
 let planEnEditionId = null;
+let prelevementEnEditionId = null;
+let plansCache = [];
+let prelevementsCache = [];
+let saisonChoisie = null;   // "" : toutes les saisons
 
 (async () => {
     const estConnecte = await protegerPage();
@@ -19,18 +23,20 @@ let planEnEditionId = null;
     await chargerChasseurs();
     await chargerCategories();
     await chargerEspeces();
-    await chargerPlan();
+    saisonChoisie = saisonCourante();
     await chargerBattuesPourSelect();
-    await chargerPrelevements();
+    await rechargerPlanEtPrelevements();
 
     document.getElementById("formulaire-chasseur").addEventListener("submit", enregistrerChasseur);
     document.getElementById("formulaire-plan").addEventListener("submit", enregistrerPlan);
     document.getElementById("formulaire-prelevement").addEventListener("submit", enregistrerPrelevement);
+    document.getElementById("champ-date-prelevement").addEventListener("change", (e) => {
+        if (e.target.value) document.getElementById("champ-saison-prelevement").value = saisonDeDate(e.target.value);
+    });
 })();
 
 function onChangementOnglet(idOnglet) {
-    if (idOnglet === "onglet-plan") chargerPlan();
-    if (idOnglet === "onglet-prelevements") chargerPrelevements();
+    if (idOnglet === "onglet-plan" || idOnglet === "onglet-prelevements") rechargerPlanEtPrelevements();
     if (idOnglet === "onglet-bilan") chargerBilan();
 }
 
@@ -39,9 +45,7 @@ function nomAffichePersonne(personne) {
 }
 
 function saisonCourante() {
-    const aujourdhui = new Date();
-    const annee = aujourdhui.getFullYear();
-    return aujourdhui.getMonth() + 1 >= 7 ? `${annee}-${annee + 1}` : `${annee - 1}-${annee}`;
+    return saisonDeDate(aujourdhuiISO());
 }
 
 // ----------------------------------------------------------------------------
@@ -50,7 +54,7 @@ function saisonCourante() {
 
 async function chargerChasseurs() {
     const { data } = await clientSupabase.from("chasseurs").select().order("nom");
-    chasseursCache = data || [];
+    chasseursCache = (data || []).sort((a, b) => !!b.actif - !!a.actif);   // les inactifs à la fin
     remplirTableauChasseurs();
 }
 
@@ -89,6 +93,8 @@ function etatAssuranceChasseur(chasseur) {
     const assureur = chasseur.assurance_assureur ? `${echapper(chasseur.assurance_assureur)}, ` : "";
     return fin < new Date()
         ? `<span style="color:#a3442f; font-weight:600;">${assureur}expirée le ${dateFormatee}</span>`
+        : chasseur.assurance_validite <= dansJoursISO(30)
+        ? `<span style="color:#8a5a00; font-weight:600;">${assureur}expire bientôt, le ${dateFormatee}</span>`
         : `${assureur}jusqu'au ${dateFormatee}`;
 }
 
@@ -137,18 +143,34 @@ async function enregistrerChasseur(evenement) {
         assurance_validite: document.getElementById("champ-validite-assurance-chasseur").value || null,
         actif: document.getElementById("champ-actif-chasseur").checked,
     };
-    if (chasseurEnEditionId) {
-        await clientSupabase.from("chasseurs").update(valeurs).eq("id", chasseurEnEditionId);
-    } else {
-        await clientSupabase.from("chasseurs").insert(valeurs);
-    }
+    if (!await ecrireLigne("chasseurs", valeurs, chasseurEnEditionId)) return;
     fermerModale("modale-chasseur");
     await chargerChasseurs();
 }
 
+/** Un chasseur qui a déjà participé devient inactif : le supprimer l'effacerait aussi des battues passées. */
 async function supprimerChasseur(id) {
-    if (!confirm("Supprimer ce chasseur ?")) return;
-    await clientSupabase.from("chasseurs").delete().eq("id", id);
+    const chasseur = chasseursCache.find((c) => c.id === id);
+    if (!chasseur) return;
+    const nom = nomAffichePersonne(chasseur);
+    const [participations, prises, postes] = await Promise.all(["participants_battue", "prelevements", "postes_traque"]
+        .map((table) => clientSupabase.from(table).select().eq("chasseur_id", id)));
+    if (participations.error || prises.error || postes.error) {
+        alert("Suppression annulée : impossible de vérifier ses battues passées. Réessaie avec du réseau.");
+        return;
+    }
+    const traces = [participations.data.length && accorder(participations.data.length, "battue"),
+        prises.data.length && accorder(prises.data.length, "prélèvement"),
+        postes.data.length && accorder(postes.data.length, "poste")].filter(Boolean).join(", ");
+    if (traces && chasseur.actif) {
+        if (!confirm(`${nom} figure déjà dans l'historique (${traces}).\n\nOK : le rendre inactif. Il n'est plus proposé, l'historique reste complet.`)) return;
+        await clientSupabase.from("chasseurs").update({ actif: false }).eq("id", id);
+    } else {
+        if (!confirm(traces
+            ? `Supprimer définitivement ${nom} ? Son nom disparaîtra aussi de l'historique (${traces}).`
+            : `Supprimer ${nom} ?`)) return;
+        await clientSupabase.from("chasseurs").delete().eq("id", id);
+    }
     await chargerChasseurs();
 }
 
@@ -172,23 +194,52 @@ function remplirSelectsGibier() {
 /** Après la gestion du gibier : met à jour les listes et les tableaux. */
 async function rechargerGibier() {
     remplirSelectsGibier();
-    await chargerPlan();
-    await chargerPrelevements();
+    await rechargerPlanEtPrelevements();
 }
 
-async function chargerPlan() {
-    const { data: plans } = await clientSupabase.from("plans_chasse").select().order("saison", { ascending: false });
-    const { data: prelevements } = await clientSupabase.from("prelevements").select();
+/** Lit les attributions et les prélèvements, puis affiche ceux de la saison choisie. */
+async function rechargerPlanEtPrelevements() {
+    const [plans, prelevements] = await Promise.all([
+        clientSupabase.from("plans_chasse").select().order("saison", { ascending: false }),
+        clientSupabase.from("prelevements").select().order("date_prelevement", { ascending: false }),
+    ]);
+    plansCache = plans.data || [];
+    prelevementsCache = prelevements.data || [];
+    changerSaison(saisonChoisie);
+}
+
+function changerSaison(saison) {
+    saisonChoisie = saison;
+    const saisons = [...new Set([saisonCourante(), saison, ...plansCache.map((p) => p.saison), ...prelevementsCache.map((p) => p.saison)])]
+        .filter(Boolean).sort().reverse();
+    document.querySelectorAll(".choix-saison").forEach((liste) => {
+        liste.innerHTML = saisons.map((s) => `<option value="${echapper(s)}">Saison ${echapper(s)}</option>`).join("") + '<option value="">Toutes les saisons</option>';
+        liste.value = saison;
+    });
+    afficherPlan();
+    afficherPrelevements();
+}
+
+/** Après un enregistrement : la ligne doit être visible, même si elle est d'une autre saison que celle affichée. */
+async function montrerSaison(saison) {
+    if (saisonChoisie && saisonChoisie !== saison) saisonChoisie = saison;
+    await rechargerPlanEtPrelevements();
+}
+
+const deLaSaison = (ligne) => !saisonChoisie || ligne.saison === saisonChoisie;
+
+function afficherPlan() {
+    const plans = plansCache.filter(deLaSaison);
 
     const corps = document.getElementById("corps-tableau-plan");
-    if (!plans || plans.length === 0) {
-        corps.innerHTML = `<tr><td colspan="5" style="text-align:center; color:#888;">Aucune attribution</td></tr>`;
+    if (plans.length === 0) {
+        corps.innerHTML = `<tr><td colspan="5" style="text-align:center; color:#888;">Aucune attribution${saisonChoisie ? " pour cette saison" : ""}</td></tr>`;
         return;
     }
 
     corps.innerHTML = plans.map((plan) => {
-        const realise = (prelevements || []).filter((p) => prelevementCompte(p, plan)).length;
-        const depasse = plan.attribution && realise >= plan.attribution;
+        const realise = prelevementsCache.filter((p) => prelevementCompte(p, plan)).length;
+        const depasse = realise > 0 && realise >= (plan.attribution || 0);
         return `
             <tr>
                 <td data-etiquette="Saison">${echapper(plan.saison)}</td>
@@ -197,6 +248,7 @@ async function chargerPlan() {
                 <td data-etiquette="Réalisé" style="${depasse ? "color:#a3442f; font-weight:600;" : ""}">${realise} / ${plan.attribution}</td>
                 <td data-etiquette="">
                     ${boutonConvertir(plan)}
+                    <button class="bouton bouton-secondaire" style="padding:4px 8px;" onclick="ouvrirModificationPlan('${plan.id}')">Modifier</button>
                     <button class="bouton bouton-danger" style="padding:4px 8px;" onclick="supprimerPlan('${plan.id}')">Supprimer</button>
                 </td>
             </tr>
@@ -204,35 +256,62 @@ async function chargerPlan() {
     }).join("");
 }
 
+/** Une ancienne ligne, saisie par espèce, garde son espèce tant qu'on ne lui choisit pas de catégorie. */
+function choisirGibier(idListe, ligne) {
+    const ancienne = ligne && !ligne.categorie_id;
+    document.getElementById(idListe).innerHTML =
+        (ancienne ? `<option value="ancienne">${echapper(nomGibierDe(ligne, categoriesCache, especesCache))} (ancienne saisie par espèce)</option>` : "")
+        + optionsCategories(ligne && ligne.categorie_id);
+}
+
+function lireGibier(idListe) {
+    const categorie = document.getElementById(idListe).value;
+    return categorie && categorie !== "ancienne" ? { categorie_id: categorie, espece_id: null } : {};
+}
+
 function ouvrirCreationPlan() {
-    planEnEditionId = null;
+    ouvrirPlan(null);
+}
+
+function ouvrirModificationPlan(id) {
+    const plan = plansCache.find((p) => p.id === id);
+    if (plan) ouvrirPlan(plan);
+}
+
+function ouvrirPlan(plan) {
+    planEnEditionId = plan ? plan.id : null;
     document.getElementById("formulaire-plan").reset();
-    document.getElementById("champ-saison-plan").value = saisonCourante();
+    document.getElementById("titre-modale-plan").textContent = plan ? "Modifier l'attribution" : "Nouvelle attribution";
+    choisirGibier("champ-espece-plan", plan);
+    document.getElementById("champ-saison-plan").value = plan ? plan.saison : saisonChoisie || saisonCourante();
+    if (plan) document.getElementById("champ-attribution-plan").value = plan.attribution || 0;
     document.getElementById("message-modale-plan").innerHTML = "";
     ouvrirModale("modale-plan");
 }
 
 async function enregistrerPlan(evenement) {
     evenement.preventDefault();
+    const message = document.getElementById("message-modale-plan");
     const saison = document.getElementById("champ-saison-plan").value.trim();
     if (!saison) {
-        document.getElementById("message-modale-plan").innerHTML = '<div class="message-alerte">La saison est obligatoire.</div>';
+        message.innerHTML = '<div class="message-alerte">La saison est obligatoire.</div>';
         return;
     }
-    await clientSupabase.from("plans_chasse").insert({
-        saison,
-        categorie_id: document.getElementById("champ-espece-plan").value || null,
-        attribution: parseInt(document.getElementById("champ-attribution-plan").value) || 0,
-    });
+    const gibier = lireGibier("champ-espece-plan");
+    if (gibier.categorie_id && plansCache.some((p) => p.id !== planEnEditionId && p.saison === saison && p.categorie_id === gibier.categorie_id)) {
+        message.innerHTML = '<div class="message-alerte">Ce gibier a déjà une attribution pour cette saison : modifie-la plutôt que d\'en ajouter une.</div>';
+        return;
+    }
+    const valeurs = { saison, ...gibier, attribution: parseInt(document.getElementById("champ-attribution-plan").value) || 0 };
+    if (!await ecrireLigne("plans_chasse", valeurs, planEnEditionId)) return;
     fermerModale("modale-plan");
-    await chargerPlan();
+    await montrerSaison(saison);
 }
 
 async function supprimerPrelevement(id) {
     if (!confirm("Supprimer ce prélèvement ?")) return;
     await clientSupabase.from("prelevements").delete().eq("id", id);
-    await chargerPrelevements();
-    await chargerPlan();
+    await rechargerPlanEtPrelevements();
 }
 
 /** Ancienne attribution saisie par espèce : la rattache à la catégorie de même nom, si elle existe. */
@@ -243,13 +322,13 @@ async function convertirPlan(id) {
     const categorie = espece && categoriesCache.find((c) => c.nom.toLowerCase() === espece.nom.toLowerCase());
     if (!categorie) return;
     await clientSupabase.from("plans_chasse").update({ categorie_id: categorie.id, espece_id: null }).eq("id", id);
-    await chargerPlan();
+    await rechargerPlanEtPrelevements();
 }
 
 async function supprimerPlan(id) {
     if (!confirm("Supprimer cette attribution ?")) return;
     await clientSupabase.from("plans_chasse").delete().eq("id", id);
-    await chargerPlan();
+    await rechargerPlanEtPrelevements();
 }
 
 async function chargerBattuesPourSelect() {
@@ -263,13 +342,12 @@ async function chargerBattuesPourSelect() {
 // Prélèvements
 // ----------------------------------------------------------------------------
 
-async function chargerPrelevements() {
-    const { data } = await clientSupabase.from("prelevements").select().order("date_prelevement", { ascending: false });
-    const prelevements = data || [];
+function afficherPrelevements() {
+    const prelevements = prelevementsCache.filter(deLaSaison);
 
     const corps = document.getElementById("corps-tableau-prelevements");
     if (prelevements.length === 0) {
-        corps.innerHTML = `<tr><td colspan="7" style="text-align:center; color:#888;">Aucun prélèvement</td></tr>`;
+        corps.innerHTML = `<tr><td colspan="7" style="text-align:center; color:#888;">Aucun prélèvement${saisonChoisie ? " pour cette saison" : ""}</td></tr>`;
         return;
     }
 
@@ -284,6 +362,7 @@ async function chargerPrelevements() {
                 <td data-etiquette="Sexe">${echapper(p.sexe)}</td>
                 <td data-etiquette="Poids">${p.poids_kg ? p.poids_kg.toFixed(1) + " kg" : ""}</td>
                 <td data-etiquette="">
+                    <button class="bouton bouton-secondaire" style="padding:4px 8px;" onclick="ouvrirModificationPrelevement('${p.id}')">Modifier</button>
                     <button class="bouton bouton-danger" style="padding:4px 8px;" onclick="supprimerPrelevement('${p.id}')">Supprimer</button>
                 </td>
             </tr>
@@ -292,41 +371,67 @@ async function chargerPrelevements() {
 }
 
 function ouvrirCreationPrelevement() {
+    ouvrirPrelevement(null);
+}
+
+function ouvrirModificationPrelevement(id) {
+    const prelevement = prelevementsCache.find((p) => p.id === id);
+    if (prelevement) ouvrirPrelevement(prelevement);
+}
+
+function ouvrirPrelevement(p) {
+    prelevementEnEditionId = p ? p.id : null;
+    const champ = (nom) => document.getElementById(`champ-${nom}-prelevement`);
     document.getElementById("formulaire-prelevement").reset();
-    document.getElementById("champ-saison-prelevement").value = saisonCourante();
+    document.getElementById("titre-modale-prelevement").textContent = p ? "Modifier le prélèvement" : "Nouveau prélèvement";
     document.getElementById("message-modale-prelevement").innerHTML = "";
+    choisirGibier("champ-espece-prelevement", p);
 
-    const optionsChasseurs = '<option value="">Non précisé</option>' +
-        chasseursCache.map((c) => `<option value="${c.id}">${echapper(nomAffichePersonne(c))}</option>`).join("");
-    document.getElementById("champ-chasseur-prelevement").innerHTML = optionsChasseurs;
+    champ("chasseur").innerHTML = '<option value="">Non précisé</option>' +
+        chasseursCache.filter((c) => c.actif || (p && c.id === p.chasseur_id))
+            .map((c) => `<option value="${c.id}">${echapper(nomAffichePersonne(c))}</option>`).join("");
+    champ("battue").innerHTML = '<option value="">Hors battue</option>' +
+        battuesCache.map((b) => `<option value="${b.id}">${dateFrancaise(b.date_battue)}${b.secteur ? ", " + echapper(b.secteur) : ""}</option>`).join("");
 
-    const optionsBattues = '<option value="">Hors battue</option>' +
-        battuesCache.map((b) => `<option value="${b.id}">${new Date(b.date_battue + "T00:00:00").toLocaleDateString("fr-FR")}${b.secteur ? ", " + echapper(b.secteur) : ""}</option>`).join("");
-    document.getElementById("champ-battue-prelevement").innerHTML = optionsBattues;
-
+    champ("date").value = p ? p.date_prelevement : aujourdhuiISO();
+    champ("saison").value = p ? p.saison : saisonCourante();
+    if (p) {
+        champ("chasseur").value = p.chasseur_id || "";
+        champ("battue").value = p.battue_id || "";
+        champ("poste").value = p.poste || "";
+        champ("sexe").value = p.sexe || "Indéterminé";
+        champ("poids").value = p.poids_kg ?? "";
+        champ("commentaire").value = p.commentaire || "";
+    }
     ouvrirModale("modale-prelevement");
 }
 
 async function enregistrerPrelevement(evenement) {
     evenement.preventDefault();
-    const saison = document.getElementById("champ-saison-prelevement").value.trim();
-    const date = document.getElementById("champ-date-prelevement").value;
+    const champ = (nom) => document.getElementById(`champ-${nom}-prelevement`);
+    const saison = champ("saison").value.trim();
+    const date = champ("date").value;
     if (!saison || !date) {
         document.getElementById("message-modale-prelevement").innerHTML = '<div class="message-alerte">La date et la saison sont obligatoires.</div>';
         return;
     }
-    await clientSupabase.from("prelevements").insert({
+    const valeurs = {
         date_prelevement: date,
         saison,
-        categorie_id: document.getElementById("champ-espece-prelevement").value || null,
-        chasseur_id: document.getElementById("champ-chasseur-prelevement").value || null,
-        battue_id: document.getElementById("champ-battue-prelevement").value || null,
-        sexe: document.getElementById("champ-sexe-prelevement").value,
-        poids_kg: parseFloat(document.getElementById("champ-poids-prelevement").value) || null,
-    });
+        ...lireGibier("champ-espece-prelevement"),
+        chasseur_id: champ("chasseur").value || null,
+        battue_id: champ("battue").value || null,
+        poste: champ("poste").value.trim() || null,
+        sexe: champ("sexe").value,
+        poids_kg: nombreOuNull("champ-poids-prelevement"),
+        commentaire: champ("commentaire").value.trim() || null,
+    };
+    // La traque appartient à la battue : si la battue change, l'ancienne traque n'a plus de sens.
+    const avant = prelevementsCache.find((p) => p.id === prelevementEnEditionId);
+    if (avant && avant.battue_id !== valeurs.battue_id) valeurs.traque_id = null;
+    if (!await ecrireLigne("prelevements", valeurs, prelevementEnEditionId)) return;
     fermerModale("modale-prelevement");
-    await chargerPrelevements();
-    await chargerPlan();
+    await montrerSaison(saison);
 }
 
 /** Mention des attributions anciennes (saisies par espèce, avant les catégories) : leur réalisé ne compte que les anciens prélèvements. */

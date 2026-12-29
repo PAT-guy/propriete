@@ -977,7 +977,7 @@ function redessinerPanneau() {
                     <span class="libelle">${echapper(libelleItem(categorie, item))}</span>
                     ${categorie === "poste" || item.type === "poste_mouvant" ? `<select onclick="event.stopPropagation()" onchange="affecterChasseur('${item.cle}', this.value)">
                         <option value="">Chasseur</option>
-                        ${chasseursCache.filter((c) => c.actif).map((c) => `<option value="${c.id}" ${item.chasseur_id === c.id ? "selected" : ""}>${echapper(nomAffichePersonne(c))}</option>`).join("")}
+                        ${chasseursCache.filter((c) => c.actif || c.id === item.chasseur_id).map((c) => `<option value="${c.id}" ${item.chasseur_id === c.id ? "selected" : ""}>${echapper(nomAffichePersonne(c))}</option>`).join("")}
                     </select>` : ""}
                 </div>`).join("")}
         </div>

@@ -19,6 +19,8 @@ let modelesCache = [];
 let participantsCache = [];
 let traquesCache = [];
 let postesTraqueCache = [];
+let chantiersCache = [];
+let prestatairesCache = [];
 
 let battueEnEditionId = null;
 let editionEstModele = false;
@@ -72,13 +74,15 @@ function formaterDate(dateISO, longue) {
 
 async function chargerTout() {
     await chargerCategories();
-    const [battues, chasseurs, parcelles, participants, traques, postes] = await Promise.all([
+    const [battues, chasseurs, parcelles, participants, traques, postes, chantiers, prestataires] = await Promise.all([
         clientSupabase.from("battues").select(),
         clientSupabase.from("chasseurs").select().order("nom"),
         clientSupabase.from("parcelles").select().order("nom"),
         clientSupabase.from("participants_battue").select(),
         clientSupabase.from("traques").select(),
         clientSupabase.from("postes_traque").select(),
+        clientSupabase.from("chantiers").select(),
+        clientSupabase.from("prestataires").select(),
     ]);
     const toutes = battues.data || [];
     modelesCache = toutes.filter((b) => b.est_modele).sort((a, b) => (a.nom_modele || "").localeCompare(b.nom_modele || "", "fr"));
@@ -88,6 +92,8 @@ async function chargerTout() {
     participantsCache = participants.data || [];
     traquesCache = traques.data || [];
     postesTraqueCache = postes.data || [];
+    chantiersCache = chantiers.data || [];
+    prestatairesCache = prestataires.data || [];
 
     afficherProchaine();
     afficherModeles();
@@ -124,6 +130,21 @@ function participantsDe(idBattue) {
         .filter((p) => p.battue_id === idBattue)
         .map((p) => chasseursCache.find((c) => c.id === p.chasseur_id))
         .filter(Boolean);
+}
+
+/** Ce qu'il faut régler avant cette battue : chantier sur une parcelle chassée, assurance périmée ce jour-là. */
+function alertesBattue(b) {
+    const alertes = chantiersPendantBattue(b, { chantiers: chantiersCache, traques: traquesCache, postes: postesTraqueCache, parcelles: parcellesCache })
+        .map(({ chantier, parcelles }) => {
+            const entreprise = prestatairesCache.find((p) => p.id === chantier.prestataire_id);
+            return `<strong>Chantier ce jour-là</strong> sur ${echapper(parcelles.map((p) => p.nom).join(", "))} : « ${echapper(chantier.titre)} »`
+                + (entreprise ? `. Prévenir ${echapper(entreprise.nom)}${entreprise.telephone ? ", " + echapper(entreprise.telephone) : ""}` : "") + ".";
+        });
+    const presents = [...new Set([...participantsDe(b.id), chasseursCache.find((c) => c.id === b.responsable_id)].filter(Boolean))];
+    const noms = (liste) => echapper(liste.map(nomAffichePersonne).join(", "));
+    const perimees = presents.filter((c) => c.assurance_validite && c.assurance_validite < b.date_battue);
+    if (perimees.length) alertes.push(`<strong>Assurance expirée</strong> le jour de la battue : ${noms(perimees)}.`);
+    return alertes.length ? `<ul class="alertes-battue">${alertes.map((a) => `<li>${a}</li>`).join("")}</ul>` : "";
 }
 
 /** Mêmes actions, mêmes mots, partout où une battue apparaît. Le jour J, la saisie passe devant. */
@@ -167,6 +188,7 @@ function afficherProchaine() {
             <div style="font-size:13px; margin-bottom:10px;">
                 <strong>${accorder(participants.length, "participant")}</strong>${participants.length ? " : " + echapper(participants.map(nomAffichePersonne).join(", ")) : ""}
             </div>
+            ${alertesBattue(b)}
             <div class="actions-battue">${actionsBattue(b, jours <= 0)}</div>
         </div>`;
 }
@@ -201,7 +223,7 @@ function ligneBattue(b) {
     return `
         <tr>
             <td data-etiquette="Date">${formaterDate(b.date_battue)}</td>
-            <td data-etiquette="Secteur">${echapper(b.secteur)}</td>
+            <td data-etiquette="Secteur">${echapper(b.secteur)}${b.date_battue >= aujourdhuiISO() ? alertesBattue(b) : ""}</td>
             <td data-etiquette="Responsable">${responsable ? echapper(nomAffichePersonne(responsable)) : ""}</td>
             <td data-etiquette="Participants">${participantsDe(b.id).length}</td>
             <td data-etiquette="Traques">${nbTraquesDe(b.id)}</td>
@@ -307,7 +329,7 @@ async function enregistrerCommeModele(id) {
 // Formulaire battue / modèle
 // ----------------------------------------------------------------------------
 
-function preparerFormulaire(estModele) {
+function preparerFormulaire(estModele, idResponsable) {
     editionEstModele = estModele;
     document.getElementById("message-modale-battue").innerHTML = "";
     document.getElementById("ligne-nom-modele").style.display = estModele ? "" : "none";
@@ -317,12 +339,13 @@ function preparerFormulaire(estModele) {
     document.getElementById("champ-parcelle-battue").innerHTML = '<option value="">Non précisé</option>' +
         parcellesCache.map((p) => `<option value="${p.id}">${echapper(p.nom)}</option>`).join("");
     document.getElementById("champ-responsable-battue").innerHTML = '<option value="">Non précisé</option>' +
-        chasseursCache.filter((c) => c.actif).map((c) => `<option value="${c.id}">${echapper(nomAffichePersonne(c))}</option>`).join("");
+        chasseursCache.filter((c) => c.actif || c.id === idResponsable).map((c) => `<option value="${c.id}">${echapper(nomAffichePersonne(c))}</option>`).join("");
 }
 
 function remplirListeParticipantsCochables(idsCoches) {
     const zone = document.getElementById("liste-participants-cochables");
-    const actifs = chasseursCache.filter((c) => c.actif);
+    // Un chasseur devenu inactif reste listé là où il a participé : sinon l'enregistrement le retirerait.
+    const actifs = chasseursCache.filter((c) => c.actif || idsCoches.includes(c.id));
     if (actifs.length === 0) {
         zone.innerHTML = '<em style="color:#888;">Aucun chasseur actif. Ajoute des chasseurs dans la page Chasse.</em>';
         return;
@@ -363,7 +386,7 @@ async function ouvrirModificationBattue(id) {
     const battue = [...battuesCache, ...modelesCache].find((b) => b.id === id);
     if (!battue) return;
     battueEnEditionId = id;
-    preparerFormulaire(!!battue.est_modele);
+    preparerFormulaire(!!battue.est_modele, battue.responsable_id);
     document.getElementById("titre-modale-battue").textContent = battue.est_modele ? "Modifier le modèle" : "Modifier la battue";
     document.getElementById("champ-nom-modele").value = battue.nom_modele || "";
     document.getElementById("champ-date-battue").value = battue.date_battue || "";

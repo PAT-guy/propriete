@@ -6,6 +6,7 @@
 let prestatairesCache = [];
 let parcellesPourChantierCache = [];
 let chantiersCache = [];
+let chasseCache = { battues: [], traques: [], postes: [] };
 
 let carteChantier = null;
 let couchePointsChantier = null;
@@ -22,12 +23,16 @@ let prestataireEnEditionId = null;
 
     await chargerPrestataires();
     await chargerParcellesPourChantier();
+    await chargerBattuesAVenir();
     await chargerChantiers();
 
     document.getElementById("formulaire-chantier").addEventListener("submit", enregistrerChantier);
     document.getElementById("formulaire-prestataire").addEventListener("submit", enregistrerPrestataire);
-    document.getElementById("champ-filtre-statut").addEventListener("change", chargerChantiers);
+    document.getElementById("champ-filtre-statut").addEventListener("change", afficherChantiers);
     document.getElementById("champ-parcelle-chantier").addEventListener("change", afficherContourParcelleChantier);
+
+    const demande = new URLSearchParams(window.location.search).get("chantier");
+    if (demande) ouvrirModificationChantier(demande);
 })();
 
 function onChangementOnglet(idOnglet) {
@@ -106,11 +111,7 @@ async function enregistrerPrestataire(evenement) {
         contact: document.getElementById("champ-contact-prestataire").value.trim() || null,
         telephone: document.getElementById("champ-telephone-prestataire").value.trim() || null,
     };
-    if (prestataireEnEditionId) {
-        await clientSupabase.from("prestataires").update(valeurs).eq("id", prestataireEnEditionId);
-    } else {
-        await clientSupabase.from("prestataires").insert(valeurs);
-    }
+    if (!await ecrireLigne("prestataires", valeurs, prestataireEnEditionId)) return;
     fermerModale("modale-prestataire");
     await chargerPrestataires();
 }
@@ -182,28 +183,69 @@ function afficherContourParcelleChantier() {
 // Chantiers
 // ----------------------------------------------------------------------------
 
-async function chargerChantiers() {
-    let requete = clientSupabase.from("chantiers").select().order("date_debut", { ascending: false });
-    const statutFiltre = document.getElementById("champ-filtre-statut").value;
-    if (statutFiltre) requete = requete.eq("statut", statutFiltre);
-    const { data } = await requete;
-    chantiersCache = data || [];
+async function chargerBattuesAVenir() {
+    const lire = async (table) => (await clientSupabase.from(table).select()).data || [];
+    const [battues, traques, postes] = await Promise.all(["battues", "traques", "postes_traque"].map(lire));
+    chasseCache = { battues: battues.filter((b) => !b.est_modele && b.date_battue && b.date_battue >= aujourdhuiISO())
+        .sort((a, b) => a.date_battue.localeCompare(b.date_battue)), traques, postes };
+}
 
+/** En retard d'abord, puis en cours, puis planifiés du plus proche au plus lointain, enfin les terminés récents. */
+function trierChantiers(chantiers) {
+    const rang = (c) => (retardChantier(c) ? 0 : { "En cours": 1, "Planifié": 2, "Terminé": 3 }[c.statut] || 4);
+    const debut = (c) => c.date_debut || "";
+    return [...chantiers].sort((a, b) => rang(a) - rang(b)
+        || (rang(a) < 3 ? (debut(a) || "9999").localeCompare(debut(b) || "9999") : debut(b).localeCompare(debut(a))));
+}
+
+async function chargerChantiers() {
+    const { data } = await clientSupabase.from("chantiers").select();
+    chantiersCache = trierChantiers(data || []);
+    afficherChantiers();
+    afficherCouts();
+}
+
+/** Coûts de chaque année, d'après la fin du chantier, à défaut son début. Les chantiers annulés ne comptent pas. */
+function afficherCouts() {
+    const annees = new Map();
+    chantiersCache.filter((c) => c.statut !== "Annulé").forEach((c) => {
+        const annee = String(c.date_fin_reelle || c.date_debut || c.date_fin_prevue || "").slice(0, 4) || "Sans date";
+        const a = annees.get(annee) || { nombre: 0, prevu: 0, reel: 0 };
+        a.nombre += 1;
+        a.prevu += Number(c.cout_estime) || 0;
+        a.reel += Number(c.cout_reel) || 0;
+        annees.set(annee, a);
+    });
+    const lignes = [...annees].sort(([a], [b]) => (a === "Sans date") - (b === "Sans date") || b.localeCompare(a));
+    document.getElementById("couts-travaux").innerHTML = lignes.length ? `
+        <div class="carte" style="margin-top:14px;"><h2 style="font-size:20px; margin-top:0;">Coûts par année</h2>
+        <table class="tableau-donnees"><thead><tr><th>Année</th><th>Chantiers</th><th>Prévu</th><th>Dépensé</th></tr></thead><tbody>
+        ${lignes.map(([annee, a]) => `<tr><td data-etiquette="Année"><strong>${annee}</strong></td><td data-etiquette="Chantiers">${a.nombre}</td>
+            <td data-etiquette="Prévu">${euros(a.prevu)}</td><td data-etiquette="Dépensé">${euros(a.reel)}</td></tr>`).join("")}
+        </tbody></table></div>` : "";
+}
+
+function afficherChantiers() {
+    const statutFiltre = document.getElementById("champ-filtre-statut").value;
+    const visibles = chantiersCache.filter((c) => !statutFiltre || c.statut === statutFiltre);
     const corps = document.getElementById("corps-tableau-chantiers");
-    if (chantiersCache.length === 0) {
+    if (visibles.length === 0) {
         corps.innerHTML = `<tr><td colspan="7" style="text-align:center; color:#888;">Aucun chantier</td></tr>`;
         return;
     }
 
-    corps.innerHTML = chantiersCache.map((chantier) => {
+    corps.innerHTML = visibles.map((chantier) => {
         const parcelle = parcellesPourChantierCache.find((p) => p.id === chantier.parcelle_id);
-        const debut = chantier.date_debut ? new Date(chantier.date_debut).toLocaleDateString("fr-FR") : "";
-        const cout = chantier.cout_reel ? chantier.cout_reel.toFixed(2) + " €" : "";
+        const debut = dateFrancaise(chantier.date_debut);
+        const cout = chantier.cout_reel === null || chantier.cout_reel === undefined ? "" : euros(chantier.cout_reel);
+        const retard = retardChantier(chantier);
+        const battues = chasseCache.battues.filter((b) => chantiersPendantBattue(b, { ...chasseCache, chantiers: [chantier], parcelles: parcellesPourChantierCache }).length);
         return `
             <tr>
-                <td data-etiquette="Titre"><strong>${echapper(chantier.titre)}</strong></td>
+                <td data-etiquette="Titre"><strong>${echapper(chantier.titre)}</strong>
+                    ${battues.length ? `<span class="a-surveiller">Battue pendant ce chantier : ${battues.map((b) => dateFrancaise(b.date_battue)).join(", ")}</span>` : ""}</td>
                 <td data-etiquette="Type">${echapper(chantier.type_travaux)}</td>
-                <td data-etiquette="Statut">${echapper(chantier.statut)}</td>
+                <td data-etiquette="Statut">${echapper(chantier.statut)}${retard ? `<span class="a-surveiller">${retard}</span>` : ""}</td>
                 <td data-etiquette="Parcelle">${parcelle ? echapper(parcelle.nom) : ""}</td>
                 <td data-etiquette="Début">${debut}</td>
                 <td data-etiquette="Coût">${cout}</td>
@@ -244,13 +286,14 @@ function ouvrirModificationChantier(id) {
     document.getElementById("message-modale-chantier").innerHTML = "";
     document.getElementById("champ-titre-chantier").value = chantier.titre || "";
     document.getElementById("champ-type-chantier").value = chantier.type_travaux || "Coupe";
+    if (!document.getElementById("champ-type-chantier").value) document.getElementById("champ-type-chantier").value = "Autre";
     document.getElementById("champ-statut-chantier").value = chantier.statut || "Planifié";
     document.getElementById("champ-parcelle-chantier").value = chantier.parcelle_id || "";
     document.getElementById("champ-prestataire-chantier").value = chantier.prestataire_id || "";
     document.getElementById("champ-date-debut-chantier").value = chantier.date_debut || "";
     document.getElementById("champ-date-fin-chantier").value = chantier.date_fin_prevue || "";
-    document.getElementById("champ-cout-estime-chantier").value = chantier.cout_estime || "";
-    document.getElementById("champ-cout-reel-chantier").value = chantier.cout_reel || "";
+    document.getElementById("champ-cout-estime-chantier").value = chantier.cout_estime ?? "";
+    document.getElementById("champ-cout-reel-chantier").value = chantier.cout_reel ?? "";
     document.getElementById("champ-description-chantier").value = chantier.description || "";
 
     pointsInteretEnAttente = chantier.points_interet ? [...chantier.points_interet] : [];
@@ -287,8 +330,8 @@ async function enregistrerChantier(evenement) {
         prestataire_id: document.getElementById("champ-prestataire-chantier").value || null,
         date_debut: document.getElementById("champ-date-debut-chantier").value || null,
         date_fin_prevue: document.getElementById("champ-date-fin-chantier").value || null,
-        cout_estime: parseFloat(document.getElementById("champ-cout-estime-chantier").value) || null,
-        cout_reel: parseFloat(document.getElementById("champ-cout-reel-chantier").value) || null,
+        cout_estime: nombreOuNull("champ-cout-estime-chantier"),
+        cout_reel: nombreOuNull("champ-cout-reel-chantier"),
         description: document.getElementById("champ-description-chantier").value.trim() || null,
         points_interet: pointsInteretEnAttente,
     };
@@ -297,11 +340,7 @@ async function enregistrerChantier(evenement) {
     if (statut !== "Terminé") valeurs.date_fin_reelle = null;
     else if (!avant || avant.statut !== "Terminé" || !avant.date_fin_reelle) valeurs.date_fin_reelle = new Date().toLocaleDateString("sv-SE");
 
-    if (chantierEnEditionId) {
-        await clientSupabase.from("chantiers").update(valeurs).eq("id", chantierEnEditionId);
-    } else {
-        await clientSupabase.from("chantiers").insert(valeurs);
-    }
+    if (!await ecrireLigne("chantiers", valeurs, chantierEnEditionId)) return;
 
     fermerModale("modale-chantier");
     await chargerChantiers();

@@ -686,3 +686,10 @@ main.contenu.contenu-large { max-width: 1400px; }
     .controles-parcelles > .bouton { flex: 1 1 40%; }
     .controles-parcelles > #bouton-dessiner { order: -1; flex-basis: 100%; }
 }
+
+/* Ce qu'il faut régler avant une battue */
+.alertes-battue { list-style: none; margin: 8px 0 12px; padding: 0; font-size: 15px; line-height: 1.45; }
+.alertes-battue li { background: #fff3cd; color: #4d3300; border-left: 4px solid #d9480f; padding: 8px 12px; margin-bottom: 6px; }
+.a-surveiller { display: block; color: #a3442f; font-size: 14px; font-weight: 600; margin-top: 2px; }
+.legende-peuplements { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0 0 12px; font-size: 14px; }
+.legende-peuplements i { display: inline-block; width: 14px; height: 14px; margin-right: 6px; vertical-align: -2px; border-radius: 3px; }

@@ -239,7 +239,8 @@ async function chargerEtAfficherParcelles() {
         coucheParcellesExistantes.clearLayers();
         toutesLesParcelles.forEach((parcelle) => {
             if (!parcelle.contour) return;
-            const polygone = dessinerPolygone(carteParcelles, coucheParcellesExistantes, parcelle.contour);
+            const polygone = dessinerPolygone(carteParcelles, coucheParcellesExistantes, parcelle.contour,
+                { color: couleurPeuplement(parcelle), weight: 2, fillOpacity: 0.3 });
             polygone.bindPopup(echapper(parcelle.nom));
             polygone.bindTooltip(echapper(parcelle.nom), { permanent: true, direction: "center", className: "etiquette-parcelle" });
             polygone.on("click", () => selectionnerParcelle(parcelle.id));
@@ -251,7 +252,36 @@ async function chargerEtAfficherParcelles() {
         }
     }
 
+    afficherPeuplements();
     filtrerTableauParcelles();
+}
+
+const COULEURS_PEUPLEMENT = ["#1c7a45", "#c77f00", "#2f6fb0", "#a3442f", "#7a4fa3", "#0f8a8a", "#8a6d3b", "#c2488f"];
+const cleTexte = (texte) => String(texte || "").trim().toLowerCase();
+
+/** Les types de peuplement saisis, avec leur nom et leur surface, dans l'ordre alphabétique : c'est lui qui fixe les couleurs. */
+function peuplements() {
+    const parType = new Map();
+    toutesLesParcelles.filter((p) => cleTexte(p.type_peuplement)).forEach((p) => {
+        const type = parType.get(cleTexte(p.type_peuplement)) || { nom: p.type_peuplement.trim(), surface: 0 };
+        type.surface += Number(p.surface_ha) || 0;
+        parType.set(cleTexte(p.type_peuplement), type);
+    });
+    return new Map([...parType].sort(([a], [b]) => a.localeCompare(b, "fr")));
+}
+
+function couleurPeuplement(parcelle) {
+    const rang = [...peuplements().keys()].indexOf(cleTexte(parcelle.type_peuplement));
+    return rang < 0 ? "#5a7d4a" : COULEURS_PEUPLEMENT[rang % COULEURS_PEUPLEMENT.length];
+}
+
+function afficherPeuplements() {
+    const types = [...peuplements()];
+    document.getElementById("legende-peuplements").innerHTML = types.map(([cle, t]) =>
+        `<span><i style="background:${couleurPeuplement({ type_peuplement: cle })};"></i>${echapper(t.nom)}${t.surface ? ", " + hectares(t.surface) : ""}</span>`).join("");
+    const usuels = ["Chênaie", "Futaie feuillue", "Futaie résineuse", "Taillis", "Taillis sous futaie", "Peuplement mixte", "Plantation", "Lande", "Prairie", "Étang"];
+    document.getElementById("liste-peuplements").innerHTML = [...new Set([...types.map(([, t]) => t.nom), ...usuels])]
+        .map((nom) => `<option value="${echapper(nom)}"></option>`).join("");
 }
 
 function filtrerTableauParcelles() {
@@ -264,6 +294,11 @@ function filtrerTableauParcelles() {
         return texte.includes(terme);
     });
 
+    const surface = visibles.reduce((total, p) => total + (Number(p.surface_ha) || 0), 0);
+    const sansSurface = visibles.filter((p) => !p.surface_ha).length;
+    document.getElementById("total-parcelles").textContent = visibles.length
+        ? `${accorder(visibles.length, "parcelle")}, ${hectares(surface)}${sansSurface ? ` (${sansSurface} sans surface notée)` : ""}` : "";
+
     if (visibles.length === 0) {
         corps.innerHTML = `<tr><td colspan="4" style="text-align:center; color:#888;">Aucune parcelle</td></tr>`;
         return;
@@ -274,7 +309,7 @@ function filtrerTableauParcelles() {
             <tr style="cursor:pointer;" onclick="selectionnerParcelle('${p.id}')">
                 <td data-etiquette="Nom"><strong>${echapper(p.nom)}</strong></td>
                 <td data-etiquette="Commune">${echapper(p.commune)}</td>
-                <td data-etiquette="Surface">${p.surface_ha ? p.surface_ha.toFixed(2) + " ha" : ""}</td>
+                <td data-etiquette="Surface">${p.surface_ha ? hectares(p.surface_ha) : ""}</td>
                 <td data-etiquette=""></td>
             </tr>
         `;
@@ -297,7 +332,7 @@ async function selectionnerParcelle(id) {
     const lignes = [];
     if (parcelle.reference_cadastrale) lignes.push(`Référence : ${parcelle.reference_cadastrale}`);
     if (parcelle.commune) lignes.push(`Localisation : ${parcelle.commune}${parcelle.lieu_dit ? ", " + parcelle.lieu_dit : ""}`);
-    if (parcelle.surface_ha) lignes.push(`Surface : ${parcelle.surface_ha.toFixed(2)} ha`);
+    if (parcelle.surface_ha) lignes.push(`Surface : ${hectares(parcelle.surface_ha)}`);
     if (parcelle.type_peuplement) lignes.push(`Peuplement : ${parcelle.type_peuplement}`);
     if (parcelle.notes) lignes.push(`Notes : ${parcelle.notes}`);
     document.getElementById("infos-detail").textContent = lignes.join("\n") || "Aucune information complémentaire.";
@@ -307,8 +342,42 @@ async function selectionnerParcelle(id) {
         if (polygoneCorrespondant) carteParcelles.fitBounds(polygoneCorrespondant.getBounds(), { maxZoom: 16 });
     }
 
-    await chargerEssences(id);
+    await Promise.all([chargerEssences(id), chargerHistorique(parcelle)]);
     document.getElementById("panneau-detail").scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+/** Travaux et battues de la parcelle, du plus récent au plus ancien. */
+async function chargerHistorique(parcelle) {
+    const zone = document.getElementById("historique-parcelle");
+    zone.innerHTML = "";
+    const [chantiers, battues, traques, postes, prelevements] = await Promise.all(
+        ["chantiers", "battues", "traques", "postes_traque", "prelevements"].map(async (table) => (await clientSupabase.from(table).select()).data || []));
+    if (parcelleSelectionneeId !== parcelle.id) return;   // une autre parcelle a été ouverte entre-temps
+
+    const travaux = chantiers.filter((c) => parcellesDeChantier(c, [parcelle]).length)
+        .sort((a, b) => String(b.date_debut || "").localeCompare(String(a.date_debut || "")));
+    const journees = battues.filter((b) => !b.est_modele && b.date_battue)
+        .map((b) => {
+            const surPlace = traques.filter((t) => t.battue_id === b.id && parcellesDeTraque(t, postes, [parcelle]).length);
+            if (!surPlace.length && b.parcelle_id !== parcelle.id) return null;
+            const ids = new Set(surPlace.map((t) => t.id));
+            const prises = prelevements.filter((p) => (p.traque_id ? ids.has(p.traque_id) : p.battue_id === b.id && b.parcelle_id === parcelle.id));
+            return { b, traques: surPlace, prises: prises.length };
+        }).filter(Boolean).sort((x, y) => y.b.date_battue.localeCompare(x.b.date_battue));
+
+    const tableau = (titre, colonnes, lignes, vide) => `<h3 style="margin:20px 0 8px;">${titre}</h3>` + (lignes.length
+        ? `<table class="tableau-donnees"><thead><tr>${colonnes.map((c) => `<th>${c}</th>`).join("")}</tr></thead><tbody>${lignes.map((l) =>
+            `<tr>${l.map((v, i) => `<td data-etiquette="${colonnes[i]}">${v}</td>`).join("")}</tr>`).join("")}</tbody></table>`
+        : `<p style="color:#666; margin:0;">${vide}</p>`);
+    zone.innerHTML = tableau("Travaux", ["Chantier", "Statut", "Début", "Coût"], travaux.map((c) => {
+        const cout = c.cout_reel ?? c.cout_estime;
+        const retard = retardChantier(c);
+        return [`<a href="travaux.html?chantier=${c.id}">${echapper(c.titre)}</a>`, echapper(c.statut) + (retard ? `<span class="a-surveiller">${retard}</span>` : ""),
+            dateFrancaise(c.date_debut), cout === null || cout === undefined ? "" : euros(cout) + (c.cout_reel === null || c.cout_reel === undefined ? " (prévu)" : "")];
+    }), "Aucun chantier sur cette parcelle.")
+    + tableau("Battues", ["Date", "Traque", "Animaux"], journees.map((j) => [
+        `<a href="plan-battue.html?id=${j.b.id}">${dateFrancaise(j.b.date_battue)}</a>`,
+        echapper(j.traques.map((t) => t.nom || `Traque ${t.numero}`).join(", ") || j.b.secteur), j.prises]), "Aucune battue sur cette parcelle.");
 }
 
 async function chargerEssences(parcelleId) {
@@ -324,7 +393,7 @@ async function chargerEssences(parcelleId) {
     corps.innerHTML = essences.map((e) => `
         <tr>
             <td data-etiquette="Essence">${echapper(e.essence)}</td>
-            <td data-etiquette="Surface">${e.surface_ha ? e.surface_ha.toFixed(2) + " ha" : ""}</td>
+            <td data-etiquette="Surface">${e.surface_ha ? hectares(e.surface_ha) : ""}</td>
             <td data-etiquette="Âge">${e.age_moyen ? e.age_moyen + " ans" : ""}</td>
             <td data-etiquette=""><button class="bouton bouton-danger" style="padding:4px 8px;" onclick="supprimerEssence('${e.id}')">Retirer</button></td>
         </tr>
@@ -391,13 +460,11 @@ async function enregistrerParcelle(evenement) {
         notes: document.getElementById("champ-notes-parcelle").value.trim() || null,
     };
 
-    if (parcelleEnEditionId) {
-        await clientSupabase.from("parcelles").update(valeurs).eq("id", parcelleEnEditionId);
-    } else {
+    if (!parcelleEnEditionId) {
         valeurs.contour = contourEnAttenteCreation;
         valeurs.centre = centreEnAttenteCreation;
-        await clientSupabase.from("parcelles").insert(valeurs);
     }
+    if (!await ecrireLigne("parcelles", valeurs, parcelleEnEditionId)) return;
 
     coucheDessinEnCours.clearLayers();
     fermerModale("modale-parcelle");

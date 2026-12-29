@@ -325,7 +325,7 @@ function modeDemonstrationActif() {
 // ----------------------------------------------------------------------------
 
 const JETON_VITRINE = "de300000-0000-4000-8000-000000000001";
-const VERSION_VITRINE = 2;   // à augmenter quand les données changent : les visiteurs reçoivent les nouvelles
+const VERSION_VITRINE = 3;   // à augmenter quand les données changent : les visiteurs reçoivent les nouvelles
 
 // Blason inventé du domaine fictif : écu, feuille de chêne et trois étangs.
 const BLASON_VITRINE = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="460" viewBox="0 0 200 230">'
@@ -419,7 +419,9 @@ function donneesVitrine() {
         chantiers: [avec("vit-chantier1", { titre: "Éclaircie de la Pinède", type_travaux: "Éclaircie", statut: "Planifié", parcelle_id: "vit-p2",
                 prestataire_id: "vit-presta", date_debut: jour(75), date_fin_prevue: jour(105), cout_estime: 4200 }),
             avec("vit-chantier2", { titre: "Entretien des layons", type_travaux: "Entretien", statut: "Terminé", parcelle_id: "vit-p1",
-                prestataire_id: "vit-presta", date_debut: jour(-90), date_fin_reelle: jour(-80), cout_reel: 950 })],
+                prestataire_id: "vit-presta", date_debut: jour(-90), date_fin_reelle: jour(-80), cout_estime: 1000, cout_reel: 950 }),
+            avec("vit-chantier3", { titre: "Débardage des grumes", type_travaux: "Coupe", statut: "En cours", parcelle_id: "vit-p2",
+                prestataire_id: "vit-presta", date_debut: jour(-10), date_fin_prevue: jour(20), cout_estime: 1800 })],
     };
 }
 

@@ -344,8 +344,8 @@ function donneesVitrine() {
         .map(([id, nombre]) => ({ id, autorise: true, nombre, choix: [] }));
 
     const rectangle = (lat, lng) => [[lat + 0.0018, lng - 0.0033], [lat + 0.0021, lng + 0.0030], [lat - 0.0017, lng + 0.0034], [lat - 0.0019, lng - 0.0030]];
-    const zoneA = rectangle(47.5600, 1.5050), zoneB = rectangle(47.5600, 1.5160);
-    const parcelles = [["vit-p1", "Les Grands Chênes", zoneA, 47.5600, 1.5050, 24.6, "Chênaie"], ["vit-p2", "La Pinède", zoneB, 47.5600, 1.5160, 23.1, "Pins sylvestres"]]
+    const zoneA = rectangle(47.58, 1.5385), zoneB = rectangle(47.58, 1.5495);
+    const parcelles = [["vit-p1", "Les Grands Chênes", zoneA, 47.58, 1.5385, 24.6, "Chênaie"], ["vit-p2", "La Pinède", zoneB, 47.58, 1.5495, 23.1, "Pins sylvestres"]]
         .map(([id, nom, contour, lat, lng, surface_ha, type_peuplement]) => avec(id, { nom, contour, centre: { lat, lng }, surface_ha, type_peuplement, commune: "Sologne (exemple)", proprietaire_id: null }));
 
     const element = (id, type, forme, points, nom) => ({ id, type, forme, points, nom: nom || null, notes: null, fleche: type === "sens" || type === "rabatteurs" });
@@ -360,19 +360,19 @@ function donneesVitrine() {
         traque(battue, 1, prefixe, {
             nom: "Les Grands Chênes", parcelle_id: "vit-p1", conducteur: "Marc Garnier", chef_de_ligne: "Hubert Lancelot",
             vehicules: "Land Rover|1 à 3|Marc Garnier\nPick-up|4 à 6|Paul Chevalier",
-            elements: [element("a-zone", "zone", "polygone", zoneA), element("a-rab", "rabatteurs", "ligne", [[47.5615, 1.5024], [47.5585, 1.5025]]),
-                element("a-sens", "sens", "ligne", [[47.5600, 1.5030], [47.5601, 1.5066]])],
-            parkings: [{ nom: "Pavillon de chasse", lat: 47.5568, lng: 1.5052 }],
-            acces: [{ nom: "Barrière sud", lat: 47.5576, lng: 1.5082 }, { nom: "Mirador", lat: 47.5628, lng: 1.5035, autre: true }],
-        }, [[47.5617, 1.5084], [47.5608, 1.5085], [47.5598, 1.5086], [47.5588, 1.5087], [47.56225, 1.5055], [47.56215, 1.5038]],
+            elements: [element("a-zone", "zone", "polygone", zoneA), element("a-rab", "rabatteurs", "ligne", [[47.5815, 1.5359], [47.5785, 1.536]]),
+                element("a-sens", "sens", "ligne", [[47.58, 1.5365], [47.5801, 1.5401]])],
+            parkings: [{ nom: "Pavillon de chasse", lat: 47.5768, lng: 1.5387 }],
+            acces: [{ nom: "Barrière sud", lat: 47.5776, lng: 1.5417 }, { nom: "Mirador", lat: 47.5828, lng: 1.537, autre: true }],
+        }, [[47.5817, 1.5419], [47.5808, 1.542], [47.5798, 1.5421], [47.5788, 1.5422], [47.58225, 1.539], [47.58215, 1.5373]],
         attribuer && ["vit-ch1", "vit-ch2", "vit-ch3", "vit-ch5", "vit-ch6", "vit-ch7"]);
         traque(battue, 2, prefixe, {
             nom: "La Pinède", parcelle_id: "vit-p2", conducteur: "Paul Chevalier", chef_de_ligne: "Antoine Delorme",
             vehicules: "Land Rover|1 à 3|Marc Garnier\nPick-up|4 à 6|Paul Chevalier",
-            elements: [element("b-zone", "zone", "polygone", zoneB), element("b-rab", "rabatteurs", "ligne", [[47.5615, 1.5187], [47.5586, 1.5188]]),
-                element("b-sens", "sens", "ligne", [[47.5601, 1.5183], [47.5600, 1.5144]])],
-            parkings: [{ nom: "Carrefour de la Pinède", lat: 47.5568, lng: 1.5150 }], acces: [],
-        }, [[47.5616, 1.5124], [47.5607, 1.5125], [47.5597, 1.5126], [47.5587, 1.5127], [47.5578, 1.5148], [47.5579, 1.5170]],
+            elements: [element("b-zone", "zone", "polygone", zoneB), element("b-rab", "rabatteurs", "ligne", [[47.5815, 1.5522], [47.5786, 1.5523]]),
+                element("b-sens", "sens", "ligne", [[47.5801, 1.5518], [47.58, 1.5479]])],
+            parkings: [{ nom: "Carrefour de la Pinède", lat: 47.5768, lng: 1.5485 }], acces: [],
+        }, [[47.5816, 1.5459], [47.5807, 1.546], [47.5797, 1.5461], [47.5787, 1.5462], [47.5778, 1.5483], [47.5779, 1.5505]],
         attribuer && ["vit-ch8", "vit-ch9", "vit-ch10", "vit-ch11", "vit-ch12", "vit-ch14"]);
     };
     journee("vit-battue", "vit-a", true);

@@ -35,6 +35,14 @@ let editionEstModele = false;
     document.getElementById("formulaire-nouvelle").addEventListener("submit", creerBattueDepuisFormulaire);
     afficherRappelSauvegarde();
     await chargerTout();
+
+    // Arrivée depuis le cadastre : la battue s'ouvre avec la parcelle qui vient d'être créée.
+    const parcelle = new URLSearchParams(window.location.search).get("parcelle");
+    if (parcelle && parcellesCache.some((p) => p.id === parcelle)) {
+        ouvrirCreationBattue("");
+        document.getElementById("champ-parcelle-battue").value = parcelle;
+        history.replaceState(null, "", window.location.pathname);
+    }
 })();
 
 /** Rappelle de télécharger une sauvegarde si la dernière date de plus de 30 jours (ou n'existe pas). */

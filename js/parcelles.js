@@ -55,6 +55,7 @@ function initialiserCarte() {
 
     coucheParcellesExistantes = L.featureGroup().addTo(carteParcelles);
     coucheDessinEnCours = L.featureGroup().addTo(carteParcelles);
+    carteParcelles.on("click", toucherCadastre);
 
     controleDessin = new L.Draw.Polygon(carteParcelles, {
         shapeOptions: { color: "#5a7d4a", weight: 3 },
@@ -423,6 +424,7 @@ function surfaceContour(contour) {
 function ouvrirCreationParcelle(contour, centre) {
     parcelleEnEditionId = null;
     contourEnAttenteCreation = contour;
+    battueApresParcelle = false;
     centreEnAttenteCreation = centre;
     document.getElementById("titre-modale-parcelle").textContent = "Nouvelle parcelle";
     document.getElementById("formulaire-parcelle").reset();
@@ -482,6 +484,12 @@ async function enregistrerParcelle(evenement) {
     if (!parcelleEnEditionId) {
         valeurs.contour = contourEnAttenteCreation;
         valeurs.centre = centreEnAttenteCreation;
+    }
+    if (!parcelleEnEditionId && battueApresParcelle) {
+        const { data, error } = await clientSupabase.from("parcelles").insert(valeurs).select().single();
+        if (error) return;
+        window.location.href = `battues.html?parcelle=${encodeURIComponent(data.id)}`;
+        return;
     }
     if (!await ecrireLigne("parcelles", valeurs, parcelleEnEditionId)) return;
 

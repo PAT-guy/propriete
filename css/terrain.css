@@ -82,3 +82,10 @@ input[type="text"], input[type="number"], input[type="date"], input[type="time"]
 [hidden] { display: none !important; }
 .barre-outils select { width: auto; min-width: 200px; }
 .tableau-donnees td .bouton { min-height: 42px; margin: 2px 0; font-size: 15px; }
+
+.case-cadastre { background: #fff; padding: 7px 10px; font: 600 14px Barlow, sans-serif; display: flex; gap: 6px; align-items: center; cursor: pointer; }
+.case-cadastre input { width: auto; margin: 0; }
+.barre-choix-cadastre { flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px; }
+.barre-choix-cadastre span { flex: 1 1 220px; font-weight: 600; }
+.choix-cadastre { cursor: crosshair; }
+.choix-cadastre path.leaflet-interactive { pointer-events: none !important; }

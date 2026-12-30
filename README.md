@@ -191,6 +191,10 @@ Pour un usage réel (accès partagé, multi-appareils), il faut créer un projet
 
 Ces écrans restent cachés, ou affichent un message, tant que `schema.sql` n'a pas été relancé.
 
+## Cadastre
+
+Case « Cadastre » sur les cartes (Parcellaire Express de l'IGN, `js/fonds-carte.js`). Page Parcelles, « Choisir sur le cadastre » (`js/cadastre.js`) : les parcelles touchées sont réunies en un contour avec `bibliotheques/polygon-clipping` (MIT), puis enregistrées comme parcelle, avec ou sans battue à la suite. Deux blocs séparés (route entre eux) donnent deux parcelles.
+
 ## Étape 1 — Créer le projet Supabase
 
 1. Va sur [supabase.com](https://supabase.com) et crée un compte gratuit.

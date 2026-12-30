@@ -20,6 +20,49 @@ function creerFondsCarteIGN() {
     return { planIGN, satelliteIGN };
 }
 
+const CLE_CADASTRE = "foret_voir_cadastre";
+
+/** Limites et numéros du cadastre, par-dessus le plan comme par-dessus la photo aérienne. */
+function ajouterCaseCadastre(carte) {
+    const calque = L.tileLayer(
+        `${URL_BASE_IGN}&LAYER=CADASTRALPARCELS.PARCELLAIRE_EXPRESS&FORMAT=image/png`,
+        { maxZoom: 19, zIndex: 5, attribution: "Cadastre, © IGN" }
+    );
+    const controle = L.control({ position: "topright" });
+    controle.onAdd = () => {
+        const bloc = L.DomUtil.create("label", "case-cadastre leaflet-bar");
+        bloc.innerHTML = '<input type="checkbox"> Cadastre';
+        L.DomEvent.disableClickPropagation(bloc);
+        bloc.querySelector("input").addEventListener("change", (e) => montrerCadastre(carte, e.target.checked, true));
+        return bloc;
+    };
+    controle.addTo(carte);
+    carte._cadastre = { calque, controle };
+    let voulu = false;
+    try { voulu = localStorage.getItem(CLE_CADASTRE) === "1"; } catch (e) { /* stockage indisponible */ }
+    if (voulu) montrerCadastre(carte, true);
+}
+
+function montrerCadastre(carte, voir, retenir) {
+    const { calque, controle } = carte._cadastre;
+    if (voir) {
+        calque.addTo(carte);
+        calque.getContainer().style.filter = filtreSansAplat();
+    } else carte.removeLayer(calque);
+    controle.getContainer().querySelector("input").checked = voir;
+    if (retenir) { try { localStorage.setItem(CLE_CADASTRE, voir ? "1" : "0"); } catch (e) { /* stockage indisponible */ } }
+}
+
+/** L'IGN teinte l'intérieur des parcelles (opacité 20 %) : ce filtre l'efface et garde traits et numéros. */
+function filtreSansAplat() {
+    if (!document.getElementById("sans-aplat-cadastre")) {
+        document.body.insertAdjacentHTML("beforeend", '<svg width="0" height="0" style="position:absolute" aria-hidden="true">'
+            + '<filter id="sans-aplat-cadastre" color-interpolation-filters="sRGB"><feComponentTransfer>'
+            + '<feFuncA type="linear" slope="1.35" intercept="-0.35"/></feComponentTransfer></filter></svg>');
+    }
+    return "url(#sans-aplat-cadastre)";
+}
+
 /**
  * Relie deux boutons à la bascule entre le plan et le satellite sur une carte Leaflet.
  * Le plan est affiché par défaut.
@@ -30,6 +73,7 @@ function brancherBoutonsFondCarte(carte, fonds, idBoutonPlan, idBoutonSatellite)
 
     fonds.planIGN.addTo(carte);
     boutonPlan.classList.add("actif");
+    ajouterCaseCadastre(carte);
 
     boutonPlan.addEventListener("click", () => {
         carte.removeLayer(fonds.satelliteIGN);
@@ -80,6 +124,9 @@ async function telechargerZoneHorsLigne(carte, fonctionProgression) {
         `${URL_BASE_IGN}&LAYER=GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2&FORMAT=image/png`,
         `${URL_BASE_IGN}&LAYER=ORTHOIMAGERY.ORTHOPHOTOS&FORMAT=image/jpeg`,
     ];
+    if (carte._cadastre && carte.hasLayer(carte._cadastre.calque)) {
+        modeles.push(`${URL_BASE_IGN}&LAYER=CADASTRALPARCELS.PARCELLAIRE_EXPRESS&FORMAT=image/png`);
+    }
     const listes = modeles.map((m) => listerTuilesZone(carte, m));
     if (listes.some((l) => l.length > PLAFOND_TUILES_PAR_FOND)) {
         throw new Error(`Zone trop grande (${Math.max(...listes.map((l) => l.length))} tuiles par fond, maximum ${PLAFOND_TUILES_PAR_FOND}). Zoomez davantage sur le secteur à emporter.`);

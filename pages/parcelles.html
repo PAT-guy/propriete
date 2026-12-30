@@ -38,8 +38,16 @@
             <button id="bouton-annuler-contour" class="bouton bouton-secondaire">Annuler</button>
         </span>
         <button id="bouton-hors-ligne" class="bouton bouton-secondaire" title="Enregistrer la carte affichée pour la consulter sans réseau">Télécharger cette zone hors ligne</button>
+        <button id="bouton-choisir-cadastre" class="bouton bouton-secondaire" data-clic="basculerChoixCadastre()">Choisir sur le cadastre</button>
         <button id="bouton-ajouter-cadastre" class="bouton bouton-secondaire">Ajouter par référence cadastrale</button>
         <button id="bouton-dessiner" class="bouton bouton-principal">Tracer une nouvelle parcelle</button>
+    </div>
+
+    <div id="barre-choix-cadastre" class="carte barre-choix-cadastre" style="display:none;">
+        <span id="resume-choix-cadastre" role="status"></span>
+        <button type="button" class="bouton bouton-principal" data-besoin-choix data-clic="creerParcelleDuChoix()">Créer une parcelle</button>
+        <button type="button" class="bouton bouton-secondaire" data-besoin-choix data-clic="preparerBattueDuChoix()">Préparer une battue</button>
+        <button type="button" class="bouton bouton-secondaire" data-clic="annulerChoixCadastre()">Annuler</button>
     </div>
 
     <div id="carte-parcelles" class="conteneur-carte"></div>
@@ -213,7 +221,9 @@
 <script src="../js/modales.js"></script>
 <script src="../bibliotheques/leaflet/leaflet.js"></script>
 <script src="../bibliotheques/leaflet-draw/leaflet.draw.js"></script>
+<script src="../bibliotheques/polygon-clipping/polygon-clipping.umd.min.js"></script>
 <script src="../js/fonds-carte.js"></script>
+<script src="../js/cadastre.js"></script>
 <script src="../js/parcelles.js"></script>
 </body>
 </html>

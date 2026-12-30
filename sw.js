@@ -12,7 +12,7 @@
  * Incrémenter VERSION_SITE à chaque déploiement qui doit forcer un rafraîchissement.
  */
 
-const VERSION_SITE = "v8";
+const VERSION_SITE = "v9";
 const CACHE_SITE = `foret-site-${VERSION_SITE}`;
 const CACHE_TUILES = "foret-tuiles-v1";
 const CACHE_DONNEES = "foret-donnees-v1";
@@ -48,6 +48,7 @@ self.addEventListener("fetch", (evenement) => {
     const url = new URL(requete.url);
 
     if (url.hostname === "data.geopf.fr") {
+        if (url.pathname.startsWith("/wfs")) return;   // recherche de parcelles : toujours à jour
         evenement.respondWith(tuileCacheDAbord(requete));
     } else if (url.hostname.endsWith(".supabase.co")) {
         if (url.pathname.startsWith("/rest/v1/")) evenement.respondWith(donneesReseauDAbord(requete));

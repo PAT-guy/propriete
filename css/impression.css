@@ -330,3 +330,48 @@
 .ib-table-chasseurs td.libre { padding-top: 0; padding-bottom: 0; line-height: 1.1; }
 .ib-table-chasseurs .poste { text-align: center; }
 .ib-postes-libres { font-size: 0.85em; margin-top: 1mm; }
+
+/* ---------------------------------------------------------------------------
+   Style Registre : titres en marge, Garamond, filets fins
+   --------------------------------------------------------------------------- */
+@font-face { font-family: "EB Garamond Domaine"; font-weight: 400; font-style: normal; src: url("polices/eb-garamond-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "EB Garamond Domaine"; font-weight: 400; font-style: italic; src: url("polices/eb-garamond-latin-400-italic.woff2") format("woff2"); }
+@font-face { font-family: "EB Garamond Domaine"; font-weight: 600 700; font-style: normal; src: url("polices/eb-garamond-latin-600-normal.woff2") format("woff2"); }
+
+.ib-racine.cartes-teintes .leaflet-tile-pane { filter: grayscale(1) contrast(1.15) sepia(0.25) hue-rotate(50deg); }
+
+.titres-marge .ib-bloc:has(> .ib-bloc-titre) {
+    display: grid; grid-template-columns: 27mm minmax(0, 1fr); column-gap: 3mm; align-content: start;
+    border-top: 0.25mm solid var(--ib-texte); padding-top: 1.6mm;
+}
+.titres-marge .ib-bloc:has(> .ib-bloc-titre) > * { grid-column: 2; min-width: 0; }
+.titres-marge .ib-bloc > .ib-bloc-titre {
+    grid-column: 1; grid-row: 1 / span 12; height: auto; margin: 0; padding: 0; border: none; white-space: normal; overflow: visible;
+    font-weight: 400; font-style: italic; font-size: calc(var(--ib-base) * 1.35); line-height: 1.1; letter-spacing: 0;
+}
+.titres-marge .ib-bloc > .ib-bloc-titre::before { content: none; }
+.titres-marge .ib-bloc:has(> .ib-bloc-carte) { grid-template-rows: minmax(0, 1fr); }
+.titres-marge .ib-carte-zone { border: none; }
+
+.ib-entete-registre { display: block; border-top: 1.4mm solid var(--ib-primaire); padding-top: 2mm; color: var(--ib-primaire); }
+.ib-registre-haut { display: flex; justify-content: space-between; align-items: flex-start; gap: 4mm; color: var(--ib-texte); font-size: 1.3em; }
+.ib-registre-haut .ib-ornement { width: calc(17mm * var(--ib-echelle-titre, 1)); height: calc(19mm * var(--ib-echelle-titre, 1)); }
+.ib-registre-surtitre { font-style: italic; font-size: 2.3em; line-height: 1; margin-top: -3mm; }
+.ib-entete-registre .ib-titre { font-weight: 400; font-size: calc(3.6em * var(--ib-echelle-titre, 1)); line-height: 1.1; letter-spacing: 0; }
+
+.titres-marge .ib-infos { border-top: 0.25mm solid var(--ib-texte); border-bottom: 0.25mm solid var(--ib-texte); padding: 1.4mm 0; justify-content: space-between; }
+.titres-marge .ib-info { border: none; padding: 0; }
+.titres-marge .ib-info span { text-transform: none; letter-spacing: 0; font-style: italic; font-size: 0.9em; }
+.titres-marge .ib-info strong { font-weight: 400; font-size: 1.25em; }
+.titres-marge .ib-encart-traque { border: none; border-bottom: 0.15mm solid var(--ib-filet); border-radius: 0; padding: 0.6mm 0; background: none; }
+.titres-marge .ib-table th { text-transform: none; letter-spacing: 0; font-weight: 400; font-style: italic; font-size: 0.95em; }
+.titres-marge .ib-table th, .titres-marge .ib-table td { padding-left: 0; }
+
+/* les rubriques des consignes passent en marge */
+.titres-marge .ib-texte-riche { padding-left: 30mm; }
+.titres-marge .ib-texte-riche .tr-titre {
+    float: left; clear: left; width: 27mm; margin: 0 0 0 -30mm; padding-top: 0.6mm; text-transform: none; letter-spacing: 0;
+    font-weight: 400; font-style: italic; font-size: 1.25em; line-height: 1.1; color: var(--ib-primaire); border-top: 0.25mm solid var(--ib-texte);
+}
+/* le mot de bienvenue se cale en bas du dos */
+.titres-marge .ib-face-contenu[data-face="page4"] > .ib-ligne:last-child { margin-top: auto; }

@@ -14,12 +14,12 @@ const t=(n,c)=>{(c?ok++:ko++);console.log((c?'OK  ':'FAIL ')+n);};
  await p.goto(B+'pages/impression.html?id='+bt+'&doc=fiche'); await p.waitForTimeout(1500);
  const racine=(prop)=>p.evaluate((x)=>getComputedStyle(document.querySelector('#racine')).getPropertyValue(x).trim(),prop);
  const nbOpt=async(sel)=>p.locator(sel+' option').count();
- t('palettes : 10 choix dont « Personnalisée »', (await nbOpt('#panneau [data-style=palette]'))===10 && (await p.locator('#panneau [data-style=palette] option').allInnerTexts()).some(x=>x.startsWith('Personnalisée')));
- t('polices : 7 choix', (await nbOpt('#panneau [data-style=police]'))===7);
+ t('palettes : 11 choix dont « Personnalisée »', (await nbOpt('#panneau [data-style=palette]'))===11 && (await p.locator('#panneau [data-style=palette] option').allInnerTexts()).some(x=>x.startsWith('Personnalisée')));
+ t('polices : 8 choix', (await nbOpt('#panneau [data-style=police]'))===8);
  const sel=(k)=>p.locator(`#panneau [data-style=${k}] option`).allInnerTexts();
- t('cadre : 5 choix, titres : 4, tableaux : 4, coins : 3, fond : 4', (await sel('cadreStyle')).length===5 && (await sel('titreStyle')).length===4 && (await sel('tableStyle')).length===4 && (await sel('coins')).length===3 && (await sel('fond')).length===4);
+ t('cadre : 5 choix, titres : 5, tableaux : 4, coins : 3, fond : 4', (await sel('cadreStyle')).length===5 && (await sel('titreStyle')).length===5 && (await sel('tableStyle')).length===4 && (await sel('coins')).length===3 && (await sel('fond')).length===4);
  await p.click('[data-onglet-panneau=contenu]'); await p.locator('#panneau .ib-bloc-edit').first().locator('.nom').click();
- t('en-tête : 5 styles et 6 ornements', (await p.locator('#panneau .ib-bloc-edit').first().locator('[data-opt=style] option').count())===5 && (await p.locator('#panneau .ib-bloc-edit').first().locator('[data-opt=ornement] option').count())===6);
+ t('en-tête : 6 styles et 6 ornements', (await p.locator('#panneau .ib-bloc-edit').first().locator('[data-opt=style] option').count())===6 && (await p.locator('#panneau .ib-bloc-edit').first().locator('[data-opt=ornement] option').count())===6);
  // effets réels
  await p.click('[data-onglet-panneau=apparence]'); await p.selectOption('#panneau [data-style=cadreStyle]','epais'); await p.waitForTimeout(400);
  t('cadre épais appliqué (≥ 3 px)', await p.evaluate(()=>parseFloat(getComputedStyle(document.querySelector('.ib-cadre')).borderTopWidth)>=3));

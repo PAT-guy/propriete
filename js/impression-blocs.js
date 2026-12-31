@@ -19,6 +19,7 @@ const PALETTES = {
     ardoise:   { libelle: "Ardoise (gris, orange)", primaire: "#34414a", secondaire: "#5b6b73", accent: "#c4693a", filet: "#c3cbd0", papier: "#f1f3f4" },
     venerie:   { libelle: "Rouge vénerie", primaire: "#7a1f27", secondaire: "#3b4a30", accent: "#b88a2a", filet: "#d9c2b8", papier: "#faf1ec" },
     noirblanc: { libelle: "Noir et blanc (photocopie)", primaire: "#222222", secondaire: "#444444", accent: "#666666", filet: "#999999", papier: "#ffffff" },
+    registre:  { libelle: "Registre (vert profond, ivoire)", primaire: "#1f3d2b", secondaire: "#5d5a4e", accent: "#1f3d2b", filet: "#b9b4a3", papier: "#faf7ef" },
     perso:     { libelle: "Personnalisée (couleurs au choix)", primaire: "#2f4a33", secondaire: "#6b4a2b", accent: "#b8892f", filet: "#c9b98f", papier: "#f7f1e3" },
 };
 
@@ -44,13 +45,15 @@ const POLICES = {
     sans:      { libelle: "Moderne (sans empattements)", pile: '"Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif' },
     humaniste: { libelle: "Humaniste (Trebuchet)", pile: '"Trebuchet MS", "Gill Sans", Calibri, "Segoe UI", sans-serif' },
     condensee: { libelle: "Condensée (gain de place)", pile: '"Arial Narrow", "Roboto Condensed", "Helvetica Neue Condensed", "Segoe UI", sans-serif' },
+    registre:  { libelle: "Registre (EB Garamond, fournie)", pile: '"EB Garamond Domaine", Garamond, "Palatino Linotype", Georgia, serif' },
     machine:   { libelle: "Machine à écrire", pile: '"Courier New", Courier, monospace' },
 };
 
 /** Choix d'apparence proposés dans le panneau : [clé du style, libellé, valeurs possibles]. */
 const CHOIX_APPARENCE = [
     ["cadreStyle", "Cadre", [["double", "Double filet"], ["simple", "Filet simple"], ["epais", "Épais"], ["pointille", "Pointillé"], ["aucun", "Aucun"]]],
-    ["titreStyle", "Titres de section", [["souligne", "Soulignés"], ["bandeau", "Bandeau coloré"], ["pastille", "Pastille"], ["simple", "Barre à gauche"]]],
+    ["titreStyle", "Titres de section", [["souligne", "Soulignés"], ["bandeau", "Bandeau coloré"], ["pastille", "Pastille"], ["simple", "Barre à gauche"], ["marge", "En marge"]]],
+    ["cartes", "Fonds de carte", [["couleur", "En couleurs"], ["teintes", "Teintés, postes en couleurs"]]],
     ["titreCasse", "Casse des titres", [["maj", "MAJUSCULES"], ["normale", "Normale"]]],
     ["tableStyle", "Tableaux", [["grille", "Grille"], ["lignes", "Lignes horizontales"], ["zebre", "Zébré"], ["ouvert", "Sans bordures"]]],
     ["coins", "Coins", [["arrondis", "Arrondis"], ["droits", "Droits"], ["ronds", "Très arrondis"]]],
@@ -276,7 +279,7 @@ const BLOCS = {
         description: "Titre, date et secteur de la battue. Le titre accepte {date}, {secteur}, {rdv_lieu}, {rdv_heure}, {responsable}.",
         options: [
             { cle: "titre", type: "texte", libelle: "Titre", defaut: "{date}" },
-            { cle: "style", type: "choix", libelle: "Style", defaut: "bandeau", choix: [["bandeau", "Bandeau coloré"], ["simple", "Simple, double filet"], ["centre", "Centré, ornements de chaque côté"], ["encadre", "Encadré"], ["minimal", "Minimal"]] },
+            { cle: "style", type: "choix", libelle: "Style", defaut: "bandeau", choix: [["bandeau", "Bandeau coloré"], ["simple", "Simple, double filet"], ["centre", "Centré, ornements de chaque côté"], ["encadre", "Encadré"], ["minimal", "Minimal"], ["registre", "Registre"]] },
             { cle: "afficherDate", type: "bool", libelle: "Afficher la date sous le titre", defaut: false },
             { cle: "afficherSecteur", type: "bool", libelle: "Afficher le secteur", defaut: true },
             { cle: "ornement", type: "choix", libelle: "Ornement", defaut: "logo", choix: [["logo", "Logo (Chêne et bois)"], ["chene", "Feuille de chêne"], ["gland", "Gland"], ["cerf", "Tête de cerf"], ["cor", "Cor de chasse"], ["aucun", "Aucun"]] },
@@ -288,6 +291,14 @@ const BLOCS = {
             const style = ["bandeau", "simple", "centre", "encadre", "minimal"].includes(o.style) ? o.style : "bandeau";
             const echelle = Number(o.tailleTitre) > 0 ? Number(o.tailleTitre) : 1;
             const ornement = ornementSvg(o, ctx);
+            if (o.style === "registre") {
+                const jour = ctx.battue.date_battue ? new Date(ctx.battue.date_battue + "T12:00:00") : null;
+                return `<header class="ib-entete ib-entete-registre" style="--ib-echelle-titre:${echelle}">
+                    <div class="ib-registre-haut"><span>${esc([domaine, o.afficherSecteur ? ctx.battue.secteur : ""].filter(Boolean).join(", "))}</span>${ornement}</div>
+                    <div class="ib-registre-surtitre">Battue${jour ? " du " + jour.toLocaleDateString("fr-FR", { weekday: "long" }) : ""}</div>
+                    <div class="ib-titre">${esc(jour ? jour.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }).replace(/^1 /, "1er ") : remplacerVariables(o.titre, ctx))}</div>
+                </header>`;
+            }
             return `<header class="ib-entete ib-entete-${style}" style="--ib-echelle-titre:${echelle}">
                 ${ornement}
                 <div class="ib-entete-texte"><div class="ib-titre">${esc(majuscule(remplacerVariables(o.titre, ctx)))}</div>${sousTitre ? `<div class="ib-sous-titre">${esc(sousTitre)}</div>` : ""}</div>
@@ -814,7 +825,7 @@ function nouveauBloc(cle, surcharges) {
 
 const STYLE_PAR_DEFAUT = {
     palette: "sologne", police: "serif", tailleBase: 10, marge: 8,
-    cadreStyle: "double", titreStyle: "souligne", titreCasse: "maj", tableStyle: "grille", coins: "arrondis", fond: "blanc",
+    cadreStyle: "double", titreStyle: "souligne", titreCasse: "maj", tableStyle: "grille", coins: "arrondis", fond: "blanc", cartes: "couleur",
     couleursPerso: { primaire: "#2f4a33", secondaire: "#6b4a2b", accent: "#b8892f" },
 };
 
@@ -864,6 +875,34 @@ function configParDefaut(type) {
                 b("saisie_heures", {}),
                 b("incidents", { lignes: 2 }),
                 b("signature", {}),
+            ],
+        },
+    };
+}
+
+/** Second style fourni pour le livret : grille de registre, Garamond, ivoire et vert profond. */
+function configRegistre(traques) {
+    const b = (cle, options, generaux) => nouveauBloc(cle, { options, generaux });
+    const chiffres = ["I", "II", "III"];
+    // au-delà de trois traques, une seule carte : des vignettes ne se liraient plus
+    const cartes = traques.length >= 2 && traques.length <= 3
+        ? traques.map((t, i) => b("carte", { traques: [t.numero], titre: `${chiffres[i]}. ${t.nom || "Traque " + t.numero}`, legende: false, taillePictos: "0.8" }, { taille: "remplir" }))
+        : [b("carte", { legende: true }, { taille: "remplir" })];
+    return {
+        version: 1, type: "livret", nom: "Livret Registre",
+        style: { ...STYLE_PAR_DEFAUT, palette: "registre", police: "registre", tailleBase: 10, marge: 10, cadreStyle: "aucun",
+            titreStyle: "marge", titreCasse: "normale", tableStyle: "lignes", coins: "droits", fond: "creme", cartes: "teintes" },
+        faces: {
+            page1: [b("entete", { style: "registre", afficherSecteur: false }), b("infos", {}), ...cartes],
+            page2: [b("consignes", { titre: "", taillePolice: 11.5, colonnes: "1", justifie: false })],
+            page3: [
+                b("encart_postes", { titre: "Vos postes", lignes: 1, colonnes: "1", hauteurLigne: 7 }),
+                b("plan_chasse_jour", { titre: "Tableau du jour", tailleSonnerie: 12, hauteurLigne: 6, nombre: true }),
+                b("signaux", {}),
+            ],
+            page4: [
+                b("angle_tir", { titre: "Angle de tir" }),
+                b("texte_libre", { titre: "", texte: "Bienvenue.\nBonne chasse à tous.", alignement: "centre", taillePolice: 13 }),
             ],
         },
     };
@@ -955,7 +994,7 @@ function attributsRacine(config) {
     const marges = { primaire: p.primaire, secondaire: p.secondaire, accent: p.accent, filet: p.filet, papier: p.papier };
     const style = `--ib-primaire:${marges.primaire}; --ib-secondaire:${marges.secondaire}; --ib-accent:${marges.accent}; --ib-filet:${marges.filet}; --ib-papier:${marges.papier}; `
         + `--ib-police:${police}; --ib-base:${Number(st.tailleBase) || 9}pt; --ib-marge:${Number(st.marge) || 8}mm;`;
-    const classes = ["ib-racine", `cadre-${st.cadreStyle}`, `titres-${st.titreStyle}`, `casse-${st.titreCasse}`, `tableaux-${st.tableStyle}`, `coins-${st.coins}`, `fond-${st.fond}`].join(" ");
+    const classes = ["ib-racine", `cadre-${st.cadreStyle}`, `titres-${st.titreStyle}`, `casse-${st.titreCasse}`, `tableaux-${st.tableStyle}`, `coins-${st.coins}`, `fond-${st.fond}`, `cartes-${st.cartes}`].join(" ");
     return { style, classes };
 }
 

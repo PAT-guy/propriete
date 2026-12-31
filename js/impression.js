@@ -162,7 +162,13 @@ function repartirCartesLivret(cfg) {
     cfg.faces.page4 = [...cfg.faces.page4.filter((b) => b.bloc !== "carte"), ...traques.map(carte)];
 }
 
+/** Les mises en page fournies ne s'écrasent pas : on les enregistre sous un autre nom. */
+function estFourni(id) {
+    return id === "defaut" || id === "registre";
+}
+
 function configDuModele(id) {
+    if (id === "registre" && typeDoc === "livret") return normaliserConfig(configRegistre((ctx && ctx.traques) || []), typeDoc);
     if (id === "defaut") {
         const c = normaliserConfig(configParDefaut(typeDoc), typeDoc);
         if (typeDoc === "livret") repartirCartesLivret(c);
@@ -174,7 +180,7 @@ function configDuModele(id) {
 
 function choisirConfigInitiale() {
     const idMemorise = lireStockage(`foret_impression_modele_${typeDoc}`) || "defaut";
-    modeleCourantId = idMemorise === "defaut" || modeles.some((m) => m.id === idMemorise) ? idMemorise : "defaut";
+    modeleCourantId = idMemorise === "defaut" || (idMemorise === "registre" && typeDoc === "livret") || modeles.some((m) => m.id === idMemorise) ? idMemorise : "defaut";
     referenceJSON = instantaneConfig(configDuModele(modeleCourantId));
     let brouillon = null;
     try { brouillon = JSON.parse(lireStockage(`foret_impression_brouillon_${typeDoc}`)); } catch (e) { /* aucun brouillon */ }
@@ -208,7 +214,7 @@ function chargerConfig(id) {
 }
 
 async function enregistrerModele() {
-    if (modeleCourantId === "defaut") return enregistrerSous();
+    if (estFourni(modeleCourantId)) return enregistrerSous();
     const { error } = await clientSupabase.from("modeles_impression").update({ config, nom: config.nom }).eq("id", modeleCourantId);
     if (error) return;
     referenceJSON = instantaneConfig(config);
@@ -217,7 +223,7 @@ async function enregistrerModele() {
 }
 
 async function enregistrerSous() {
-    const nom = prompt("Nom de cette mise en page :", modeleCourantId === "defaut" ? "Ma mise en page" : `${config.nom} (copie)`);
+    const nom = prompt("Nom de cette mise en page :", estFourni(modeleCourantId) ? "Ma mise en page" : `${config.nom} (copie)`);
     if (!nom || !nom.trim()) return;
     config.nom = nom.trim();
     const { data, error } = await clientSupabase.from("modeles_impression").insert({ type: typeDoc, nom: config.nom, config }).select().single();
@@ -230,7 +236,7 @@ async function enregistrerSous() {
 }
 
 async function supprimerModele() {
-    if (modeleCourantId === "defaut") return;
+    if (estFourni(modeleCourantId)) return;
     const modele = modeles.find((m) => m.id === modeleCourantId);
     if (!confirm(`Supprimer la mise en page « ${modele ? modele.nom : ""} » ?`)) return;
     await clientSupabase.from("modeles_impression").delete().eq("id", modeleCourantId);
@@ -332,9 +338,10 @@ const etatMiseEnPage = (modifie) => `Mise en page${modifie ? ' <span class="ib-m
 function construirePanneau() {
     const modifie = estModifie();
     const optionsModeles = `<option value="defaut" ${modeleCourantId === "defaut" ? "selected" : ""}>Mise en page standard</option>` +
+        (typeDoc === "livret" ? `<option value="registre" ${modeleCourantId === "registre" ? "selected" : ""}>Style Registre</option>` : "") +
         modeles.map((m) => `<option value="${m.id}" ${modeleCourantId === m.id ? "selected" : ""}>${echapper(m.nom)}</option>`).join("");
     const s = config.style;
-    const standard = modeleCourantId === "defaut";
+    const standard = estFourni(modeleCourantId);
     const boutonSous = `<button type="button" class="bouton ${standard ? "bouton-principal" : ""}" id="bouton-enregistrer-sous" ${tableAbsente ? "disabled" : ""}>Enregistrer sous…</button>`;
     const liste = (cle, choix) => `<select data-style="${cle}">${choix.map(([v, l]) => `<option value="${v}" ${s[cle] === v ? "selected" : ""}>${echapper(l)}</option>`).join("")}</select>`;
     const apparence = (cle) => { const [, libelle, valeurs] = CHOIX_APPARENCE.find((c) => c[0] === cle); return `<div><label class="etiquette">${libelle}</label>${liste(cle, valeurs)}</div>`; };
@@ -421,7 +428,7 @@ function majIndicateurModifie() {
     if (titre) titre.innerHTML = etatMiseEnPage(estModifie());
     const modifie = estModifie();
     const enregistrer = document.getElementById("bouton-enregistrer-modele");
-    if (enregistrer) enregistrer.disabled = tableAbsente || modeleCourantId === "defaut" || !modifie;
+    if (enregistrer) enregistrer.disabled = tableAbsente || estFourni(modeleCourantId) || !modifie;
     const reinit = document.getElementById("bouton-reinitialiser");
     if (reinit) reinit.disabled = !modifie;
 }
@@ -697,13 +704,15 @@ function rendreApercu() {
     majBoutonsCadrage();
     marquerBlocApercu();
     racine.onclick = clicApercu;
-    requestAnimationFrame(() => {
+    // après le chargement des polices : avec la police de secours, plus large, la page semblerait déborder
+    requestAnimationFrame(async () => {
+        await document.fonts.ready;
         const faces = detecterDebordements(racine);
         document.querySelectorAll("#panneau [data-page]").forEach((e) => e.classList.toggle("deborde", faces.includes(e.dataset.page)));
         const alerte = document.getElementById("alerte-debordement");
         alerte.style.display = faces.length ? "block" : "none";
         alerte.textContent = faces.length
-            ? `Le ${faces.map((f) => FACES[f].toLowerCase()).join(" et le ")} dépasse la page (cadre rouge) : le bas serait coupé à l'impression. Retire un bloc, réduis le texte ou la hauteur des lignes.`
+            ? `Le ${faces.map((f) => FACES[f].toLowerCase()).join(" et le ")} dépasse la page (cadre rouge) : le bas serait coupé à l'impression. Retirez un bloc, réduisez le texte ou la hauteur des lignes.`
             : "";
         ajusterEchelle();
     });

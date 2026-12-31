@@ -193,7 +193,7 @@ Ces écrans restent cachés, ou affichent un message, tant que `schema.sql` n'a 
 
 ## Cadastre
 
-Case « Cadastre » sur les cartes (Parcellaire Express de l'IGN, `js/fonds-carte.js`). Page Parcelles, « Choisir sur le cadastre » (`js/cadastre.js`) : les parcelles touchées sont réunies en un contour avec `bibliotheques/polygon-clipping` (MIT), puis enregistrées comme parcelle, avec ou sans battue à la suite. Deux blocs séparés (route entre eux) donnent deux parcelles.
+Case « Cadastre » sur les cartes (Parcellaire Express de l'IGN, `js/fonds-carte.js`). Page Parcelles, « Choisir sur le cadastre » (`js/cadastre.js`) : les parcelles touchées sont réunies en un contour avec `bibliotheques/polygon-clipping` (MIT), puis enregistrées comme parcelle, avec ou sans battue à la suite. Les blocs séparés de moins de 30 m (chemin, allée) sont reliés en un seul contour ; la surface reste celle du cadastre choisi. Au-delà, une parcelle par bloc.
 
 ## Étape 1 — Créer le projet Supabase
 
